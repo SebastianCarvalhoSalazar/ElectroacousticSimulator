@@ -1,2 +1,116 @@
 # ElectroacousticSimulator
-Herramienta de simulación electroacústica con visualizador: altavoz, tubo y arreglos (integra AcousticSourceModeling y AcousticBeamforming)
+
+Electroacoustic simulation tool with an interactive visualizer (local Streamlit web app) for
+loudspeakers, ducts and loudspeaker arrays. It adds no new physics: it runs
+[AcousticSourceModeling](https://github.com/SebastianCarvalhoSalazar/AcousticSourceModeling) and
+[AcousticBeamforming](https://github.com/SebastianCarvalhoSalazar/AcousticBeamforming) through their
+public interfaces and shows the results next to the measurements they are validated against. The
+array path goes through the `.npz` v1 source-bank file contract, written by one package and read by
+the other, so the app exercises exactly the same integration as the two repositories.
+
+<img src="Assets/app_arreglo.png" width="100%" alt="Array page: contrast, achieved level, drive voltage and excursion">
+
+<!-- ecosystem:start (identical in AcousticSourceModeling, AcousticBeamforming and ElectroacousticSimulator) -->
+## Ecosystem
+
+Three repositories form one electroacoustic simulation chain. Each can be used on its own; the arrows show what flows between them.
+
+```mermaid
+flowchart LR
+  ASM["<b>AcousticSourceModeling</b><br/>loudspeaker and duct physics,<br/>validated against measurements"]
+  ABF["<b>AcousticBeamforming</b><br/>sound-zone filter design,<br/>robust to unit-to-unit variability"]
+  SIM["<b>ElectroacousticSimulator</b><br/>interactive web app"]
+  ASM -- "source bank file (.npz v1)" --> ABF
+  ASM -- "Python API" --> SIM
+  ABF -- "Python API" --> SIM
+```
+
+| Repository | Role | Depends on |
+|---|---|---|
+| [AcousticSourceModeling](https://github.com/SebastianCarvalhoSalazar/AcousticSourceModeling) | Physics: Thiele–Small loudspeaker with LR2 voice coil, piston radiation, lossy ducts (Zwikker–Kosten), Thévenin sources, Monte Carlo source banks | NumPy, SciPy |
+| [AcousticBeamforming](https://github.com/SebastianCarvalhoSalazar/AcousticBeamforming) | Array processing: pressure matching (robust, Tikhonov, `pinv`), acoustic contrast control, array design tool | NumPy, SciPy; reads source banks written by AcousticSourceModeling (file contract, no import) |
+| [ElectroacousticSimulator](https://github.com/SebastianCarvalhoSalazar/ElectroacousticSimulator) | Visualizer: runs both packages and plots their results next to the measurements | both packages, Streamlit, Plotly |
+
+The source-bank contract is specified in `docs/integracion.md`, identical in AcousticSourceModeling and AcousticBeamforming.
+<!-- ecosystem:end -->
+
+## Install and run
+
+The base packages are installed from their repositories because the measurements and published
+banks used for validation live there:
+
+```bash
+git clone https://github.com/SebastianCarvalhoSalazar/AcousticSourceModeling deps/AcousticSourceModeling
+git clone https://github.com/SebastianCarvalhoSalazar/AcousticBeamforming deps/AcousticBeamforming
+python -m pip install -e deps/AcousticSourceModeling -e deps/AcousticBeamforming
+python -m pip install -e ".[dev]"
+
+electroacoustic-sim          # opens the app at http://localhost:8501
+python -m pytest -q          # physics consistency + headless app smoke tests
+```
+
+## Walkthrough
+
+The app is in Spanish. Every page reads its inputs from the left sidebar and recomputes on change.
+
+### 1. Loudspeaker (`Altavoz`)
+
+Pick a preset (Dayton PC68-4 fitted to its measured impedance, or the Peerless TA6FD00-04 from its
+datasheet) or enter your own Thiele–Small parameters. Set drive voltage, distance and temperature,
+and optionally load the front of the driver with a tube. The page shows impedance magnitude and
+phase (with the REW measurement overlaid for the PC68-4), on-axis pressure in an infinite baffle and
+peak cone excursion, plus fs, Qts, Qes, Qms and Vas. Warnings appear when an input leaves a model's
+validity range (ka > 0.5, plane-wave cutoff, near field, Xmax exceeded).
+
+<img src="Assets/app_altavoz.png" width="100%" alt="Loudspeaker page: impedance, phase, on-axis pressure and excursion">
+
+### 2. 1.03 m tube (`Tubo 1m`)
+
+A compression driver characterised as a Thévenin source drives a 1.03 m unflanged tube. Choose the
+tube model (Zwikker–Kosten or lossless) and the in-tube microphone position, and compare with the
+measurements inside the tube and at 0.5 m. The microphones have no documented calibration
+(blocker B8), so the comparison that is valid is spectral shape; the "remove mean offset" option
+shows exactly that.
+
+<img src="Assets/app_tubo.png" width="100%" alt="Tube page: modelled and measured spectra inside the tube and in the far field">
+
+### 3. Loudspeaker array (`Arreglo`)
+
+1. Choose the driver and the spread of Bl between units (the other spreads are the thesis values, not
+   yet verified: blocker B2).
+2. Set the geometry: number of drivers, spacing, receiver radius and bright-zone direction.
+3. Choose the design method (robust pressure matching, Tikhonov, `pinv` or acoustic contrast
+   control), the target pressure, and optionally Xmax and a voltage limit.
+
+The app simulates many arrays of real (randomly varying) units, designs the per-driver filters on
+one third of them and evaluates contrast, achieved level, drive voltage and excursion on the rest.
+The field map shows the sound pressure level with nominal sources or with one simulated array not
+used in the design. Filters (CSV) and the design report (JSON) can be downloaded.
+
+<img src="Assets/app_campo.png" width="100%" alt="Array page: sound field map with bright and dark zones">
+
+### 4. Assumptions (`Supuestos`)
+
+Validity range and reference of each model, open blockers and what is not modelled yet.
+
+## Limits
+
+Everything shown is simulated. Array results depend on unit-to-unit spreads that are not yet
+verified (B2) and ignore mutual radiation coupling; the PC68-4 Xmax is not documented, so the app
+asks for it. See [`docs/supuestos.md`](docs/supuestos.md).
+
+## Documentation (Spanish)
+
+- [`docs/arquitectura.md`](docs/arquitectura.md): modules, data flow and tests.
+- [`docs/supuestos.md`](docs/supuestos.md): assumptions, validity and open blockers.
+
+## Citation
+
+S. Carvalho Salazar and F. Carvajal Sánchez, *Evaluación del efecto de la variabilidad de los
+parámetros Thiele Small en un arreglo lineal de altavoces a través de un modelo analítico de fuente
+acústica*, undergraduate thesis (sound engineering), 2020. DOI:
+[10.13140/RG.2.2.25151.74407](https://doi.org/10.13140/RG.2.2.25151.74407).
+
+## License
+
+[MIT](LICENSE), like AcousticSourceModeling and AcousticBeamforming.

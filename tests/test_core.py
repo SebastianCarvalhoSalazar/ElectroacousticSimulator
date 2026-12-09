@@ -1,0 +1,155 @@
+"""El núcleo del simulador reproduce los resultados validados de los dos repositorios.
+
+No reimplementa física: cada prueba compara contra el paquete de origen o contra sus resultados
+publicados (JSON versionados en esos repositorios).
+"""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+import acoustic_beamforming
+import acoustic_source_modeling
+from acoustic_source_modeling.data.loaders import REPO_ROOT as ASM_ROOT
+from acoustic_source_modeling.models.source import LoudspeakerSystem
+from acoustic_source_modeling.physics.air import AirProperties
+from electroacoustic_simulator import array, loudspeaker, presets, tube103
+
+ABF_ROOT = Path(acoustic_beamforming.__file__).resolve().parents[2]
+
+
+@pytest.fixture(scope="module")
+def pc68():
+    return presets.pc68()
+
+
+def test_pc68_preset_matches_published_bank_nominal(pc68):
+    """El ajuste del preset es el mismo que generó los bancos publicados."""
+    meta = np.load(ABF_ROOT / "data" / "source_banks" / "pc68_sigma_bl_306.npz")["metadata"]
+    nominal = json.loads(str(meta))["nominal"]
+    for k in ("re", "bl", "mms", "cms", "rms", "sd"):
+        assert getattr(pc68.ts, k) == pytest.approx(nominal[k], rel=1e-8)
+
+
+def test_loudspeaker_delegates_to_source_model(pc68):
+    f = loudspeaker.log_frequencies(20, 20000, 50)
+    r = loudspeaker.simulate(pc68, f, vg=2.83, r=1.0)
+    ref = LoudspeakerSystem(pc68.ts, pc68.coil, AirProperties.from_temperature(20.0)).solve(f, vg=2.83, r=1.0)
+    assert np.allclose(r.ze, ref.ze) and np.allclose(r.spl_axis, ref.spl_axis())
+    assert np.allclose(r.excursion_peak, ref.excursion_peak)
+    assert r.notes == ()
+
+
+def test_loudspeaker_fit_reproduces_measured_impedance(pc68):
+    m = pc68.measurement.band(20, 20000).decimate_log(200)
+    r = loudspeaker.simulate(pc68, m.f)
+    rel = np.sqrt(np.mean(np.abs(r.ze - m.z) ** 2 / np.abs(m.z) ** 2))
+    assert rel < 0.05
+
+
+def test_voltage_scaling_and_warnings(pc68):
+    f = np.array([100.0, 1000.0])
+    a, b = loudspeaker.simulate(pc68, f, vg=1.0), loudspeaker.simulate(pc68, f, vg=2.0)
+    assert np.allclose(b.spl_axis - a.spl_axis, 20 * np.log10(2))
+    assert np.allclose(b.excursion_peak, 2 * a.excursion_peak)
+    big = loudspeaker.simulate(presets.peerless(), np.array([50.0]), vg=20.0)
+    assert any("Xmax" in n for n in big.notes)
+    near = loudspeaker.simulate(pc68, f, r=0.1)
+    assert any("campo lejano" in n for n in near.notes)
+    t = loudspeaker.simulate(pc68, np.array([100.0, 5000.0]), tube=loudspeaker.TubeSpec(0.2065, 0.0325))
+    assert any("ka = 0,5" in n for n in t.notes) and any("modos superiores" in n for n in t.notes)
+
+
+def test_tube_103_matches_published_validation():
+    ref = json.loads((ASM_ROOT / "docs" / "resultados" / "validacion_tubo_103.json").read_text(encoding="utf-8"))
+    for model in ("zwikker_kosten", "sin_perdidas"):
+        r = tube103.simulate(model)
+        for k in ("rms", "bias", "std"):
+            assert r.stats_mic[k] == pytest.approx(ref["mic_inside"][model]["550-2880"][k], abs=0.005)
+            assert r.stats_far[k] == pytest.approx(ref["far_field"][f"{model}/4pi"]["550-2880"][k], abs=0.005)
+
+
+def test_tube_103_mouth_plane_is_worse_than_mic_position():
+    assert tube103.simulate(mic_position=0.0).stats_mic["std"] > tube103.simulate().stats_mic["std"] + 1.0
+    with pytest.raises(ValueError):
+        tube103.simulate(mic_position=2.0)
+
+
+def test_bank_through_contract_reproduces_published_bank(pc68):
+    """Con la semilla y el σ publicados, el banco en memoria es el publicado."""
+    b = array.make_bank(pc68, 0.306, 16, n_arrays=120, seed=2026 + 306)
+    ref = np.load(ABF_ROOT / "data" / "source_banks" / "pc68_sigma_bl_306.npz")
+    assert np.allclose(b.u, ref["U"], rtol=1e-8, atol=0)
+    assert b.metadata["format_version"] == 1
+
+
+def test_design_matches_published_example(pc68):
+    b = array.make_bank(pc68, 0.306, 16, n_arrays=120, seed=2026 + 306)
+    d = array.design(b, array.ArraySpec(), 1.0, "robust")
+    ref = json.loads((ABF_ROOT / "results" / "diseno_pc68" / "diseno.json").read_text(encoding="utf-8"))
+    for mine, theirs in zip(d.performance, ref["performance"]):
+        assert mine["actual"]["AC_dB"]["p50"] == pytest.approx(theirs["actual"]["AC_dB"]["p50"], abs=1e-6)
+        assert mine["at_target"]["voltage_max_rms"] == pytest.approx(theirs["at_target"]["voltage_max_rms"], rel=1e-6)
+
+
+def test_field_map_matches_design_at_receivers(pc68):
+    """El mapa usa la misma propagación que el diseño: en el radio de los receptores, el nivel en la
+    dirección del haz coincide con la presión de diseño en el receptor brillante central."""
+    b = array.make_bank(pc68, 0.05, 16, n_arrays=60)
+    spec = array.ArraySpec()
+    d = array.design(b, spec, 1.0, "robust", n_estimation=20, compare=())
+    fm = array.field_map(b, spec, d, 1000.0, n=401, half_width=3.0)
+    geo = spec.geometry()
+    i0 = int(np.flatnonzero(geo.bright)[1])
+    rx, ry = geo.receivers[i0, :2]
+    ix, iy = np.argmin(np.abs(fm.x - rx)), np.argmin(np.abs(fm.y - ry))
+    from acoustic_beamforming.propagation import baffled_piston
+    air = b.metadata["air"]
+    pt = np.array([[fm.x[ix], fm.y[iy], 0.0]])
+    p = baffled_piston(geo.sources, pt, 1000.0, b.radius, c=air["c"], rho=air["rho"]) @ d.q[9]
+    assert fm.spl[iy, ix] == pytest.approx(20 * np.log10(abs(p[0]) / 20e-6), abs=1e-9)
+    assert np.isnan(fm.spl[0, np.argmin(np.abs(fm.x))])  # junto a la fuente central: recortado
+
+
+def test_versions_are_importable():
+    assert acoustic_source_modeling.__version__ and acoustic_beamforming.__version__
+
+
+def _visible(fig, ann):
+    """El rótulo cae dentro del rango de los datos (en log10 si el eje es logarítmico)."""
+    for c in ("x", "y"):
+        ref = getattr(ann, c + "ref")
+        if ref.endswith("domain") or ref == "paper":
+            continue
+        axis = fig.layout.xaxis if c == "x" else fig.layout.yaxis
+        v = np.concatenate([np.asarray(getattr(t, c), float) for t in fig.data])
+        v = v[np.isfinite(v)]
+        rng = axis.range
+        if axis.type == "log":
+            v = np.log10(v[v > 0])
+        lo, hi = (min(rng), max(rng)) if rng else (v.min(), v.max())
+        if not lo - 0.5 <= getattr(ann, c) <= hi + 0.5:
+            return False
+    return True
+
+
+def test_annotations_inside_log_axes():
+    """Regresión: en ejes log Plotly ubica rótulos en log10; todos deben quedar a la vista."""
+    from electroacoustic_simulator import plots
+
+    r = tube103.simulate("zwikker_kosten", 0.03)
+    figs = [plots.tube_comparison(r.f, r.model_mic_db, r.meas_mic_db, "t", band=tube103.TRUSTED)]
+    sp = presets.pc68()
+    res = loudspeaker.simulate(sp, loudspeaker.log_frequencies(10, 20000, 200))
+    figs.append(plots.excursion(res.f, res.excursion_peak, xmax=1e-3))
+    bank = array.make_bank(sp, 0.05, 8, n_arrays=30)
+    d = array.design(bank, array.ArraySpec(n_sources=8, spacing=0.2), n_estimation=10, xmax_m=1e-3, voltage_rms=5)
+    figs += [plots.drive_at_target(d, "voltage"), plots.drive_at_target(d, "excursion"), plots.contrast(d)]
+    n = 0
+    for fig in figs:
+        for ann in fig.layout.annotations:
+            n += 1
+            assert _visible(fig, ann), ann.text
+    assert n >= 5

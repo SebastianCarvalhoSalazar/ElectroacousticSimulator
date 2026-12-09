@@ -1,0 +1,36 @@
+"""Supuestos, validez y bloqueos abiertos."""
+
+import streamlit as st
+
+st.set_page_config(page_title="Supuestos", page_icon="🔊", layout="wide")
+st.title("Supuestos y validez")
+st.markdown(
+    """
+### Modelos
+
+| Modelo | Vale cuando | Referencia |
+|---|---|---|
+| Altavoz de parámetros concentrados (Thiele–Small) | excursión pequeña frente a Xmax; por debajo de la ruptura modal del diafragma | Beranek & Mellow (2012), cap. 6 |
+| Bobina LR2 | modelo empírico ajustado a una medición | Beranek & Mellow (2012), cap. 6 |
+| Radiación de pistón en pantalla infinita | pantalla infinita; campo lejano para la presión en el eje (r ≫ a y r ≫ k·a²/2) | Beranek & Mellow (2012), ec. 13.101 |
+| Tubo Zwikker–Kosten | onda plana (f bajo el corte del primer modo) | Beranek & Mellow (2012), §4.22–4.23 |
+| Terminación sin pestaña de baja ka | ka < 0,5 | aproximación de baja frecuencia (la impedancia exacta de Levine–Schwinger no está implementada) |
+| Arreglo: pistones en pantalla, campo lejano de cada pistón | receptores lejos de cada altavoz; sin acoplamiento mutuo | Beranek & Mellow (2012), ec. 13.101–13.102 |
+
+### Bloqueos abiertos (detalle en AcousticSourceModeling, `docs/auditoria.md` §5)
+
+- **B1.** La medición con tubo de 20,6 cm valida la resonancia del tubo (+0,3 a +0,7 %), pero no la amplitud ni la
+  carga en fs. La elasticidad de la pared (PVC, 3–4 mm) está descartada; quedan la transición de área y la
+  vibración del montaje.
+- **B2.** Las dispersiones entre unidades (σ) de la tesis no están verificadas. Los resultados del arreglo
+  dependen de ellas.
+- **B8.** El nivel absoluto del tubo de 1,03 m no se valida: no hay calibración de los micrófonos.
+- **Xmax del PC68-4**: no está en los datos del proyecto. Sin él no se decide si un diseño es realizable.
+
+### Lo que todavía no incluye
+
+- Acoplamiento mutuo de radiación entre altavoces del arreglo.
+- Filtros implementables (FIR o IIR) a partir de las respuestas por tercio de octava.
+- Mediciones de un arreglo real: todo resultado de arreglo es simulado.
+"""
+)
