@@ -90,7 +90,8 @@ shows exactly that.
 The app simulates many arrays of real (randomly varying) units, designs the per-driver filters on
 one third of them and evaluates contrast, achieved level, drive voltage and excursion on the rest.
 The field map shows the sound pressure level with nominal sources or with one simulated array not
-used in the design. Filters (CSV) and the design report (JSON) can be downloaded.
+used in the design, on the jet color scale used in the thesis figures (40 dB range, at least six grid
+points per wavelength). Filters (CSV) and the design report (JSON) can be downloaded.
 
 <img src="Assets/app_campo.png" width="100%" alt="Array page: sound field map with bright and dark zones">
 

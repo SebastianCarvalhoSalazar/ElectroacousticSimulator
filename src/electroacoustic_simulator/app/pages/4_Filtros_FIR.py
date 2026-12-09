@@ -93,9 +93,7 @@ c2.plotly_chart(plots.fir_vs_ideal(d, "bright_rms_pa"), use_container_width=True
 c3, c4 = st.columns(2)
 c3.plotly_chart(plots.fir_coefficients(d), use_container_width=True)
 c4.plotly_chart(plots.fir_magnitude(d), use_container_width=True)
-st.caption("Sin ecualización: el nivel en la zona brillante sigue el nivel logrado por el diseño por frecuencia. "
-           "Cuadrados y círculos se comparan en la misma frecuencia (centro de cada tercio de octava). Las métricas por "
-           "tercio de octava del reporte suponen espectro plano dentro de cada banda. Supuestos: "
+st.caption("Cuadrados y círculos se comparan en la misma frecuencia (centro de cada tercio de octava). Supuestos: "
            + "; ".join(r["assumptions"]) + ".")
 
 st.subheader("Descargas")

@@ -101,18 +101,23 @@ class FieldMap:
 
 
 def field_map(bank: SourceBank, spec: ArraySpec, d: ArrayDesign, f: float, gains: NDArray | None = None,
-              half_width: float | None = None, n: int = 121) -> FieldMap:
+              half_width: float | None = None, n: int | None = None) -> FieldMap:
     """SPL en el semiplano y > 0 delante de la pantalla, con el filtro diseñado.
 
     ``gains`` (n_sources,) aplica las ganancias de un arreglo real (g·q); por defecto, fuentes
     nominales. El modelo es el del diseño (campo lejano de cada pistón), así que cerca del
     arreglo (r ≲ 10·a o ka²/2) el mapa no es fiable: se recorta a r ≥ 5·a de cada fuente.
+
+    ``n`` (puntos en x): por defecto, al menos 6 puntos por longitud de onda (entre 401 y 801),
+    para no submuestrear el patrón de interferencia a frecuencias altas.
     """
     i = int(np.argmin(np.abs(bank.f - f)))
     geo = spec.geometry()
     air = bank.metadata.get("air", {})
     c, rho = float(air.get("c", 343.0)), float(air.get("rho", 1.21))
     L = spec.radius * 1.15 if half_width is None else half_width
+    if n is None:
+        n = int(np.clip(np.ceil(2 * L / (c / float(bank.f[i]) / 6)) + 1, 401, 801))
     x = np.linspace(-L, L, n)
     y = np.linspace(1e-3, L, n // 2 + 1)
     X, Y = np.meshgrid(x, y)

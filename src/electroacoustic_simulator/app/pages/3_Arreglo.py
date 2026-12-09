@@ -79,7 +79,8 @@ st.plotly_chart(plots.field(fm, geo.sources, geo.receivers, geo.bright,
                             f"SPL a {fsel:g} Hz, filtros a escala de diseño (sin la ganancia al objetivo)"),
                 use_container_width=True)
 st.caption("Modelo de campo lejano de cada pistón: no vale cerca del arreglo (zona recortada en blanco). "
-           "Escala de color: 40 dB por debajo del máximo.")
+           "Escala de color jet (la de las figuras de la tesis), de 40 dB por debajo del máximo al máximo; "
+           "malla de al menos 6 puntos por longitud de onda.")
 
 e = d.performance[i]
 cols = st.columns(4)
