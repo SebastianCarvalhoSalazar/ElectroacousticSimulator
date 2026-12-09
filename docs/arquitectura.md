@@ -24,12 +24,12 @@ ArrayDesign + ganancias de un arreglo ──baffled_piston──▶ mapa de SPL
 El banco pasa por el archivo del contrato aunque el simulador tenga ambos paquetes en memoria: así
 cualquier cambio de formato que rompa la integración falla aquí también.
 
-## Pruebas (20)
+## Pruebas (22)
 
 - `tests/test_core.py`: el preset PC68 coincide con los parámetros nominales del banco publicado; el
   ajuste reproduce la impedancia medida (< 5 %); el tubo de 1,03 m reproduce las cifras de
   `validacion_tubo_103.json` de ASM; el banco generado por el contrato es igual al publicado; el
-  diseño reproduce el ejemplo publicado de ABF; los rótulos de las figuras caen dentro de los ejes
+  diseño reproduce los ejemplos publicados de ABF, con y sin Xmax impuesto; los rótulos de las figuras caen dentro de los ejes
   logarítmicos (regresión).
 - `tests/test_app.py`: cada página se ejecuta sin excepciones (`streamlit.testing.v1.AppTest`).
 - `tests/test_docs.py`: el bloque *Ecosystem* es idéntico en los README de los tres repositorios y toda

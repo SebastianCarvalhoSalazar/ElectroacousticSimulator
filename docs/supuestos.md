@@ -26,7 +26,7 @@ Detalle en AcousticSourceModeling, `docs/auditoria.md`.
 - **B8.** El nivel absoluto del tubo de 1,03 m no se valida: no hay calibración de los micrófonos. La
   app permite quitar el desfase medio para comparar solo la forma.
 - **Xmax del PC68-4.** No está en los datos del proyecto. Sin él no se decide si un diseño es
-  realizable; la app lo pide como entrada (0 = desconocido).
+  realizable; la app lo pide como entrada (0 = desconocido) y puede imponerlo en el diseño.
 
 ## Aún no incluido
 

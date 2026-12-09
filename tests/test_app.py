@@ -29,3 +29,16 @@ def test_array_page_custom_geometry():
     at.sidebar.slider[0].set_value(8).run()
     assert not at.exception
     assert len(at.get("plotly_chart")) == 5
+
+
+def test_array_page_with_enforced_xmax():
+    at = AppTest.from_file(str(APP / "pages" / "3_Arreglo.py"), default_timeout=180).run()
+    xmax = next(w for w in at.sidebar.number_input if w.label.startswith("Xmax"))
+    xmax.set_value(1.0).run()
+    box = next(w for w in at.sidebar.checkbox if w.label.startswith("Imponer"))
+    assert not box.disabled
+    box.check().run()
+    assert not at.exception
+    assert any("limitado por Xmax" in w.value for w in at.warning)
+    assert len(at.get("plotly_chart")) == 5
+    assert any(m.label == "Excursión del filtro (p95)" for m in at.metric)
