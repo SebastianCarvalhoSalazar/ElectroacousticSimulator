@@ -1,0 +1,35 @@
+# Supuestos y validez
+
+Todo lo que muestra el simulador es simulado. Las comparaciones con mediciones solo existen donde
+hay medición (impedancia del PC68-4, tubo de 20,6 cm, tubo de 1,03 m).
+
+## Modelos
+
+| Modelo | Vale cuando | Referencia |
+|---|---|---|
+| Altavoz de parámetros concentrados (Thiele–Small) | excursión pequeña frente a Xmax; por debajo de la ruptura modal del diafragma | Beranek & Mellow (2012), cap. 6 |
+| Bobina LR2 | modelo empírico ajustado a una medición | Beranek & Mellow (2012), cap. 6 |
+| Pistón en pantalla infinita | pantalla infinita; la presión en el eje es de campo lejano (r ≫ a y r ≫ k·a²/2) | Beranek & Mellow (2012), ec. 13.101–13.102 |
+| Tubo Zwikker–Kosten | onda plana (por debajo del corte del primer modo) | Beranek & Mellow (2012), §4.22–4.23 |
+| Terminación sin pestaña de baja ka | ka < 0,5 | aproximación de baja frecuencia; la impedancia exacta de Levine–Schwinger no está implementada |
+| Arreglo | campo lejano de cada pistón; sin acoplamiento mutuo; receptores lejos de cada altavoz | Beranek & Mellow (2012), ec. 13.101–13.102 |
+
+## Bloqueos abiertos
+
+Detalle en AcousticSourceModeling, `docs/auditoria.md`.
+
+- **B1.** La medición con tubo de 20,6 cm valida la resonancia del tubo, no la amplitud ni la carga
+  en fs. La elasticidad de la pared (PVC, 3–4 mm) está descartada; quedan la transición de área y
+  la vibración del montaje.
+- **B2.** Las dispersiones (σ) de Re, Mms, Cms y Rms de la tesis no están verificadas. La página del
+  arreglo permite variar σ_Bl, pero las demás σ son las de la tesis.
+- **B8.** El nivel absoluto del tubo de 1,03 m no se valida: no hay calibración de los micrófonos. La
+  app permite quitar el desfase medio para comparar solo la forma.
+- **Xmax del PC68-4.** No está en los datos del proyecto. Sin él no se decide si un diseño es
+  realizable; la app lo pide como entrada (0 = desconocido).
+
+## Aún no incluido
+
+- Acoplamiento mutuo de radiación entre altavoces del arreglo.
+- Filtros implementables (FIR o IIR) a partir de las respuestas por tercio de octava.
+- Mediciones de un arreglo real.
