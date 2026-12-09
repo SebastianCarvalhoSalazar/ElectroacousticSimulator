@@ -42,3 +42,14 @@ def test_array_page_with_enforced_xmax():
     assert any("limitado por Xmax" in w.value for w in at.warning)
     assert len(at.get("plotly_chart")) == 5
     assert any(m.label == "Excursión del filtro (p95)" for m in at.metric)
+
+
+def test_fir_page_defaults():
+    """Con los valores por defecto (PC68-4, 48 kHz, 2048 coeficientes, Tukey, Xmax impuesto) la página
+    muestra la latencia N/(2·fs), las cuatro figuras y la descarga de coeficientes."""
+    at = AppTest.from_file(str(APP / "pages" / "4_Filtros_FIR.py"), default_timeout=300).run()
+    assert not at.exception, [e.value for e in at.exception]
+    metrics = {m.label: m.value for m in at.metric}
+    assert metrics["Latencia del filtro"] == "21.3 ms"
+    assert len(at.get("plotly_chart")) == 4
+    assert any(b.label.startswith("Coeficientes (CSV") for b in at.get("download_button"))

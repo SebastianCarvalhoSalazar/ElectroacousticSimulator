@@ -28,7 +28,7 @@ flowchart LR
 | Repository | Role | Depends on |
 |---|---|---|
 | [AcousticSourceModeling](https://github.com/SebastianCarvalhoSalazar/AcousticSourceModeling) | Physics: Thiele–Small loudspeaker with LR2 voice coil, piston radiation, lossy ducts (Zwikker–Kosten), Thévenin sources, Monte Carlo source banks | NumPy, SciPy |
-| [AcousticBeamforming](https://github.com/SebastianCarvalhoSalazar/AcousticBeamforming) | Array processing: pressure matching (robust, Tikhonov, `pinv`), acoustic contrast control, array design tool | NumPy, SciPy; reads source banks written by AcousticSourceModeling (file contract, no import) |
+| [AcousticBeamforming](https://github.com/SebastianCarvalhoSalazar/AcousticBeamforming) | Array processing: pressure matching (robust, Tikhonov, `pinv`), acoustic contrast control, array design tool, implementable FIR filters | NumPy, SciPy; reads source banks written by AcousticSourceModeling (file contract, no import) |
 | [ElectroacousticSimulator](https://github.com/SebastianCarvalhoSalazar/ElectroacousticSimulator) | Visualizer: runs both packages and plots their results next to the measurements | both packages, Streamlit, Plotly |
 
 The source-bank contract is specified in `docs/integracion.md`, identical in AcousticSourceModeling and AcousticBeamforming.
@@ -90,11 +90,29 @@ shows exactly that.
 The app simulates many arrays of real (randomly varying) units, designs the per-driver filters on
 one third of them and evaluates contrast, achieved level, drive voltage and excursion on the rest.
 The field map shows the sound pressure level with nominal sources or with one simulated array not
-used in the design. Filters (CSV) and the design report (JSON) can be downloaded.
+used in the design, on the jet color scale used in the thesis figures (40 dB range, at least six grid
+points per wavelength). Filters (CSV) and the design report (JSON) can be downloaded.
 
 <img src="Assets/app_campo.png" width="100%" alt="Array page: sound field map with bright and dark zones">
 
-### 4. Assumptions (`Supuestos`)
+### 4. FIR filters (`Filtros FIR`)
+
+Turns the array design into one time-domain filter per driver, ready for an audio processor. The
+filter input is the desired bright-zone pressure (Pa) and its output is the driver voltage (V).
+
+1. Choose the driver, the Bl spread, the geometry and the method as in the array page; Xmax is
+   enforced by default.
+2. Choose the filter assumptions: sampling rate, number of taps (latency = taps / (2·fs)), window
+   and control band.
+3. Read the result: latency, the largest deviation from the ideal per-frequency design (on arrays
+   not used in the design, at third-octave centres that are off the FFT grid), out-of-band gain and
+   the largest cone excursion. Coefficients (CSV) and the report (JSON) can be downloaded.
+
+The bright-zone response is not equalized: it follows the level achieved by the design.
+
+<img src="Assets/app_fir.png" width="100%" alt="FIR page: contrast and level against the ideal design, coefficients and magnitude response">
+
+### 5. Assumptions (`Supuestos`)
 
 Validity range and reference of each model, open blockers and what is not modelled yet.
 

@@ -16,6 +16,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from acoustic_beamforming.design import ArrayDesign, design_array
+from acoustic_beamforming.fir import FIRDesign, FIRSpec, design_fir
 from acoustic_beamforming.geometry import Geometry, beam_geometry
 from acoustic_beamforming.propagation import baffled_piston
 from acoustic_beamforming.sources import SourceBank, load_source_bank
@@ -71,6 +72,26 @@ def design(bank: SourceBank, spec: ArraySpec, target_pa: float = 1.0, method: st
                         limits={"xmax_m": xmax_m, "voltage_rms": voltage_rms}, enforce_limits=enforce_limits)
 
 
+def fir_fft_size(fs: float, taps: int, max_df: float = 12.0) -> int:
+    """Puntos K de la rejilla de diseño del FIR: potencia de 2 con fs/K ≤ max_df Hz y K ≥ taps."""
+    return max(int(taps), 2 ** int(np.ceil(np.log2(fs / max_df))))
+
+
+def fir_grid(spec: FIRSpec, n_fft: int, f_min: float = 20.0) -> NDArray[np.float64]:
+    """Bins k·fs/K entre f_min y el final de la transición alta de la banda."""
+    df = spec.fs / n_fft
+    k = np.arange(int(np.ceil(f_min / df)), int(np.floor(spec.edges[3] / df)) + 1)
+    return k * df
+
+
+def fir(bank: SourceBank, spec: ArraySpec, fir_spec: FIRSpec, target_pa: float = 1.0, method: str = "robust",
+        n_estimation: int = 40, xmax_m: float | None = None, voltage_rms: float | None = None,
+        enforce_limits: bool = False, check_bank: SourceBank | None = None) -> FIRDesign:
+    """Filtros FIR con AcousticBeamforming (``fir.design_fir``); ``bank`` debe estar en ``fir_grid``."""
+    return design_fir(bank, spec.geometry(), target_pa, method, 0.0, n_estimation,
+                      {"xmax_m": xmax_m, "voltage_rms": voltage_rms}, enforce_limits, fir_spec, check_bank)
+
+
 @dataclass(frozen=True)
 class FieldMap:
     x: NDArray[np.float64]
@@ -80,18 +101,23 @@ class FieldMap:
 
 
 def field_map(bank: SourceBank, spec: ArraySpec, d: ArrayDesign, f: float, gains: NDArray | None = None,
-              half_width: float | None = None, n: int = 121) -> FieldMap:
+              half_width: float | None = None, n: int | None = None) -> FieldMap:
     """SPL en el semiplano y > 0 delante de la pantalla, con el filtro diseñado.
 
     ``gains`` (n_sources,) aplica las ganancias de un arreglo real (g·q); por defecto, fuentes
     nominales. El modelo es el del diseño (campo lejano de cada pistón), así que cerca del
     arreglo (r ≲ 10·a o ka²/2) el mapa no es fiable: se recorta a r ≥ 5·a de cada fuente.
+
+    ``n`` (puntos en x): por defecto, al menos 6 puntos por longitud de onda (entre 401 y 801),
+    para no submuestrear el patrón de interferencia a frecuencias altas.
     """
     i = int(np.argmin(np.abs(bank.f - f)))
     geo = spec.geometry()
     air = bank.metadata.get("air", {})
     c, rho = float(air.get("c", 343.0)), float(air.get("rho", 1.21))
     L = spec.radius * 1.15 if half_width is None else half_width
+    if n is None:
+        n = int(np.clip(np.ceil(2 * L / (c / float(bank.f[i]) / 6)) + 1, 401, 801))
     x = np.linspace(-L, L, n)
     y = np.linspace(1e-3, L, n // 2 + 1)
     X, Y = np.meshgrid(x, y)
