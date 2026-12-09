@@ -174,7 +174,8 @@ def test_annotations_inside_log_axes():
 def test_fir_between_design_bins(pc68):
     """Peor caso de interpolación: el FIR (2048 coef., Tukey) evaluado a medio bin de la rejilla de diseño,
     con las mismas unidades y arreglos no usados en el diseño, queda a menos de 0,5 dB de contraste y
-    1 dB de nivel del diseño ideal en esas frecuencias, en toda la banda de control."""
+    1 dB de nivel del diseño ideal en esas frecuencias, en toda la banda de control. El ideal lleva la
+    misma ecualización (desde 200 Hz, por defecto) interpolada en esas frecuencias."""
     from acoustic_beamforming.fir import FIRSpec
 
     spec = FIRSpec()
@@ -191,7 +192,9 @@ def test_fir_between_design_bins(pc68):
     s = d.report["check_summary"]
     assert len(d.report["check"]) == half.size > 350
     assert s["max_abs_dAC_dB"] < 0.5 and s["max_abs_dlevel_dB"] < 1.0
-    assert d.report["max_excursion_p95_m"] <= pc68.xmax_m * 1.02
+    # con la ecualización por defecto, 1 Pa de entrada supera Xmax: el reporte da la entrada que lo respeta
+    mi = d.report["max_input"]
+    assert mi["pa"] < 1 and d.report["max_excursion_p95_m"] * mi["pa"] == pytest.approx(pc68.xmax_m)
 
 
 def test_fir_matches_published_example(pc68):
@@ -209,3 +212,6 @@ def test_fir_matches_published_example(pc68):
         assert d.report["check_summary"][k] == pytest.approx(ref["check_summary"][k], abs=1e-4)
     for mine, theirs in zip(d.report["third_octaves"], ref["third_octaves"]):
         assert mine["AC_dB"]["p50"] == pytest.approx(theirs["AC_dB"]["p50"], abs=1e-4)
+        assert mine["bright_rms_pa"]["p50"] == pytest.approx(theirs["bright_rms_pa"]["p50"], abs=1e-4)
+    assert d.report["eq"]["low_hz"] == ref["eq"]["low_hz"] == 200  # ecualización por defecto
+    assert d.report["max_input"]["pa"] == pytest.approx(ref["max_input"]["pa"], rel=1e-4)

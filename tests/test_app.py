@@ -46,10 +46,25 @@ def test_array_page_with_enforced_xmax():
 
 def test_fir_page_defaults():
     """Con los valores por defecto (PC68-4, 48 kHz, 2048 coeficientes, Tukey, Xmax impuesto) la página
-    muestra la latencia N/(2·fs), las cuatro figuras y la descarga de coeficientes."""
+    muestra la latencia N/(2·fs), las cuatro figuras, la descarga de coeficientes y la ecualización
+    desde 200 Hz."""
     at = AppTest.from_file(str(APP / "pages" / "4_Filtros_FIR.py"), default_timeout=300).run()
     assert not at.exception, [e.value for e in at.exception]
     metrics = {m.label: m.value for m in at.metric}
     assert metrics["Latencia del filtro"] == "21.3 ms"
     assert len(at.get("plotly_chart")) == 4
     assert any(b.label.startswith("Coeficientes (CSV") for b in at.get("download_button"))
+    # ecualización desde 200 Hz por defecto: entrada máxima por Xmax y tabla de inicios alternativos
+    assert at.checkbox(key="fir_eq").value and at.select_slider(key="fir_eq_low").value == 200.0
+    assert metrics["Entrada máxima (Xmax)"].endswith(" Pa")
+    table = at.dataframe[0].value
+    assert list(table["Inicio [Hz]"]) == ["125", "160", "200 (elegido)", "250", "315"]
+
+
+def test_fir_page_without_equalization():
+    """Sin ecualizar no hay tabla de inicios y el nivel no lleva línea de objetivo."""
+    at = AppTest.from_file(str(APP / "pages" / "4_Filtros_FIR.py"), default_timeout=300).run()
+    at.checkbox(key="fir_eq").uncheck().run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert len(at.dataframe) == 0
+    assert at.select_slider(key="fir_eq_low").disabled

@@ -16,7 +16,7 @@ st.markdown(
 | Tubo Zwikker–Kosten | onda plana (f bajo el corte del primer modo) | Beranek & Mellow (2012), §4.22–4.23 |
 | Terminación sin pestaña de baja ka | ka < 0,5 | aproximación de baja frecuencia (la impedancia exacta de Levine–Schwinger no está implementada) |
 | Arreglo: pistones en pantalla, campo lejano de cada pistón | receptores lejos de cada altavoz; sin acoplamiento mutuo | Beranek & Mellow (2012), ec. 13.101–13.102 |
-| Filtros FIR: muestreo en frecuencia | frecuencia de muestreo, banda, coeficientes y ventana elegidos por el usuario (no medidos); sin ecualización; métricas por tercio de octava con espectro plano | AcousticBeamforming, `docs/fisica.md` §5 y auditoría §2d |
+| Filtros FIR: muestreo en frecuencia | frecuencia de muestreo, banda, coeficientes y ventana elegidos por el usuario (no medidos); ecualización común desde 200 Hz por defecto (objetivo plano, curva calculada con arreglos simulados, no medidos; desactivable); métricas por tercio de octava con espectro plano | AcousticBeamforming, `docs/fisica.md` §5 y auditoría §2d–2e |
 
 ### Bloqueos abiertos (detalle en AcousticSourceModeling, `docs/auditoria.md` §5)
 
@@ -35,7 +35,8 @@ st.markdown(
 ### Lo que todavía no incluye
 
 - Acoplamiento mutuo de radiación entre altavoces del arreglo.
-- Ecualización de la respuesta en la zona brillante en los filtros FIR.
+- Ecualización con la respuesta medida en sitio: la de los filtros FIR se calcula con arreglos simulados
+  en campo libre, corrige la mediana y no la variación entre unidades.
 - Mediciones de un arreglo real: todo resultado de arreglo es simulado.
 """
 )
