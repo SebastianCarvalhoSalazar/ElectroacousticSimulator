@@ -38,6 +38,12 @@ class Loudspeaker:
     xmax_m: float | None = None  # solo si una fuente lo documenta
 
 
+# Ficha técnica del PC68-4 (Dayton Audio): Xmax = 2,0 mm; coherente con Vd = Sd·Xmax = 4,2 cm³ de la
+# misma ficha, es decir, excursión de pico en un sentido. Consultada el 2026-12-09:
+# https://www.parts-express.com/pedocs/specs/295-150--dayton-audio-pc68-4-specifications.pdf
+PC68_XMAX_M = 2.0e-3
+
+
 @lru_cache(maxsize=1)
 def pc68() -> Loudspeaker:
     meas = pc68_free_air()
@@ -49,8 +55,9 @@ def pc68() -> Loudspeaker:
                       name="PC68-4, LR2 ajustado a ZE_Aire_Libre_5gr.txt")
     return Loudspeaker("pc68", "Dayton Audio PC68-4 (ajustado a la medición)", ts, fit.coil,
                        "Re, Mms, Cms, Rms y bobina LR2 ajustados a la impedancia medida al aire libre "
-                       "(REW, 2020); Bl = 2,579 T·m fijo (masa añadida de 5 g). Xmax no documentado.",
-                       measurement=meas)
+                       "(REW, 2020); Bl = 2,579 T·m fijo (masa añadida de 5 g). Xmax = 2,0 mm: valor nominal "
+                       "de la ficha técnica del fabricante, no medido en las unidades del proyecto.",
+                       measurement=meas, xmax_m=PC68_XMAX_M)
 
 
 def peerless() -> Loudspeaker:

@@ -25,8 +25,14 @@ Detalle en AcousticSourceModeling, `docs/auditoria.md`.
   arreglo permite variar σ_Bl, pero las demás σ son las de la tesis.
 - **B8.** El nivel absoluto del tubo de 1,03 m no se valida: no hay calibración de los micrófonos. La
   app permite quitar el desfase medio para comparar solo la forma.
-- **Xmax del PC68-4.** No está en los datos del proyecto. Sin él no se decide si un diseño es
-  realizable; la app lo pide como entrada (0 = desconocido) y puede imponerlo en el diseño.
+
+## Datos del fabricante
+
+- **Xmax del PC68-4 = 2,0 mm**, de la [ficha técnica](https://www.parts-express.com/pedocs/specs/295-150--dayton-audio-pc68-4-specifications.pdf) (consultada el 2026-12-09).
+  Es coherente con Vd = Sd·Xmax = 4,2 cm³ de la misma ficha, así que es la excursión de pico en un
+  sentido, la que comparan la app y AcousticBeamforming. Es el valor nominal: no se midió en las
+  unidades del proyecto, y la ficha no dice con qué criterio de distorsión se define. La app lo trae
+  por defecto, permite cambiarlo y puede imponerlo en el diseño.
 
 ## Aún no incluido
 

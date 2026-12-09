@@ -34,7 +34,7 @@ def test_array_page_custom_geometry():
 def test_array_page_with_enforced_xmax():
     at = AppTest.from_file(str(APP / "pages" / "3_Arreglo.py"), default_timeout=180).run()
     xmax = next(w for w in at.sidebar.number_input if w.label.startswith("Xmax"))
-    xmax.set_value(1.0).run()
+    assert xmax.value == pytest.approx(2.0)  # ficha técnica del PC68-4
     box = next(w for w in at.sidebar.checkbox if w.label.startswith("Imponer"))
     assert not box.disabled
     box.check().run()
