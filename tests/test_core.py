@@ -169,3 +169,43 @@ def test_annotations_inside_log_axes():
             n += 1
             assert _visible(fig, ann), ann.text
     assert n >= 5
+
+
+def test_fir_between_design_bins(pc68):
+    """Peor caso de interpolación: el FIR (2048 coef., Tukey) evaluado a medio bin de la rejilla de diseño,
+    con las mismas unidades y arreglos no usados en el diseño, queda a menos de 0,5 dB de contraste y
+    1 dB de nivel del diseño ideal en esas frecuencias, en toda la banda de control."""
+    from acoustic_beamforming.fir import FIRSpec
+
+    spec = FIRSpec()
+    n_fft = array.fir_fft_size(spec.fs, spec.taps)
+    grid = array.fir_grid(spec, n_fft)
+    df = spec.fs / n_fft
+    half = grid + df / 2
+    half = half[(half >= spec.edges[1]) & (half <= spec.edges[2])]
+    seed = 2026 + 306
+    bank = array.make_bank(pc68, 0.306, 16, 120, seed=seed, f=grid)
+    between = array.make_bank(pc68, 0.306, 16, 120, seed=seed, f=half)
+    d = array.fir(bank, array.ArraySpec(), spec, 1.0, "robust", 40, xmax_m=pc68.xmax_m, enforce_limits=True,
+                  check_bank=between)
+    s = d.report["check_summary"]
+    assert len(d.report["check"]) == half.size > 350
+    assert s["max_abs_dAC_dB"] < 0.5 and s["max_abs_dlevel_dB"] < 1.0
+    assert d.report["max_excursion_p95_m"] <= pc68.xmax_m * 1.02
+
+
+def test_fir_matches_published_example(pc68):
+    """El FIR de la app reproduce el ejemplo publicado de AcousticBeamforming (results/fir_pc68)."""
+    from acoustic_beamforming.fir import FIRSpec
+
+    spec = FIRSpec()
+    grid = array.fir_grid(spec, array.fir_fft_size(spec.fs, spec.taps))
+    ref = json.loads((ABF_ROOT / "results" / "fir_pc68" / "fir.json").read_text(encoding="utf-8"))
+    assert np.allclose(grid, [b["f_Hz"] for b in ref["bins"]])
+    seed = 2026 + 306
+    d = array.fir(array.make_bank(pc68, 0.306, 16, 120, seed=seed, f=grid), array.ArraySpec(), spec, 1.0, "robust",
+                  40, xmax_m=pc68.xmax_m, enforce_limits=True, check_bank=array.make_bank(pc68, 0.306, 16, 120, seed=seed))
+    for k in ("max_abs_dAC_dB", "max_abs_dlevel_dB"):
+        assert d.report["check_summary"][k] == pytest.approx(ref["check_summary"][k], abs=1e-4)
+    for mine, theirs in zip(d.report["third_octaves"], ref["third_octaves"]):
+        assert mine["AC_dB"]["p50"] == pytest.approx(theirs["AC_dB"]["p50"], abs=1e-4)

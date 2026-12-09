@@ -208,3 +208,71 @@ def field(fm, sources, receivers, bright, title) -> go.Figure:
     fig.update_xaxes(title="x [m]", scaleanchor="y", scaleratio=1, showgrid=False, zeroline=False)
     fig.update_yaxes(title="y [m] (delante de la pantalla)", showgrid=False, zeroline=False)
     return fig
+
+
+def fir_coefficients(d) -> go.Figure:
+    """Coeficientes de todos los altavoces en un solo color: la identidad es 'altavoz i' (hover)."""
+    t_ms = 1000 * np.arange(d.h.shape[0]) / d.spec.fs
+    fig = _base(f"Coeficientes del FIR ({d.h.shape[1]} altavoces, {d.spec.taps} coeficientes)", "h [V/Pa]",
+                logx=False)
+    for j in range(d.h.shape[1]):
+        fig.add_trace(go.Scatter(x=t_ms, y=d.h[:, j], mode="lines", showlegend=False, opacity=0.6,
+                                 line=dict(color=BLUE, width=1), name=f"altavoz {j}",
+                                 hovertemplate="%{y:.3g} V/Pa<extra>altavoz " + str(j) + "</extra>"))
+    fig.update_xaxes(title="Tiempo [ms]")
+    fig.update_layout(hovermode="closest")
+    return fig
+
+
+def fir_vs_ideal(d, key: str) -> go.Figure:
+    """Contraste o nivel del FIR (cada bin y por tercio de octava) frente al diseño ideal por frecuencia."""
+    r = d.report
+    e0, e1, e2, e3 = r["fir"]["edges_Hz"]
+    ib = [b for b in r["bins"] if "actual" in b and e1 <= b["f_Hz"] <= e2]
+    f = np.array([b["f_Hz"] for b in ib])
+    if key == "AC_dB":
+        fig = _base("Contraste acústico del FIR (mediana, fuentes reales)", "Contraste [dB]")
+        unit, fmt = "dB", "%{y:.1f} dB"
+        _band(fig, f, np.array([b["actual"][key]["p5"] for b in ib]), np.array([b["actual"][key]["p95"] for b in ib]),
+              BLUE, "FIR")
+    else:
+        fig = _base("Nivel en la zona brillante por Pa de entrada (mediana)", "Nivel [Pa]")
+        unit, fmt = "Pa", "%{y:.3g} Pa"
+    _line(fig, f, [b["actual"][key]["p50"] for b in ib], "FIR, cada bin", BLUE, width=1.5, hover=fmt)
+    sq = dict(color=INK, size=7, symbol="square")
+    if r["check"]:
+        # misma frecuencia en ambos: el FIR evaluado en el centro de cada tercio frente al diseño ideal allí
+        fig.add_trace(go.Scatter(x=[c["f_Hz"] for c in r["check"]], y=[c["fir"][key]["p50"] for c in r["check"]],
+                                 mode="markers", name="FIR, centro de tercio de octava", marker=sq,
+                                 hovertemplate=fmt + "<extra>FIR, centro de tercio</extra>"))
+        fig.add_trace(go.Scatter(x=[c["f_Hz"] for c in r["check"]], y=[c["ideal"][key]["p50"] for c in r["check"]],
+                                 mode="markers", name="diseño ideal en esa frecuencia",
+                                 marker=dict(color=ORANGE, size=11, symbol="circle-open", line=dict(width=2)),
+                                 hovertemplate=fmt + "<extra>ideal</extra>"))
+    else:
+        fig.add_trace(go.Scatter(x=[b["fc_Hz"] for b in r["third_octaves"]], y=[b[key]["p50"] for b in r["third_octaves"]],
+                                 mode="markers", name="FIR, promedio por tercio (espectro plano)", marker=sq,
+                                 hovertemplate=fmt + "<extra>FIR, promedio por tercio</extra>"))
+    fig.update_xaxes(range=[np.log10(e1 * 0.9), np.log10(e2 * 1.1)])
+    fig.update_layout(height=400, margin=dict(b=95),
+                      legend=dict(orientation="h", yanchor="top", y=-0.25, xanchor="left", x=0))
+    return fig
+
+
+def fir_magnitude(d) -> go.Figure:
+    """|H| máxima entre altavoces, en dB respecto al máximo en banda, de 10 Hz a fs/2."""
+    from acoustic_beamforming.fir import fir_response
+
+    r = d.report
+    e0, e1, e2, e3 = r["fir"]["edges_Hz"]
+    ff = np.geomspace(10, d.spec.fs / 2, 2000)
+    mag = np.abs(fir_response(d.h, ff, d.spec.fs)).max(axis=1)
+    ref = max(b["voltage_max_V_per_Pa"] for b in r["bins"] if e1 <= b["f_Hz"] <= e2)
+    y = 20 * np.log10(np.maximum(mag / ref, 1e-12))
+    fig = _base("Respuesta en magnitud del FIR (máxima entre altavoces)", "dB re máximo en banda")
+    _line(fig, ff, y, "FIR", BLUE, showlegend=False, hover="%{y:.1f} dB")
+    _shade(fig, e0, e1, "transición", top=False)
+    _shade(fig, e2, e3, "transición", top=False)
+    fig.update_yaxes(range=[-120, 6])
+    fig.update_xaxes(range=[1, np.log10(d.spec.fs / 2)])
+    return fig

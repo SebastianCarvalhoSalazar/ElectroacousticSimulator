@@ -16,6 +16,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from acoustic_beamforming.design import ArrayDesign, design_array
+from acoustic_beamforming.fir import FIRDesign, FIRSpec, design_fir
 from acoustic_beamforming.geometry import Geometry, beam_geometry
 from acoustic_beamforming.propagation import baffled_piston
 from acoustic_beamforming.sources import SourceBank, load_source_bank
@@ -69,6 +70,26 @@ def design(bank: SourceBank, spec: ArraySpec, target_pa: float = 1.0, method: st
     (solo métodos robust y tikhonov) en vez de solo advertirse."""
     return design_array(bank, spec.geometry(), target_pa, method, n_estimation=n_estimation, compare=compare,
                         limits={"xmax_m": xmax_m, "voltage_rms": voltage_rms}, enforce_limits=enforce_limits)
+
+
+def fir_fft_size(fs: float, taps: int, max_df: float = 12.0) -> int:
+    """Puntos K de la rejilla de diseño del FIR: potencia de 2 con fs/K ≤ max_df Hz y K ≥ taps."""
+    return max(int(taps), 2 ** int(np.ceil(np.log2(fs / max_df))))
+
+
+def fir_grid(spec: FIRSpec, n_fft: int, f_min: float = 20.0) -> NDArray[np.float64]:
+    """Bins k·fs/K entre f_min y el final de la transición alta de la banda."""
+    df = spec.fs / n_fft
+    k = np.arange(int(np.ceil(f_min / df)), int(np.floor(spec.edges[3] / df)) + 1)
+    return k * df
+
+
+def fir(bank: SourceBank, spec: ArraySpec, fir_spec: FIRSpec, target_pa: float = 1.0, method: str = "robust",
+        n_estimation: int = 40, xmax_m: float | None = None, voltage_rms: float | None = None,
+        enforce_limits: bool = False, check_bank: SourceBank | None = None) -> FIRDesign:
+    """Filtros FIR con AcousticBeamforming (``fir.design_fir``); ``bank`` debe estar en ``fir_grid``."""
+    return design_fir(bank, spec.geometry(), target_pa, method, 0.0, n_estimation,
+                      {"xmax_m": xmax_m, "voltage_rms": voltage_rms}, enforce_limits, fir_spec, check_bank)
 
 
 @dataclass(frozen=True)
