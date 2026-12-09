@@ -84,7 +84,8 @@ shows exactly that.
 4. Optionally tick "Imponer los límites en el diseño" (robust or Tikhonov): each filter then
    minimizes the same error with the excursion and voltage bounded per driver, instead of only
    warning. The charts add the simple alternative (the unconstrained filter scaled down to fit) for
-   comparison. The PC68-4 Xmax is not verified, so enter it yourself and note its source.
+   comparison. The PC68-4 Xmax defaults to 2.0 mm, the nominal value of the
+   [manufacturer spec sheet](https://www.parts-express.com/pedocs/specs/295-150--dayton-audio-pc68-4-specifications.pdf), not measured on the project's units.
 
 The app simulates many arrays of real (randomly varying) units, designs the per-driver filters on
 one third of them and evaluates contrast, achieved level, drive voltage and excursion on the rest.
@@ -100,8 +101,8 @@ Validity range and reference of each model, open blockers and what is not modell
 ## Limits
 
 Everything shown is simulated. Array results depend on unit-to-unit spreads that are not yet
-verified (B2) and ignore mutual radiation coupling; the PC68-4 Xmax is not documented, so the app
-asks for it. See [`docs/supuestos.md`](docs/supuestos.md).
+verified (B2) and ignore mutual radiation coupling; the PC68-4 Xmax is the manufacturer's nominal
+value, not measured. See [`docs/supuestos.md`](docs/supuestos.md).
 
 ## Documentation (Spanish)
 

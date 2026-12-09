@@ -28,8 +28,8 @@ method = sb.selectbox("Método", ["robust", "tikhonov", "pinv", "acc"], format_f
 target = sb.number_input("Presión objetivo en la zona brillante [Pa RMS]", 0.01, 20.0, 1.0)
 xmax_default = 1000 * sp.xmax_m if sp.xmax_m else 0.0
 xmax = sb.number_input("Xmax [mm] (0 = desconocido)", 0.0, 50.0, xmax_default,
-                       help="Xmax del altavoz elegido. El del PC68-4 no está verificado en los datos del proyecto: "
-                            "si lo usas, anota de dónde sale.")
+                       help="Xmax del altavoz elegido. El del PC68-4 (2,0 mm) es el nominal de la ficha técnica "
+                            "del fabricante, no medido en las unidades del proyecto.")
 vlim = sb.number_input("Tensión máxima [V RMS] (0 = sin límite)", 0.0, 200.0, 0.0)
 can_enforce = (xmax > 0 or vlim > 0) and method in ("robust", "tikhonov")
 enforce = sb.checkbox("Imponer los límites en el diseño", value=False, disabled=not can_enforce,

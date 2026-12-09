@@ -25,7 +25,11 @@ st.markdown(
 - **B2.** Las dispersiones entre unidades (σ) de la tesis no están verificadas. Los resultados del arreglo
   dependen de ellas.
 - **B8.** El nivel absoluto del tubo de 1,03 m no se valida: no hay calibración de los micrófonos.
-- **Xmax del PC68-4**: no está en los datos del proyecto. Sin él no se decide si un diseño es realizable.
+
+### Datos del fabricante
+
+- **Xmax del PC68-4 = 2,0 mm**, de la [ficha técnica](https://www.parts-express.com/pedocs/specs/295-150--dayton-audio-pc68-4-specifications.pdf). Es el valor nominal, no medido en las unidades
+  del proyecto, y la ficha no dice con qué criterio de distorsión se define.
 
 ### Lo que todavía no incluye
 
