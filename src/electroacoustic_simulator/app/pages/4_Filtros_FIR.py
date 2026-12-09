@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import streamlit as st
 
-from acoustic_beamforming.fir import FIRSpec
+from acoustic_beamforming.fir import EQ_CANDIDATES_HZ, FIRSpec
 from electroacoustic_simulator import array, plots
 from electroacoustic_simulator.app.common import show_notes, speaker_picker
 
@@ -14,7 +14,8 @@ st.set_page_config(page_title="Filtros FIR", page_icon="🔊", layout="wide")
 st.title("Filtros FIR")
 st.caption("Convierte el diseño del arreglo en un filtro en el tiempo por altavoz, listo para un procesador de "
            "audio. Entrada del filtro: la presión deseada en la zona brillante [Pa]; salida: la tensión del "
-           "altavoz [V]. Frecuencia de muestreo, banda, longitud y ventana son supuestos que usted elige.")
+           "altavoz [V]. Frecuencia de muestreo, banda, longitud, ventana y ecualización son supuestos que usted "
+           "elige.")
 
 sp = speaker_picker("fir")
 sb = st.sidebar
@@ -42,7 +43,18 @@ lo = sb.select_slider("Banda: tercio de octava inferior [Hz]", options=[80, 100,
                       key="fir_lo")
 hi = sb.select_slider("Banda: tercio de octava superior [Hz]", options=[2000, 2500, 3150, 4000, 5000], value=4000,
                       key="fir_hi")
-fspec = FIRSpec(fs=float(fs), taps=int(taps), window=window, alpha=0.5, band_hz=(float(lo), float(hi)))
+sb.subheader("Ecualización")
+equalize = sb.checkbox("Ecualizar el nivel en la zona brillante", value=True, key="fir_eq",
+                       help="Misma ganancia para todos los altavoces: aplana el nivel sin cambiar el contraste. Se "
+                            "calcula con los arreglos simulados de diseño, no con mediciones.")
+eq_options = [x for x in EQ_CANDIDATES_HZ if lo <= x <= hi]
+eq_low = sb.select_slider("Ecualizar desde [Hz]", options=eq_options,
+                          value=200.0 if 200.0 in eq_options else eq_options[0], disabled=not equalize,
+                          format_func=lambda x: f"{x:g}", key="fir_eq_low",
+                          help="Por debajo, la ganancia vuelve a 0 dB en media octava: ahí Xmax limita el nivel. "
+                               "Empezar más abajo extiende los graves y reduce la entrada máxima.")
+fspec = FIRSpec(fs=float(fs), taps=int(taps), window=window, alpha=0.5, band_hz=(float(lo), float(hi)),
+                eq_low_hz=float(eq_low) if equalize else None)
 n_fft = array.fir_fft_size(fspec.fs, fspec.taps)
 grid = array.fir_grid(fspec, n_fft)
 sb.caption(f"Rejilla de diseño: FFT de {n_fft} puntos (Δf = {fspec.fs / n_fft:.2f} Hz), {grid.size} frecuencias.")
@@ -74,7 +86,7 @@ except ValueError as e:
 show_notes(d.warnings)
 r = d.report
 s, o = r["check_summary"], r["out_of_band"]
-m = st.columns(4)
+m = st.columns(5)
 m[0].metric("Latencia del filtro", f"{r['fir']['latency_ms']:.1f} ms",
             help=f"Más {r['fir']['acoustic_delay_ms']:.1f} ms de propagación hasta la zona brillante.")
 m[1].metric("Apartamiento del ideal", f"{max(s['max_abs_dAC_dB'], s['max_abs_dlevel_dB']):.2f} dB",
@@ -86,6 +98,11 @@ m[2].metric("Ganancia fuera de banda", f"{o['gain_below_dB']:.0f} / {o['gain_abo
                  "en banda.")
 m[3].metric("Excursión máxima (p95)", f"{1000 * r['max_excursion_p95_m']:.2f} mm",
             help="Por cada Pa de entrada, en la frecuencia más exigente.")
+mi = r.get("max_input")
+m[4].metric("Entrada máxima (Xmax)", f"{mi['pa']:.2f} Pa" if mi else "sin Xmax",
+            help=(f"{mi['dB_SPL']:.1f} dB SPL en la zona brillante. Presión de entrada con la que la excursión "
+                  f"(p95 del peor altavoz) llega a Xmax, a {mi['limiting_f_Hz']:.0f} Hz." if mi else
+                  "Indique Xmax para calcularla."))
 
 c1, c2 = st.columns(2)
 c1.plotly_chart(plots.fir_vs_ideal(d, "AC_dB"), use_container_width=True)
@@ -93,8 +110,25 @@ c2.plotly_chart(plots.fir_vs_ideal(d, "bright_rms_pa"), use_container_width=True
 c3, c4 = st.columns(2)
 c3.plotly_chart(plots.fir_coefficients(d), use_container_width=True)
 c4.plotly_chart(plots.fir_magnitude(d), use_container_width=True)
-st.caption("Cuadrados y círculos se comparan en la misma frecuencia (centro de cada tercio de octava). Supuestos: "
-           + "; ".join(r["assumptions"]) + ".")
+st.caption("Cuadrados y círculos se comparan en la misma frecuencia (centro de cada tercio de octava); el diseño "
+           "ideal lleva la misma ecualización que el FIR. Supuestos: " + "; ".join(r["assumptions"]) + ".")
+
+eq = r.get("eq")
+if eq and eq.get("tradeoff"):
+    st.subheader("Ecualización: extensión de graves frente a nivel máximo")
+    st.dataframe(
+        [{"Inicio [Hz]": f"{t['eq_low_hz']:g}" + (" (elegido)" if t["eq_low_hz"] == eq["low_hz"] else ""),
+          "Refuerzo máximo [dB]": round(t["max_boost_dB"], 1),
+          "Nivel plano máximo [Pa]": round(t["max_flat_level_pa"], 2),
+          "Nivel plano máximo [dB SPL]": round(t["max_flat_level_dB_SPL"], 1),
+          "Frecuencia que limita [Hz]": round(t["limiting_f_Hz"])} for t in eq["tradeoff"]],
+        hide_index=True, use_container_width=True)
+    st.caption("Nivel plano máximo: la presión de entrada con la que la excursión (p95 del peor altavoz) llega a "
+               "Xmax. El inicio elegido es exacto; los demás se estiman con la excursión de este FIR, dividida por "
+               "su ecualización y multiplicada por la de cada alternativa. La ecualización corrige la mediana, no "
+               "la variación entre unidades, y no sigue la caída de nivel por aliasing espacial.")
+elif eq:
+    st.caption("Indique Xmax para comparar el nivel máximo según la frecuencia de inicio de la ecualización.")
 
 st.subheader("Descargas")
 with tempfile.TemporaryDirectory() as tmp:

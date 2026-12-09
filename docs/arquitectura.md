@@ -25,15 +25,18 @@ SourceBank en rejilla de FFT + geometría ──ABF design_fir──▶ FIRDesig
 El banco pasa por el archivo del contrato aunque el simulador tenga ambos paquetes en memoria: así
 cualquier cambio de formato que rompa la integración falla aquí también.
 
-## Pruebas (26)
+## Pruebas (27)
 
 - `tests/test_core.py`: el preset PC68 coincide con los parámetros nominales del banco publicado; el
   ajuste reproduce la impedancia medida (< 5 %); el tubo de 1,03 m reproduce las cifras de
   `validacion_tubo_103.json` de ASM; el banco generado por el contrato es igual al publicado; el
   diseño reproduce los ejemplos publicados de ABF, con y sin Xmax impuesto; el FIR reproduce el ejemplo
-  publicado de ABF y, evaluado a medio bin de su rejilla, queda dentro de la tolerancia; los rótulos de las figuras caen dentro de los ejes
+  publicado de ABF (con la ecualización desde 200 Hz y su entrada máxima por Xmax) y, evaluado a medio bin
+  de su rejilla, queda dentro de la tolerancia; los rótulos de las figuras caen dentro de los ejes
   logarítmicos (regresión).
-- `tests/test_app.py`: cada página se ejecuta sin excepciones (`streamlit.testing.v1.AppTest`).
+- `tests/test_app.py`: cada página se ejecuta sin excepciones (`streamlit.testing.v1.AppTest`); la página
+  FIR ecualiza desde 200 Hz por defecto, muestra la tabla de inicios alternativos y la quita al desactivar
+  la ecualización.
 - `tests/test_docs.py`: el bloque *Ecosystem* es idéntico en los README de los tres repositorios y toda
   imagen que citan existe en el repositorio.
 

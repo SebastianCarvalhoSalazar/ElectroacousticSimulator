@@ -103,14 +103,22 @@ filter input is the desired bright-zone pressure (Pa) and its output is the driv
 1. Choose the driver, the Bl spread, the geometry and the method as in the array page; Xmax is
    enforced by default.
 2. Choose the filter assumptions: sampling rate, number of taps (latency = taps / (2·fs)), window
-   and control band.
+   and control band, and the equalization (on by default, from 200 Hz).
 3. Read the result: latency, the largest deviation from the ideal per-frequency design (on arrays
    not used in the design, at third-octave centres that are off the FFT grid), out-of-band gain and
-   the largest cone excursion. Coefficients (CSV) and the report (JSON) can be downloaded.
+   the largest cone excursion, and the maximum input that keeps the excursion within Xmax.
+   Coefficients (CSV) and the report (JSON) can be downloaded.
 
-The bright-zone response is not equalized: it follows the level achieved by the design.
+The equalization is one gain shared by all drivers, built into the same filters: it flattens the
+median bright-zone level to 1 Pa per pascal of input without changing the contrast. Below the start
+frequency it ramps back to 0 dB over half an octave, because Xmax limits the low end. Starting lower
+extends the bass but lowers the maximum input; a table compares 125–315 Hz. With the PC68-4 defaults
+the published example of AcousticBeamforming gives 0.61 Pa (89.7 dB SPL) from 200 Hz, against 1.0 Pa
+without equalization; the app draws its own simulated units, so its figures differ slightly (0.65 Pa
+in the screenshot below).
+The curve comes from simulated free-field arrays, so it is an assumption, not a measured correction.
 
-<img src="Assets/app_fir.png" width="100%" alt="FIR page: contrast and level against the ideal design, coefficients and magnitude response">
+<img src="Assets/app_fir.png" width="100%" alt="FIR page: contrast and equalized level against the ideal design, coefficients, magnitude response and the equalization start trade-off table">
 
 ### 5. Assumptions (`Supuestos`)
 

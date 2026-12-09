@@ -13,7 +13,7 @@ hay medición (impedancia del PC68-4, tubo de 20,6 cm, tubo de 1,03 m).
 | Tubo Zwikker–Kosten | onda plana (por debajo del corte del primer modo) | Beranek & Mellow (2012), §4.22–4.23 |
 | Terminación sin pestaña de baja ka | ka < 0,5 | aproximación de baja frecuencia; la impedancia exacta de Levine–Schwinger no está implementada |
 | Arreglo | campo lejano de cada pistón; sin acoplamiento mutuo; receptores lejos de cada altavoz | Beranek & Mellow (2012), ec. 13.101–13.102 |
-| Filtros FIR | frecuencia de muestreo, banda, coeficientes y ventana elegidos por el usuario (no medidos); sin ecualización; métricas por tercio de octava con espectro plano | muestreo en frecuencia, AcousticBeamforming `docs/fisica.md` §5 y auditoría §2d |
+| Filtros FIR | frecuencia de muestreo, banda, coeficientes y ventana elegidos por el usuario (no medidos); ecualización común desde 200 Hz por defecto (objetivo plano, curva calculada con arreglos simulados, no medidos; desactivable); métricas por tercio de octava con espectro plano | muestreo en frecuencia, AcousticBeamforming `docs/fisica.md` §5 y auditoría §2d–2e |
 
 ## Bloqueos abiertos
 
@@ -38,5 +38,6 @@ Detalle en AcousticSourceModeling, `docs/auditoria.md`.
 ## Aún no incluido
 
 - Acoplamiento mutuo de radiación entre altavoces del arreglo.
-- Ecualización de la respuesta en la zona brillante en los filtros FIR.
+- Ecualización con la respuesta medida en sitio: la de los filtros FIR se calcula con arreglos simulados
+  en campo libre, corrige la mediana y no la variación entre unidades.
 - Mediciones de un arreglo real.

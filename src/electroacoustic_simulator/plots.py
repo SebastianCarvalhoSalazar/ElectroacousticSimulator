@@ -289,6 +289,14 @@ def fir_vs_ideal(d, key: str) -> go.Figure:
         fig.add_trace(go.Scatter(x=[b["fc_Hz"] for b in r["third_octaves"]], y=[b[key]["p50"] for b in r["third_octaves"]],
                                  mode="markers", name="FIR, promedio por tercio (espectro plano)", marker=sq,
                                  hovertemplate=fmt + "<extra>FIR, promedio por tercio</extra>"))
+    eq = r.get("eq")
+    if eq and key == "bright_rms_pa":
+        _line(fig, [e1 * 0.9, e2 * 1.1], [eq["target_pa"]] * 2, "objetivo ecualizado", INK2, dash="dot", width=1,
+              hover="%{y:.3g} Pa")
+        fig.add_vline(x=eq["low_hz"], line=dict(color=INK2, dash="dash", width=1))
+        fig.add_annotation(x=np.log10(eq["low_hz"]), xref="x", xanchor="left", y=0, yref="y domain",
+                           yanchor="bottom", text=f" ecualizado desde {eq['low_hz']:g} Hz", showarrow=False,
+                           font=dict(color=INK2, size=11))
     fig.update_xaxes(range=[np.log10(e1 * 0.9), np.log10(e2 * 1.1)])
     return fig
 
