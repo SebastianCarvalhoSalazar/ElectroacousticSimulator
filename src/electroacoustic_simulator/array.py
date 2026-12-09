@@ -63,9 +63,12 @@ class ArraySpec:
 
 def design(bank: SourceBank, spec: ArraySpec, target_pa: float = 1.0, method: str = "robust",
            n_estimation: int = 40, compare: tuple[str, ...] = ("tikhonov", "pinv"),
-           xmax_m: float | None = None, voltage_rms: float | None = None) -> ArrayDesign:
+           xmax_m: float | None = None, voltage_rms: float | None = None,
+           enforce_limits: bool = False) -> ArrayDesign:
+    """Diseño con AcousticBeamforming. Con ``enforce_limits`` los límites se imponen en el filtro
+    (solo métodos robust y tikhonov) en vez de solo advertirse."""
     return design_array(bank, spec.geometry(), target_pa, method, n_estimation=n_estimation, compare=compare,
-                        limits={"xmax_m": xmax_m, "voltage_rms": voltage_rms})
+                        limits={"xmax_m": xmax_m, "voltage_rms": voltage_rms}, enforce_limits=enforce_limits)
 
 
 @dataclass(frozen=True)

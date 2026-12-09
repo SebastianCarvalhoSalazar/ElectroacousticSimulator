@@ -94,6 +94,19 @@ def test_design_matches_published_example(pc68):
         assert mine["at_target"]["voltage_max_rms"] == pytest.approx(theirs["at_target"]["voltage_max_rms"], rel=1e-6)
 
 
+def test_enforced_xmax_matches_published_example(pc68):
+    """Con Xmax impuesto (1 mm, hipotético) reproduce el ejemplo publicado de AcousticBeamforming."""
+    b = array.make_bank(pc68, 0.306, 16, n_arrays=120, seed=2026 + 306)
+    d = array.design(b, array.ArraySpec(), 1.0, "robust", compare=(), xmax_m=1e-3, enforce_limits=True)
+    ref = json.loads((ABF_ROOT / "results" / "diseno_pc68_xmax" / "diseno.json").read_text(encoding="utf-8"))
+    assert d.report["enforce_limits"] and ref["enforce_limits"]
+    for mine, theirs in zip(d.performance, ref["performance"]):
+        assert mine["bounded"]["active"] == theirs["bounded"]["active"]
+        assert mine["actual"]["bright_rms_pa"]["p50"] == pytest.approx(theirs["actual"]["bright_rms_pa"]["p50"],
+                                                                       rel=1e-6)
+        assert mine["excursion_peak_m"]["p95_max_unit"] <= 1e-3 * 1.02
+
+
 def test_field_map_matches_design_at_receivers(pc68):
     """El mapa usa la misma propagación que el diseño: en el radio de los receptores, el nivel en la
     dirección del haz coincide con la presión de diseño en el receptor brillante central."""

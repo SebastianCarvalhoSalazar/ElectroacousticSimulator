@@ -81,6 +81,10 @@ shows exactly that.
 2. Set the geometry: number of drivers, spacing, receiver radius and bright-zone direction.
 3. Choose the design method (robust pressure matching, Tikhonov, `pinv` or acoustic contrast
    control), the target pressure, and optionally Xmax and a voltage limit.
+4. Optionally tick "Imponer los límites en el diseño" (robust or Tikhonov): each filter then
+   minimizes the same error with the excursion and voltage bounded per driver, instead of only
+   warning. The charts add the simple alternative (the unconstrained filter scaled down to fit) for
+   comparison. The PC68-4 Xmax is not verified, so enter it yourself and note its source.
 
 The app simulates many arrays of real (randomly varying) units, designs the per-driver filters on
 one third of them and evaluates contrast, achieved level, drive voltage and excursion on the rest.

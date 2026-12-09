@@ -120,6 +120,7 @@ def tube_comparison(f, model_db, meas_db, title, band=None, offset=0.0) -> go.Fi
     return fig
 
 
+BASELINE_LABEL = "Filtro sin límites, escalado"
 METHOD_LABEL = {"robust": "PM robusto", "tikhonov": "PM Tikhonov", "pinv": "PM (pinv)", "acc": "ACC"}
 METHOD_COLOR = {"robust": BLUE, "tikhonov": ORANGE, "pinv": AQUA, "acc": "#f2a600"}
 
@@ -132,6 +133,9 @@ def contrast(design) -> go.Figure:
         a = [e["actual"]["AC_dB"] for e in perf]
         _band(fig, f, np.array([x["p5"] for x in a]), np.array([x["p95"] for x in a]), METHOD_COLOR[m], METHOD_LABEL[m])
         _line(fig, f, [x["p50"] for x in a], METHOD_LABEL[m], METHOD_COLOR[m], hover="%{y:.1f} dB")
+    if design.report.get("enforce_limits"):
+        _line(fig, f, [e["bounded"]["baseline_scaled"]["AC_dB"]["p50"] for e in design.performance],
+              BASELINE_LABEL, INK2, dash="dash", width=1.5, hover="%{y:.1f} dB")
     _alias(fig, design)
     fig.update_xaxes(range=[np.log10(f.min() * 0.9), np.log10(f.max() * 1.1)])
     return fig
@@ -142,24 +146,31 @@ def level(design) -> go.Figure:
     f = design.f
     _line(fig, f, [e["actual"]["bright_rms_pa"]["p50"] for e in design.performance],
           METHOD_LABEL[design.report["method"]], BLUE, hover="%{y:.3g} Pa")
+    enforced = bool(design.report.get("enforce_limits"))
+    if enforced:
+        _line(fig, f, [e["bounded"]["baseline_scaled"]["bright_rms_pa"]["p50"] for e in design.performance],
+              BASELINE_LABEL, INK2, dash="dash", width=1.5, hover="%{y:.3g} Pa")
     fig.add_hline(y=design.report["target_pa"], line=dict(color=INK2, dash="dash", width=1),
                   annotation_text="objetivo", annotation_font_color=INK2)
     _alias(fig, design)
     fig.update_xaxes(range=[np.log10(f.min() * 0.9), np.log10(f.max() * 1.1)])
-    fig.update_layout(showlegend=False)
+    fig.update_layout(showlegend=enforced)
     return fig
 
 
 def drive_at_target(design, quantity: str) -> go.Figure:
     f = design.f
+    enforced = bool(design.report.get("enforce_limits"))
+    when = "del filtro diseñado (límites impuestos)" if enforced else "para el nivel objetivo"
     if quantity == "voltage":
-        y = [e["at_target"]["voltage_max_rms"] for e in design.performance]
-        fig = _base("Tensión máxima por altavoz para el nivel objetivo", "Tensión [V RMS]")
+        y = [e["voltage_max_rms"] if enforced else e["at_target"]["voltage_max_rms"] for e in design.performance]
+        fig = _base(f"Tensión máxima por altavoz {when}", "Tensión [V RMS]")
         lim, unit, scale = design.report["limits"].get("voltage_rms"), "V", 1.0
         hover = "%{y:.3g} V"
     else:
-        y = [1000 * e["at_target"]["excursion_p95_max_unit_m"] for e in design.performance]
-        fig = _base("Excursión pico (p95) para el nivel objetivo", "Excursión [mm]")
+        y = [1000 * (e["excursion_peak_m"]["p95_max_unit"] if enforced else e["at_target"]["excursion_p95_max_unit_m"])
+             for e in design.performance]
+        fig = _base(f"Excursión pico (p95) {when}", "Excursión [mm]")
         lim, unit, scale = design.report["limits"].get("xmax_m"), "mm", 1000.0
         hover = "%{y:.3g} mm"
     _line(fig, f, y, "valor", BLUE, showlegend=False, hover=hover)
