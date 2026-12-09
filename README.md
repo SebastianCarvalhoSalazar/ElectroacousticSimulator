@@ -110,3 +110,7 @@ S. Carvalho Salazar and F. Carvajal Sánchez, *Evaluación del efecto de la vari
 parámetros Thiele Small en un arreglo lineal de altavoces a través de un modelo analítico de fuente
 acústica*, undergraduate thesis (sound engineering), 2020. DOI:
 [10.13140/RG.2.2.25151.74407](https://doi.org/10.13140/RG.2.2.25151.74407).
+
+## License
+
+[MIT](LICENSE), like AcousticSourceModeling and AcousticBeamforming.

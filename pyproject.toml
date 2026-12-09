@@ -7,6 +7,7 @@ name = "electroacoustic-simulator"
 version = "0.1.0"
 description = "Herramienta de simulación electroacústica con visualizador: altavoz, tubo y arreglos de altavoces"
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.10"
 authors = [{ name = "Sebastian Carvalho Salazar" }]
 # acoustic-source-modeling y acoustic-beamforming se instalan desde sus repositorios
