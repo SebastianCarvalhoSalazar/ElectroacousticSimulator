@@ -27,7 +27,7 @@ SourceBank en rejilla de FFT + geometría ──ABF design_fir──▶ FIRDesig
 El banco pasa por el archivo del contrato aunque el simulador tenga ambos paquetes en memoria: así
 cualquier cambio de formato que rompa la integración falla aquí también.
 
-## Pruebas (38)
+## Pruebas (43)
 
 - `tests/test_core.py`: el preset PC68 coincide con los parámetros nominales del banco publicado; el
   ajuste reproduce la impedancia medida (< 5 %); el tubo de 1,03 m reproduce las cifras de
@@ -43,7 +43,7 @@ cualquier cambio de formato que rompa la integración falla aquí también.
   coinciden con los resultados publicados de ABF; el Xmax y el radio del pistón coinciden con la ficha del
   PC68-4 en el catálogo de ASM; los videos publicados existen.
 - `tests/test_animacion_pro.py`: cada cifra y texto en pantalla de la animación 3D (`textos.json`) sale de
-  los resultados publicados; el campo leído de los píxeles del render coincide con `baffled_piston` en
+  los resultados publicados; en los dos idiomas, con cifras idénticas; el campo leído de los píxeles del render coincide con `baffled_piston` en
   puntos de control (requiere el extra `animacion`; sin él, esas pruebas se omiten).
 - `tests/test_docs.py`: el bloque *Ecosystem* es idéntico en los README de los tres repositorios y toda
   imagen que citan existe en el repositorio.
