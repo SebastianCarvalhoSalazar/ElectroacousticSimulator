@@ -3,3 +3,5 @@ __pycache__/
 .pytest_cache/
 build/
 deps/
+results/animacion_pro/_cache/
+results/animacion_pro/revision/

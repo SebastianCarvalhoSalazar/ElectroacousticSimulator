@@ -12,6 +12,8 @@ AcousticBeamforming (ABF) y presenta sus resultados. Cada módulo del núcleo es
 | `array.py` | Banco de fuentes → diseño de filtros → mapa de campo | ASM: `generate_source_bank`; ABF: `load_source_bank`, `design_array`, `baffled_piston` |
 | `plots.py` | Figuras Plotly (datos → figura) | — |
 | `app/` | Páginas Streamlit: solo entradas, caché y llamadas al núcleo | núcleo y `plots` |
+| `animacion/campo.py` | Animación 2D de las nueve etapas del diseño (MP4 y `etapas.json`) | ABF: bancos, `baffled_piston`, diseños, oráculo y FIR publicados |
+| `animacion/pro/` | Animación 3D (PyVista/VTK + matplotlib), ver [`animacion_pro.md`](animacion_pro.md) | `animacion/campo.py`; ASM: ficha del PC68-4 en el catálogo |
 
 ## Flujo del arreglo
 
@@ -25,7 +27,7 @@ SourceBank en rejilla de FFT + geometría ──ABF design_fir──▶ FIRDesig
 El banco pasa por el archivo del contrato aunque el simulador tenga ambos paquetes en memoria: así
 cualquier cambio de formato que rompa la integración falla aquí también.
 
-## Pruebas (27)
+## Pruebas (38)
 
 - `tests/test_core.py`: el preset PC68 coincide con los parámetros nominales del banco publicado; el
   ajuste reproduce la impedancia medida (< 5 %); el tubo de 1,03 m reproduce las cifras de
@@ -37,6 +39,12 @@ cualquier cambio de formato que rompa la integración falla aquí también.
 - `tests/test_app.py`: cada página se ejecuta sin excepciones (`streamlit.testing.v1.AppTest`); la página
   FIR ecualiza desde 200 Hz por defecto, muestra la tabla de inicios alternativos y la quita al desactivar
   la ecualización.
+- `tests/test_animacion.py`: las cifras de `results/animacion/etapas.json` y las que cita el README
+  coinciden con los resultados publicados de ABF; el Xmax y el radio del pistón coinciden con la ficha del
+  PC68-4 en el catálogo de ASM; los videos publicados existen.
+- `tests/test_animacion_pro.py`: cada cifra y texto en pantalla de la animación 3D (`textos.json`) sale de
+  los resultados publicados; el campo leído de los píxeles del render coincide con `baffled_piston` en
+  puntos de control (requiere el extra `animacion`; sin él, esas pruebas se omiten).
 - `tests/test_docs.py`: el bloque *Ecosystem* es idéntico en los README de los tres repositorios y toda
   imagen que citan existe en el repositorio.
 

@@ -49,6 +49,14 @@ electroacoustic-sim          # opens the app at http://localhost:8501
 python -m pytest -q          # physics consistency + headless app smoke tests
 ```
 
+The animations need extra packages and `ffmpeg`:
+
+```bash
+python -m pip install -e ".[animacion]"
+python -m electroacoustic_simulator.animacion.campo        # 2D animation (--still: one frame per stage)
+python -m electroacoustic_simulator.animacion.pro.render   # 3D animation, 1080p30
+```
+
 ## Walkthrough
 
 The app is in Spanish. Every page reads its inputs from the left sidebar and recomputes on change.
@@ -123,6 +131,27 @@ The curve comes from simulated free-field arrays, so it is an assumption, not a 
 ### 5. Assumptions (`Supuestos`)
 
 Validity range and reference of each model, open blockers and what is not modelled yet.
+
+## Animations
+
+Both animations are built only from the two libraries: the `acoustic_beamforming` model and the
+published results of AcousticBeamforming (designs, Tikhonov oracle, FIR filters), and the PC68-4
+datasheet row of the AcousticSourceModeling catalogue (Xmax, Sd). Nothing in them is measured.
+
+**3D animation of the design** ([`results/animacion_pro/campo_pro.mp4`](results/animacion_pro/campo_pro.mp4), 1920 × 1080, 30 fps, 2 min 12 s, Spanish captions). The preview below has four short excerpts: the broadband pulse steered to 115°, robust pressure matching at 1 kHz, the cones moving against their Xmax at 125 Hz, and the FIR pulse. The preview is a reduced-palette GIF, so its colours are approximate. The MP4 is the reference: its colour scale is exact, and the test reads the field back from the rendered pixels and checks it against the model. Click the preview to open the video.
+
+<a href="results/animacion_pro/campo_pro.mp4"><img src="results/animacion_pro/vista_previa.gif" width="100%" alt="Excerpts of the 3D animation: broadband pulse steered to 115°, robust pressure matching at 1 kHz, cone excursion against Xmax at 125 Hz, FIR pulse"></a>
+
+It follows nine stages, from uncontrolled radiation to the FIR filters with equalization. Each stage shows the pressure field on the horizontal plane, a vertical section along the beam axis, the level on the receivers, each driver's signal and the contrast so far.
+
+- **Model.** The far-field baffled-piston model of AcousticBeamforming: no room, no reflections and no edge diffraction.
+- **Near field.** The region closer to a driver than 10·max(a, ka²/2) is grey, because the model does not hold there.
+- **Scales.** The colour scale and the time scale are always on screen. The colour map is CET-D9, perceptually uniform with a neutral zero.
+- **Cones.** Cone motion is proportional to the computed excursion, and the exaggeration factor is shown.
+- **Checks.** Every number on screen is checked against the published results. The rendered field is checked against the model at control points: harmonic field and pulse (`tests/test_animacion_pro.py`).
+- **Details.** Design decisions and validation are in [`docs/animacion_pro.md`](docs/animacion_pro.md) (Spanish).
+
+**Animated pressure field, 2D** ([`results/animacion/campo.mp4`](results/animacion/campo.mp4), Spanish captions). It walks through the project with the same model and data: uncontrolled radiation, the original unregularized pressure matching with ideal drivers, the same filter with real (simulated) drivers, Tikhonov, robust pressure matching, Xmax enforced at 125 Hz, the final design (σ_Bl = 30.6 %) evaluated at σ_Bl = 2–30.6 %, and the FIR filters with and without equalization. Each stage explains, step by step, what changes and why it improves: for example, the original filter needs neighbouring drivers in near phase opposition with signals up to 73 dB above plain radiation, so a few percent of driver spread leaves most of that energy uncancelled; the robust design asks about 80 dB less of the drivers for the same level, with a regularization equivalent to β ≈ 0.029, the same order as the best β chosen a posteriori. Two final stages show the implementable filters with a broadband pulse: the published 2048-tap FIR filters (the pulse travels through each driver's filter and is steered to 115°), then the same filters with the common equalization, which leaves the contrast at every frequency unchanged and brings the bright-zone level to 0.95–1.00 Pa from 200 Hz to 4 kHz; the pulse error at the bright zone drops from 31 % to 10 %. It shows the instantaneous pressure on the horizontal control plane and on a vertical plane 3.5 m from the baffle, the level on the 3 m receiver arc, the amplitude and phase of each driver's signal, and the median contrast of each stage. The stage numbers are checked against the published results (`tests/test_animacion.py`).
 
 ## Limits
 
