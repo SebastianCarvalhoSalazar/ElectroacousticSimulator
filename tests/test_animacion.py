@@ -81,6 +81,7 @@ def test_readme_cita_las_cifras_de_las_etapas():
 
 
 @pytest.mark.parametrize("ruta", ["results/animacion/campo.mp4", "results/animacion_pro/campo_pro.mp4",
-                                  "results/animacion_pro/vista_previa.gif"])
+                                  "results/animacion_pro/vista_previa.gif",
+                                  "results/animacion_pro/campo_pro_en.mp4"])
 def test_videos_publicados_existen(ruta):
     assert (ROOT / ruta).is_file() and (ROOT / ruta).stat().st_size > 0

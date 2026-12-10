@@ -55,6 +55,7 @@ The animations need extra packages and `ffmpeg`:
 python -m pip install -e ".[animacion]"
 python -m electroacoustic_simulator.animacion.campo        # 2D animation (--still: one frame per stage)
 python -m electroacoustic_simulator.animacion.pro.render   # 3D animation, 1080p30
+python -m electroacoustic_simulator.animacion.pro.render --idioma en   # the same, English captions
 ```
 
 ## Walkthrough
@@ -138,7 +139,7 @@ Both animations are built only from the two libraries: the `acoustic_beamforming
 published results of AcousticBeamforming (designs, Tikhonov oracle, FIR filters), and the PC68-4
 datasheet row of the AcousticSourceModeling catalogue (Xmax, Sd). Nothing in them is measured.
 
-**3D animation of the design** ([`results/animacion_pro/campo_pro.mp4`](results/animacion_pro/campo_pro.mp4), 1920 × 1080, 30 fps, 2 min 12 s, Spanish captions). The preview below has four short excerpts: the broadband pulse steered to 115°, robust pressure matching at 1 kHz, the cones moving against their Xmax at 125 Hz, and the FIR pulse. The preview is a reduced-palette GIF, so its colours are approximate. The MP4 is the reference: its colour scale is exact, and the test reads the field back from the rendered pixels and checks it against the model. Click the preview to open the video.
+**3D animation of the design** ([`results/animacion_pro/campo_pro.mp4`](results/animacion_pro/campo_pro.mp4), 1920 × 1080, 30 fps, 2 min 12 s, Spanish captions; English captions: [`results/animacion_pro/campo_pro_en.mp4`](results/animacion_pro/campo_pro_en.mp4)). The preview below has four short excerpts: the broadband pulse steered to 115°, robust pressure matching at 1 kHz, the cones moving against their Xmax at 125 Hz, and the FIR pulse. The preview is a reduced-palette GIF, so its colours are approximate. The MP4 is the reference: its colour scale is exact, and the test reads the field back from the rendered pixels and checks it against the model. Click the preview to open the video.
 
 <a href="results/animacion_pro/campo_pro.mp4"><img src="results/animacion_pro/vista_previa.gif" width="100%" alt="Excerpts of the 3D animation: broadband pulse steered to 115°, robust pressure matching at 1 kHz, cone excursion against Xmax at 125 Hz, FIR pulse"></a>
 

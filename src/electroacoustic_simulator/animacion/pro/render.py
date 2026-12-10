@@ -6,6 +6,7 @@ Uso (un solo comando para todo; R = python -m electroacoustic_simulator.animacio
     R --solo-fotogramas      # fotogramas clave en PNG
     R --medir 12             # s por cuadro (12 cuadros de muestra)
     R --instantes 25,70.5    # cuadros sueltos para revisar
+    R --idioma en            # textos en inglés → campo_pro_en.mp4, fotogramas_en/, textos_en.json
 
 Salida: results/animacion_pro/{campo_pro.mp4, fotogramas/*.png, storyboard.md, textos.json}
 """
@@ -31,15 +32,16 @@ from matplotlib import font_manager  # noqa: E402
 from matplotlib.patches import FancyBboxPatch, Rectangle  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from . import contenido, datos, escena  # noqa: E402
+from . import contenido, datos, escena, idioma  # noqa: E402
 from .guion import GUION, NUMERO_ETAPA, duracion_total  # noqa: E402
+from .idioma import num as es  # noqa: E402
+from .idioma import tr  # noqa: E402
 from .tema import TEMAS  # noqa: E402
 
 W, H = 1920, 1080  # maqueta (todas las posiciones en píxeles de 1920 × 1080; se escala a la salida)
 FPS = 30
 OUT = datos.ROOT / "results" / "animacion_pro"
 M = 96
-es = datos.ac._es
 LIM = 2.0  # campo armónico: ±2 veces el nivel RMS de la zona brillante
 LIM_T = 1.0  # pulso: ±1 Pa por Pa de entrada
 TEMA = "claro"  # elegido por el autor
@@ -381,7 +383,7 @@ def bloque_titulo(L, T, n, c, tau, previo=None):
 
 def _titulo_estatico(L, T, n, c, alpha=1.0, alphas=None):
     a0, a1, a2, a3 = alphas if alphas else (alpha,) * 4
-    L.txt(M, 58, f"ETAPA {n} DE 9   ·   {c['kicker'].upper()}", 15, T["acento"], weight="semibold", alpha=a0)
+    L.txt(M, 58, tr(f"ETAPA {n} DE 9", f"STAGE {n} OF 9") + f"   ·   {c['kicker'].upper()}", 15, T["acento"], weight="semibold", alpha=a0)
     L.txt(M, 84, c["titulo"], 46, T["tinta"], weight="semibold", alpha=a0)
     L.txt(M, 150, c["frases"][0], 24, T["tinta"], alpha=a1)
     L.txt(M, 186, c["frases"][1], 24, T["tinta_2"], alpha=a2)
@@ -417,19 +419,20 @@ def barra_color(L, T, lim, etiqueta, escala_t):
     ax.tick_params(colors=T["tinta_3"], labelsize=10.5, length=0, pad=3)
     for s in ax.spines.values():
         s.set_visible(False)
-    L.txt(x, 904, "Escala de color", 13.5, T["tinta"], weight="semibold")
+    L.txt(x, 904, tr("Escala de color", "Colour scale"), 13.5, T["tinta"], weight="semibold")
     L.txt(x, 926, etiqueta, 12.5, T["tinta_2"])
     L.txt(1384, 904, escala_t, 13, T["tinta"], weight="medium")
-    L.txt(1384, 930, "gris: fuera de la validez del modelo", 12, T["tinta_2"])
-    L.txt(1384, 948, "(a menos de 10·max(a, ka²/2) de un altavoz)", 12, T["tinta_3"])
-    L.txt(1384, 978, "Modelo: pistones en pantalla infinita, campo lejano,", 11.5, T["tinta_3"])
-    L.txt(1384, 996, "sin acoplamiento mutuo · altavoces reales = arreglos simulados", 11.5, T["tinta_3"])
+    L.txt(1384, 930, tr("gris: fuera de la validez del modelo", "grey: outside the validity of the model"), 12, T["tinta_2"])
+    L.txt(1384, 948, tr("(a menos de 10·max(a, ka²/2) de un altavoz)", "(closer than 10·max(a, ka²/2) to a driver)"), 12, T["tinta_3"])
+    L.txt(1384, 978, tr("Modelo: pistones en pantalla infinita, campo lejano,", "Model: pistons in an infinite baffle, far field,"), 11.5, T["tinta_3"])
+    L.txt(1384, 996, tr("sin acoplamiento mutuo · altavoces reales = arreglos simulados",
+          "no mutual coupling · real drivers = simulated arrays"), 11.5, T["tinta_3"])
 
 
 def corte(L, T, zv, lim, s, z, alpha=1.0):
     """Corte vertical por el eje del haz, opaco, con la misma tabla de colores que el plano 3D."""
     L.tarjeta(T, 584, 884, 416, 166, alpha)
-    L.txt(604, 898, "Corte vertical por el eje del haz (115°)", 13.5, T["tinta"], weight="semibold", alpha=alpha)
+    L.txt(604, 898, tr("Corte vertical por el eje del haz (115°)", "Vertical section along the beam axis (115°)"), 13.5, T["tinta"], weight="semibold", alpha=alpha)
     hh = 92
     ww = hh * (s[-1] - s[0]) / (z[-1] - z[0])
     ax = L.ax(640, 932, ww, hh)
@@ -449,13 +452,14 @@ def corte(L, T, zv, lim, s, z, alpha=1.0):
     ax.set_yticklabels([f"{es(z[-1])} m"])
     for sp in ax.spines.values():
         sp.set_visible(False)
-    L.txt(640 + ww + 10, 932 + hh / 2, "zona\nbrillante", 10.5, T["acento"], va="center", weight="semibold",
+    L.txt(640 + ww + 10, 932 + hh / 2, tr("zona\nbrillante", "bright\nzone"), 10.5, T["acento"], va="center", weight="semibold",
           alpha=alpha, linespacing=1.1)
 
 
 def panel_receptores(L, T, P, cur, band, previo, alpha=1.0):
     L.tarjeta(T, X0P, Y_C1, WP, H_C1, alpha)
-    _tit_tarjeta(L, T, X0P, Y_C1, "Nivel en los receptores", "dB respecto a la zona brillante · a 3 m", alpha)
+    _tit_tarjeta(L, T, X0P, Y_C1, tr("Nivel en los receptores", "Level at the receivers"),
+                tr("dB respecto a la zona brillante · a 3 m", "dB relative to the bright zone · at 3 m"), alpha)
     ax = L.ax(X0P + 58, Y_C1 + 74, WP - 84, H_C1 - 110)
     _estilo(ax, T, alpha=alpha)
     th = P.theta
@@ -465,15 +469,15 @@ def panel_receptores(L, T, P, cur, band, previo, alpha=1.0):
     ley = []
     if previo is not None:
         ax.plot(th, np.clip(previo, -45, 15), color=T["tinta_3"], lw=1.2, ls=(0, (3, 2)), alpha=alpha)
-        ley.append("discontinua: etapa anterior")
+        ley.append(tr("discontinua: etapa anterior", "dashed: previous stage"))
     if band is not None:
         ax.fill_between(th, np.clip(band[0], -45, 15), np.clip(band[1], -45, 15), color=T["tinta"], alpha=0.12 * alpha,
                         lw=0)
-        ley.append("sombra: p5–p95 de 80 arreglos")
+        ley.append(tr("sombra: p5–p95 de 80 arreglos", "shading: p5–p95 of 80 arrays"))
     for j, s_ in enumerate(ley):
         L.txt(X0P + WP - 20, Y_C1 + 18 + 18 * j, s_, 12, T["tinta_3"], ha="right", alpha=alpha)
     ax.plot(th, np.clip(cur, -45, 15), color=T["tinta"], lw=2.0, solid_capstyle="round", alpha=alpha)
-    ax.text(bt.mean(), -44, "zona brillante", ha="center", va="bottom", color=T["acento"], fontsize=10,
+    ax.text(bt.mean(), -44, tr("zona brillante", "bright zone"), ha="center", va="bottom", color=T["acento"], fontsize=10,
             weight="semibold", alpha=alpha)
     ax.set_xlim(0, 180)
     ax.set_ylim(-45, 15)
@@ -486,7 +490,8 @@ def panel_receptores(L, T, P, cur, band, previo, alpha=1.0):
 
 def panel_senales(L, T, d, q, fase, previo, q_max_db=None, alpha=1.0):
     L.tarjeta(T, X0P, Y_C2, WP, H_C2, alpha)
-    _tit_tarjeta(L, T, X0P, Y_C2, "Señal de cada altavoz", "dB respecto a la etapa 1 (0 dB) · color: fase", alpha)
+    _tit_tarjeta(L, T, X0P, Y_C2, tr("Señal de cada altavoz", "Signal of each driver"),
+                tr("dB respecto a la etapa 1 (0 dB) · color: fase", "dB relative to stage 1 (0 dB) · colour: phase"), alpha)
     ax = L.ax(X0P + 58, Y_C2 + 74, WP - 84, H_C2 - 106)
     idx = np.arange(1, d.size + 1)
     z = q * np.exp(1j * fase)
@@ -494,12 +499,12 @@ def panel_senales(L, T, d, q, fase, previo, q_max_db=None, alpha=1.0):
     if previo is not None:
         ax.bar(idx, previo + 40, bottom=-40, width=0.74, facecolor="none", edgecolor=T["tinta_3"], lw=0.9,
                ls=(0, (2, 1.5)), alpha=alpha)
-        L.txt(X0P + WP - 20, Y_C2 + 18, "contorno: etapa anterior", 12, T["tinta_3"], ha="right", alpha=alpha)
+        L.txt(X0P + WP - 20, Y_C2 + 18, tr("contorno: etapa anterior", "outline: previous stage"), 12, T["tinta_3"], ha="right", alpha=alpha)
     ax.bar(idx, d + 40, bottom=-40, width=0.62, color=col, edgecolor=T["tinta_3"], lw=0.4, alpha=alpha)
     ax.axhline(0, color=T["tinta_2"], lw=0.9, ls=(0, (4, 2)), alpha=alpha)
     if q_max_db is not None:
         ax.axhline(q_max_db, color=T["tinta"], lw=1.3, alpha=alpha)
-        ax.text(16.6, q_max_db + 2, "cota por Xmax", color=T["tinta"], fontsize=9.5, ha="right", va="bottom",
+        ax.text(16.6, q_max_db + 2, tr("cota por Xmax", "Xmax bound"), color=T["tinta"], fontsize=9.5, ha="right", va="bottom",
                 alpha=alpha)
     ax.set_xlim(0.3, 16.7)
     ax.set_ylim(-30, 80)
@@ -512,12 +517,16 @@ def panel_senales(L, T, d, q, fase, previo, q_max_db=None, alpha=1.0):
 FILAS = [("normal", "1  Sin control"), ("pinv_nominal", "2  pinv, idénticos"), ("pinv_real", "3  pinv, reales"),
          ("tikhonov_real", "4  Tikhonov"), ("robust_real", "5  Robusto"), ("xmax_125", "6  Xmax, 125 Hz"),
          ("sigma", "7  σ_Bl 30,6 → 2 %"), ("fir", "8  FIR, pulso"), ("fir_eq", "9  FIR + EQ, pulso")]
+FILAS_EN = {"normal": "1  No control", "pinv_nominal": "2  pinv, identical", "pinv_real": "3  pinv, real",
+            "tikhonov_real": "4  Tikhonov", "robust_real": "5  Robust", "xmax_125": "6  Xmax, 125 Hz",
+            "sigma": "7  σ_Bl 30.6 → 2 %", "fir": "8  FIR, pulse", "fir_eq": "9  FIR + EQ, pulse"}
 
 
 def panel_contraste(L, T, P, cur_key, crece, sigma_hasta=None, todos=False):
     """Barras de contraste por etapa; la actual crece (crece ∈ [0, 1]) y va en ámbar."""
     L.tarjeta(T, X0P, Y_C3, WP, H_C3)
-    _tit_tarjeta(L, T, X0P, Y_C3, "Contraste por etapa", "mediana [dB] · línea fina: p5–p95", 1.0)
+    _tit_tarjeta(L, T, X0P, Y_C3, tr("Contraste por etapa", "Contrast by stage"),
+                tr("mediana [dB] · línea fina: p5–p95", "median [dB] · thin line: p5–p95"), 1.0)
     orden = [k for k, _ in FILAS]
     cur = len(FILAS) if todos else orden.index(cur_key)
     ax = L.ax(X0P + 190, Y_C3 + 70, WP - 230, H_C3 - 96)
@@ -535,7 +544,7 @@ def panel_contraste(L, T, P, cur_key, crece, sigma_hasta=None, todos=False):
         activo = j == cur
         futuro = j > cur
         col = T["acento"] if activo else T["previo"]
-        ax.text(-6.2, j, lab, ha="right", va="center", fontsize=11.5,
+        ax.text(-6.2, j, tr(lab, FILAS_EN[k]), ha="right", va="center", fontsize=11.5,
                 color=T["tinta"] if activo else (T["tinta_3"] if futuro else T["tinta_2"]),
                 weight="semibold" if activo else "regular", alpha=0.45 if futuro else 1)
         if futuro:
@@ -565,9 +574,10 @@ def panel_contraste(L, T, P, cur_key, crece, sigma_hasta=None, todos=False):
 def panel_pulso(L, T, P, cursor_ms, key="fir", alpha=1.0):
     fr = P.r["fir"]
     d = fr["designs"][key]["rec_t"]
-    titulo = "Señal recibida a 3 m"
+    titulo = tr("Señal recibida a 3 m", "Signal received at 3 m")
     L.tarjeta(T, X0P, Y_C1, WP, H_C1, alpha)
-    _tit_tarjeta(L, T, X0P, Y_C1, titulo, "Pa por Pa de entrada · arreglo mostrado", alpha)
+    _tit_tarjeta(L, T, X0P, Y_C1, titulo, tr("Pa por Pa de entrada · arreglo mostrado", "Pa per Pa of input · array shown"),
+                 alpha)
     ax = L.ax(X0P + 58, Y_C1 + 74, WP - 84, H_C1 - 116)
     tt = 1000 * fr["t"]
     ta = 1000 * (datos.ac.PULSE_T0 + fr["tau"])
@@ -578,13 +588,13 @@ def panel_pulso(L, T, P, cursor_ms, key="fir", alpha=1.0):
     ax.set_xlim(ta - 4, ta + 5)
     ax.set_ylim(-1.2, 1.25)
     k = int(np.argmax(d["bright"]))
-    ax.text(tt[k] + 0.35, d["bright"][k], "zona brillante", color=T["acento"], fontsize=10, weight="semibold",
+    ax.text(tt[k] + 0.35, d["bright"][k], tr("zona brillante", "bright zone"), color=T["acento"], fontsize=10, weight="semibold",
             va="center", alpha=alpha)
-    ax.text(ta + 4.8, 0.12, f"zona oscura ({datos.ac.DARK_DEG:g}°)", color=T["tinta_2"], fontsize=9.5, ha="right",
+    ax.text(ta + 4.8, 0.12, tr("zona oscura", "dark zone") + f" ({datos.ac.DARK_DEG:g}°)", color=T["tinta_2"], fontsize=9.5, ha="right",
             alpha=alpha)
-    ax.text(ta + 4.8, -0.95, "discontinua: pulso de entrada retrasado", color=T["tinta_3"], fontsize=9.5, ha="right",
+    ax.text(ta + 4.8, -0.95, tr("discontinua: pulso de entrada retrasado", "dashed: delayed input pulse"), color=T["tinta_3"], fontsize=9.5, ha="right",
             alpha=alpha)
-    ax.set_xlabel("tiempo desde la entrada del pulso [ms]", color=T["tinta_3"], fontsize=10.5, labelpad=2,
+    ax.set_xlabel(tr("tiempo desde la entrada del pulso [ms]", "time since the pulse input [ms]"), color=T["tinta_3"], fontsize=10.5, labelpad=2,
                   alpha=alpha)
     ax.set_yticks([-1, 0, 1])
     ax.set_yticklabels(["−1", "0", "1"])
@@ -595,7 +605,8 @@ def panel_fir(L, T, P, alpha=1.0):
     fr = P.r["fir"]
     h_ = fr["designs"]["fir"]["h"]
     L.tarjeta(T, X0P, Y_C2, WP, H_C2, alpha)
-    _tit_tarjeta(L, T, X0P, Y_C2, "Respuesta al impulso de cada FIR", "99 % de la energía · color: signo y amplitud",
+    _tit_tarjeta(L, T, X0P, Y_C2, tr("Respuesta al impulso de cada FIR", "Impulse response of each FIR"),
+                 tr("99 % de la energía · color: signo y amplitud", "99 % of the energy · colour: sign and amplitude"),
                  alpha)
     ax = L.ax(X0P + 58, Y_C2 + 74, WP - 84, H_C2 - 106)
     tms = 1000 * np.arange(h_.shape[0]) / fr["fs"]
@@ -606,10 +617,10 @@ def panel_fir(L, T, P, alpha=1.0):
     ax.imshow(h_[m].T, aspect="auto", origin="lower", extent=(tms[m][0], tms[m][-1], 0.5, 16.5), cmap=T["cmap"],
               vmin=-vmax, vmax=vmax, interpolation="nearest", alpha=alpha)
     ax.axvline(1000 * fr["latency_s"], color=T["tinta"], lw=0.9, ls=(0, (3, 2)), alpha=alpha)
-    ax.text(1000 * fr["latency_s"] + 0.1, 16.2, f"latencia {es(1000 * fr['latency_s'])} ms", color=T["tinta"],
+    ax.text(1000 * fr["latency_s"] + 0.1, 16.2, tr("latencia", "latency") + f" {es(1000 * fr['latency_s'])} ms", color=T["tinta"],
             fontsize=9.5, va="top", alpha=alpha)
-    ax.set_xlabel("tiempo [ms]", color=T["tinta_3"], fontsize=10.5, labelpad=2, alpha=alpha)
-    ax.set_ylabel("altavoz", color=T["tinta_3"], fontsize=10.5, alpha=alpha)
+    ax.set_xlabel(tr("tiempo [ms]", "time [ms]"), color=T["tinta_3"], fontsize=10.5, labelpad=2, alpha=alpha)
+    ax.set_ylabel(tr("altavoz", "driver"), color=T["tinta_3"], fontsize=10.5, alpha=alpha)
     ax.set_yticks([1, 8, 16])
     _estilo(ax, T, grid_y=False, alpha=alpha)
 
@@ -618,26 +629,27 @@ def panel_nivel_eq(L, T, P, mezcla, alpha=1.0):
     st = P.st["fir_eq"]
     lno, leq = np.array(st["level_third_no_eq"]), np.array(st["level_third_eq"])
     L.tarjeta(T, X0P, Y_C1, WP, H_C1, alpha)
-    _tit_tarjeta(L, T, X0P, Y_C1, "Nivel en la zona brillante", "mediana de 80 arreglos · Pa por Pa de entrada", alpha)
+    _tit_tarjeta(L, T, X0P, Y_C1, tr("Nivel en la zona brillante", "Bright-zone level"),
+                tr("mediana de 80 arreglos · Pa por Pa de entrada", "median of 80 arrays · Pa per Pa of input"), alpha)
     ax = L.ax(X0P + 58, Y_C1 + 74, WP - 84, H_C1 - 116)
     ax.semilogx(lno[:, 0], lno[:, 1], color=T["previo"], lw=1.8, marker="o", ms=3, alpha=alpha)
     ycur = lno[:, 1] + (leq[:, 1] - lno[:, 1]) * mezcla
     ax.semilogx(leq[:, 0], ycur, color=T["acento"], lw=2.2, marker="o", ms=3.5, alpha=alpha)
     ax.axhline(1.0, color=T["tinta_2"], lw=1, ls=(0, (3, 2)), alpha=alpha)
     ax.axvline(200, color=T["tinta_3"], lw=1, ls=":", alpha=alpha)
-    ax.text(206, 0.06, "la ecualización empieza en 200 Hz", fontsize=9.5, color=T["tinta_3"], alpha=alpha)
-    ax.text(4000, 1.06, "objetivo: 1 Pa por Pa", fontsize=9.5, color=T["tinta_2"], ha="right", alpha=alpha)
-    ax.text(1250, lno[np.argmin(np.abs(lno[:, 0] - 1250)), 1] - 0.16, "sin ecualizar", fontsize=9.5,
+    ax.text(206, 0.06, tr("la ecualización empieza en 200 Hz", "equalization starts at 200 Hz"), fontsize=9.5, color=T["tinta_3"], alpha=alpha)
+    ax.text(4000, 1.06, tr("objetivo: 1 Pa por Pa", "target: 1 Pa per Pa"), fontsize=9.5, color=T["tinta_2"], ha="right", alpha=alpha)
+    ax.text(1250, lno[np.argmin(np.abs(lno[:, 0] - 1250)), 1] - 0.16, tr("sin ecualizar", "without EQ"), fontsize=9.5,
             color=T["tinta_3"], ha="center", alpha=alpha)
-    ax.text(500, ycur[np.argmin(np.abs(leq[:, 0] - 500))] + 0.08, "con ecualización", fontsize=10,
+    ax.text(500, ycur[np.argmin(np.abs(leq[:, 0] - 500))] + 0.08, tr("con ecualización", "with EQ"), fontsize=10,
             color=T["acento"], weight="semibold", ha="center", alpha=alpha * mezcla)
     ax.set_xticks([125, 250, 500, 1000, 2000, 4000])
     ax.set_xticklabels(["125", "250", "500", "1k", "2k", "4k"])
     ax.minorticks_off()
     ax.set_ylim(0, 1.2)
-    ax.set_xlabel("frecuencia, tercios de octava [Hz]", color=T["tinta_3"], fontsize=10.5, labelpad=2, alpha=alpha)
+    ax.set_xlabel(tr("frecuencia, tercios de octava [Hz]", "frequency, third-octave bands [Hz]"), color=T["tinta_3"], fontsize=10.5, labelpad=2, alpha=alpha)
     ax.set_yticks([0, 0.5, 1])
-    ax.set_yticklabels(["0", "0,5", "1"])
+    ax.set_yticklabels(["0", es(0.5), "1"])
     _estilo(ax, T, alpha=alpha)
 
 
@@ -645,7 +657,8 @@ def panel_pulso_eq(L, T, P, cursor_ms, alpha=1.0):
     fr = P.r["fir"]
     d_no, d_eq = fr["designs"]["fir"]["rec_t"], fr["designs"]["fir_eq"]["rec_t"]
     L.tarjeta(T, X0P, Y_C2, WP, H_C2, alpha)
-    _tit_tarjeta(L, T, X0P, Y_C2, "Pulso recibido en la zona brillante", "Pa por Pa de entrada · arreglo mostrado",
+    _tit_tarjeta(L, T, X0P, Y_C2, tr("Pulso recibido en la zona brillante", "Pulse received in the bright zone"),
+                 tr("Pa por Pa de entrada · arreglo mostrado", "Pa per Pa of input · array shown"),
                  alpha)
     ax = L.ax(X0P + 58, Y_C2 + 74, WP - 84, H_C2 - 106)
     tt = 1000 * fr["t"]
@@ -656,10 +669,10 @@ def panel_pulso_eq(L, T, P, cursor_ms, alpha=1.0):
     ax.axvline(cursor_ms, color=T["tinta"], lw=1.0, alpha=0.8 * alpha)
     ax.set_xlim(ta - 4, ta + 5)
     ax.set_ylim(-1.2, 1.25)
-    ax.text(ta + 4.8, 0.55, "con ecualización", color=T["acento"], fontsize=10, weight="semibold", ha="right",
+    ax.text(ta + 4.8, 0.55, tr("con ecualización", "with EQ"), color=T["acento"], fontsize=10, weight="semibold", ha="right",
             alpha=alpha)
-    ax.text(ta + 4.8, 0.25, "sin ecualizar", color=T["tinta_3"], fontsize=9.5, ha="right", alpha=alpha)
-    ax.text(ta + 4.8, -0.95, "discontinua: pulso de entrada retrasado", color=T["tinta_3"], fontsize=9.5,
+    ax.text(ta + 4.8, 0.25, tr("sin ecualizar", "without EQ"), color=T["tinta_3"], fontsize=9.5, ha="right", alpha=alpha)
+    ax.text(ta + 4.8, -0.95, tr("discontinua: pulso de entrada retrasado", "dashed: delayed input pulse"), color=T["tinta_3"], fontsize=9.5,
             ha="right", alpha=alpha)
     ax.set_yticks([-1, 0, 1])
     ax.set_yticklabels(["−1", "0", "1"])
@@ -674,12 +687,12 @@ def etiquetas_escena(L, T, E, P, plano_actual):
         return
     p = E.a_pantalla([[3.32 * np.cos(u), 3.32 * np.sin(u), 0.02]])[0]
     caja = CAJA_PORTADA if plano_actual.startswith("portada") else CAJA
-    L.txt(min(p[0] + 10, caja[2] - 170), p[1] - 10, "zona brillante · 115°", 15, T["acento"], weight="semibold",
+    L.txt(min(p[0] + 10, caja[2] - 170), p[1] - 10, tr("zona brillante · 115°", "bright zone · 115°"), 15, T["acento"], weight="semibold",
           va="bottom")
     q = E.a_pantalla([[0.0, 0.0, -0.09]])[0]  # bajo el centro del arreglo, sobre la pantalla
     L.txt(q[0], q[1] + 4, "16 × PC68-4", 13.5, T["tinta_2"], ha="center", va="top")
     e = E.a_pantalla(E.esquinas_corte[:2]).mean(axis=0)
-    L.txt(e[0], e[1] - 6, "plano del corte vertical (recuadro inferior)", 12, T["tinta_3"], ha="center", va="bottom")
+    L.txt(e[0], e[1] - 6, tr("plano del corte vertical (recuadro inferior)", "vertical section plane (panel below)"), 12, T["tinta_3"], ha="center", va="bottom")
 
 
 # =========================================================================== un cuadro
@@ -734,12 +747,14 @@ class Render:
         corte(L, T, zv, lim, s, z)
         if es_pulso:
             dur = (BLOQUES[0]["dur"] + BLOQUES[1]["dur"]) if k in ("gancho", "portada") else 12.0
-            barra_color(L, T, lim, "presión instantánea [Pa por Pa de entrada]",
-                        f"pulso ralentizado ≈ {es(round(P.lentitud(dur), -1), 0)} veces")
+            barra_color(L, T, lim, tr("presión instantánea [Pa por Pa de entrada]", "instantaneous pressure [Pa per Pa of input]"),
+                        tr(f"pulso ralentizado ≈ {es(round(P.lentitud(dur), -1), 0)} veces",
+                           f"pulse slowed down ≈ {es(round(P.lentitud(dur), -1), 0)} times"))
         else:
             f = P.st[fuente[1]]["f_Hz"]
-            barra_color(L, T, lim, "presión instantánea / nivel RMS de la zona brillante",
-                        f"onda ralentizada: 1 ciclo de {_fmt_f(f)} = 1 s")
+            barra_color(L, T, lim, tr("presión instantánea / nivel RMS de la zona brillante",
+                           "instantaneous pressure / bright-zone RMS level"),
+                        tr("onda ralentizada: 1 ciclo de", "wave slowed down: 1 cycle of") + f" {_fmt_f(f)} = 1 s")
         etiquetas_escena(L, T, self.E, P, plano_actual)
         if k == "gancho":
             return
@@ -747,15 +762,15 @@ class Render:
             p = c["portada"]
             a1, a2, a3 = rampa(tau, 0.3, 0.6), rampa(tau, 0.9, 0.6), rampa(tau, 1.6, 0.6)
             L.txt(M, 330, p["titulo"], 66, T["tinta"], weight="semibold", alpha=a1)
-            L.txt(M, 420, "Un arreglo de 16 altavoces que dirige", 28, T["tinta_2"], alpha=a2)
-            L.txt(M, 460, "el sonido hacia una zona a 115°", 28, T["tinta_2"], alpha=a2)
+            L.txt(M, 420, tr("Un arreglo de 16 altavoces que dirige", "A 16-loudspeaker array that steers"), 28, T["tinta_2"], alpha=a2)
+            L.txt(M, 460, tr("el sonido hacia una zona a 115°", "sound towards a zone at 115°"), 28, T["tinta_2"], alpha=a2)
             L.barra(M, 528, 64, 5, T["acento"], a3)
             for j, linea in enumerate(p["datos"].split("  ·  ")):
                 L.txt(M, 552 + 28 * j, linea, 17, T["tinta_3"], alpha=a3)
             return
         if k == "resumen":
             rs = c["resumen"]
-            L.txt(M, 58, "RESUMEN", 15, T["acento"], weight="semibold", alpha=rampa(tau, 0.3))
+            L.txt(M, 58, tr("RESUMEN", "SUMMARY"), 15, T["acento"], weight="semibold", alpha=rampa(tau, 0.3))
             L.txt(M, 84, rs["titulo"], 42, T["tinta"], weight="semibold", alpha=rampa(tau, 0.3))
             for j, linea in enumerate(rs["lineas"]):
                 L.txt(M, 148 + 30 * j, linea, 20, T["tinta"] if j == 0 else T["tinta_2"],
@@ -763,7 +778,7 @@ class Render:
             panel_contraste(L, T, P, None, 1.0, todos=True)
             rob, pin = P.st["robust_real"]["AC_dB"]["p50"], P.st["pinv_real"]["AC_dB"]["p50"]
             numero(L, T, pin + (rob - pin) * ease((tau - 0.6) / 1.6), "dB",
-                   "contraste con altavoces reales, 1 kHz (PM robusto)")
+                   tr("contraste con altavoces reales, 1 kHz (PM robusto)", "contrast with real drivers, 1 kHz (robust PM)"))
             return
         # ------------- etapas
         ck = "sigma" if k == "sigma" else k
@@ -804,11 +819,12 @@ class Render:
                 fac = es(factor, 2 if factor < 1 else 0)
                 L.tarjeta(T, 300, 800, 920, 64)
                 if k == "pinv_nominal":
-                    L.txt(320, 812, f"Movimiento de los conos ×{fac} (reducido)", 15, T["tinta"], weight="semibold")
+                    L.txt(320, 812, tr(f"Movimiento de los conos ×{fac} (reducido)", f"Cone motion ×{fac} (scaled down)"), 15, T["tinta"], weight="semibold")
                     L.txt(320, 836, ex, 13.5, T["tinta_2"])
                 else:
-                    L.txt(320, 812, f"Movimiento de los conos ×{fac} · anillo blanco: Xmax = "
-                          f"{es(1000 * datos.ac.XMAX)} mm, también ×{fac}", 15, T["tinta"], weight="semibold")
+                    L.txt(320, 812, tr(f"Movimiento de los conos ×{fac} · anillo blanco: Xmax = "
+                             f"{es(1000 * datos.ac.XMAX)} mm, también ×{fac}",
+                             f"Cone motion ×{fac} · white ring: Xmax = {es(1000 * datos.ac.XMAX)} mm, also ×{fac}"), 15, T["tinta"], weight="semibold")
                     L.txt(320, 836, ex, 13.5, T["tinta_2"])
         elif tipo == "fir":
             ms = 1000 * fuente[2]
@@ -933,7 +949,11 @@ def main():
     ap.add_argument("--trabajos", type=int, default=2)
     ap.add_argument("--segmento", default="")  # "i/n" (uso interno)
     ap.add_argument("--salida", default="")
+    ap.add_argument("--idioma", default="es", choices=idioma.IDIOMAS,
+                    help="idioma de los textos en pantalla (en: archivos con sufijo _en)")
     a = ap.parse_args()
+    idioma.fijar(a.idioma)
+    suf = idioma.sufijo()
     ow, oh = {720: (1280, 720), 1080: (1920, 1080), 2160: (3840, 2160)}[a.res]
     if a.segmento:
         i, n = map(int, a.segmento.split("/"))
@@ -944,9 +964,10 @@ def main():
         return
     P = Prep()
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "textos.json").write_text(json.dumps(manifiesto(P), ensure_ascii=False, indent=1, default=_json) + "\n",
-                                     encoding="utf-8")
-    (OUT / "storyboard.md").write_text(storyboard(P), encoding="utf-8")
+    (OUT / f"textos{suf}.json").write_text(json.dumps(manifiesto(P), ensure_ascii=False, indent=1, default=_json)
+                                         + "\n", encoding="utf-8")
+    if not suf:  # el storyboard es un documento de trabajo, en español
+        (OUT / "storyboard.md").write_text(storyboard(P), encoding="utf-8")
     if a.storyboard:
         return
     if a.medir:
@@ -963,11 +984,11 @@ def main():
         d = OUT / "revision"
         d.mkdir(exist_ok=True)
         for s in a.instantes.split(","):
-            Image.fromarray(R.cuadro(float(s))).save(d / f"t{float(s):07.2f}.png")
-            print(d / f"t{float(s):07.2f}.png")
+            Image.fromarray(R.cuadro(float(s))).save(d / f"t{float(s):07.2f}{suf}.png")
+            print(d / f"t{float(s):07.2f}{suf}.png")
         return
     R = Render(P, 1920, 1080)
-    d = OUT / "fotogramas"
+    d = OUT / f"fotogramas{suf}"
     d.mkdir(exist_ok=True)
     for nombre in FOTOGRAMAS:
         Image.fromarray(R.cuadro(t_de(nombre))).save(d / f"{nombre}.png", optimize=True)
@@ -977,21 +998,21 @@ def main():
         return
     # video por segmentos en paralelo y concatenación sin recodificar
     n = max(a.trabajos, 1)
-    segs = [OUT / f"_seg{i}.mp4" for i in range(n)]
+    segs = [OUT / f"_seg{i}{suf}.mp4" for i in range(n)]
     procs = [subprocess.Popen([sys.executable, "-m", __spec__.name, "--res", str(a.res), "--segmento", f"{i}/{n}", "--salida",
-                               str(s)]) for i, s in enumerate(segs)]
+                               str(s), "--idioma", a.idioma]) for i, s in enumerate(segs)]
     if any(p.wait() for p in procs):
         raise SystemExit("falló un segmento")
-    lista = OUT / "_segs.txt"
+    lista = OUT / f"_segs{suf}.txt"
     lista.write_text("".join(f"file '{s.name}'\n" for s in segs))
-    nombre = "campo_pro.mp4" if a.res == 1080 else f"campo_pro_{oh}p.mp4"
+    nombre = f"campo_pro{suf}.mp4" if a.res == 1080 else f"campo_pro_{oh}p{suf}.mp4"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lista), "-c", "copy",
                     "-movflags", "+faststart", str(OUT / nombre)], check=True, cwd=OUT)
     for s in segs:
         s.unlink()
     lista.unlink()
     print(OUT / nombre)
-    if a.res == 1080:
+    if a.res == 1080 and not suf:
         vista_previa(OUT / nombre, OUT / "vista_previa.gif")
 
 
