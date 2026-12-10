@@ -41,7 +41,7 @@ def _en(x, nd=1):
 NUM = {"es": _es, "en": _en}
 
 
-def _leer(idioma):
+def _manifiesto(idioma):
     p = TEXTOS[idioma]
     if not p.exists():
         pytest.skip(f"falta {p.relative_to(ROOT)} (python -m electroacoustic_simulator.animacion.pro.render "
@@ -52,7 +52,7 @@ def _leer(idioma):
 @pytest.fixture(scope="module", params=["es", "en"])
 def man(request):
     """(idioma, manifiesto): cada prueba de cifras y textos corre con el video en español y en inglés."""
-    return request.param, _leer(request.param)
+    return request.param, _manifiesto(request.param)
 
 
 def _textos(c):
@@ -80,7 +80,7 @@ def _numeros(o, ruta=""):
 
 def test_mismas_cifras_en_los_dos_idiomas():
     """El video en inglés solo cambia el texto: toda cifra del manifiesto es idéntica a la del español."""
-    es_, en_ = _numeros(_leer("es")), _numeros(_leer("en"))
+    es_, en_ = _numeros(_manifiesto("es")), _numeros(_manifiesto("en"))
     assert es_ == en_
 
 

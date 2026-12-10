@@ -1,0 +1,237 @@
+{
+ "contenido": {
+  "portada": {
+   "titulo": "Sound zone control",
+   "subtitulo": "A 16-loudspeaker array that steers sound towards 115°",
+   "datos": "16 × Dayton PC68-4  ·  8.9 cm spacing  ·  37 receivers at 3 m  ·  simulated model"
+  },
+  "normal": {
+   "kicker": "1 kHz",
+   "titulo": "Uncontrolled radiation",
+   "frases": [
+    "All 16 drivers receive the same signal, in phase.",
+    "The beam leaves at 90°, not towards the bright zone."
+   ],
+   "formula": "$q_i = q_0$  for all 16 drivers",
+   "numero": -2.519349851521078,
+   "unidad": "dB",
+   "pie": "contrast: bright zone versus dark zone"
+  },
+  "pinv_nominal": {
+   "kicker": "1 kHz · identical drivers",
+   "titulo": "Unregularized pressure matching",
+   "frases": [
+    "We look for 16 signals: 1 Pa in the bright zone, silence elsewhere.",
+    "Neighbouring drivers work almost in phase opposition and cancel out."
+   ],
+   "formula": "$\\min_q\\ \\|Hq-p\\|^2 \\;\\Rightarrow\\; q = H^{+}p$     signals up to +73 dB above stage 1",
+   "numero": 21.7953724533809,
+   "unidad": "dB",
+   "pie": "contrast with identical drivers",
+   "excursion": "Peak excursion required: 341 mm, 170 times Xmax"
+  },
+  "pinv_real": {
+   "kicker": "1 kHz · real drivers",
+   "titulo": "The same filter with real drivers",
+   "frases": [
+    "Each real driver responds between 0.58 and 1.58 times the nominal.",
+    "Cancellation fails: the residual dominates the field."
+   ],
+   "formula": "$\\kappa(H) = 1.25\\cdot 10^{5}$     σ_Bl = 30.6 %     bright-zone level: 737 Pa instead of 1 Pa",
+   "numero": 0.1320819243344367,
+   "unidad": "dB",
+   "pie": "median contrast, 80 simulated arrays",
+   "rango": [
+    -7.663414298139989,
+    3.357307713628512
+   ]
+  },
+  "tikhonov_real": {
+   "kicker": "1 kHz · real drivers",
+   "titulo": "Tikhonov regularization",
+   "frases": [
+    "Penalizing large signals reduces the cancellation residual.",
+    "But the weight β is chosen by hand."
+   ],
+   "formula": "$\\min_q\\ \\|Hq-p\\|^2 + \\beta\\|q\\|^2,\\quad \\beta = 10^{-3}$     signals 75 dB smaller than with pinv",
+   "numero": 13.856498252747654,
+   "unidad": "dB",
+   "pie": "median contrast, 80 simulated arrays",
+   "rango": [
+    11.867081635445649,
+    15.853069845991895
+   ],
+   "beta": 0.001
+  },
+  "robust_real": {
+   "kicker": "1 kHz · real drivers",
+   "titulo": "Robust pressure matching",
+   "frases": [
+    "It minimizes the average error over the driver variability.",
+    "The regularization comes from the driver spread, not from tuning."
+   ],
+   "formula": "$E\\,\\|H\\,\\mathrm{diag}(g)\\,q-p\\|^2 = \\|\\mu Hq-p\\|^2 + s^2\\sum_i \\|h_i\\|^2 |q_i|^2$     s = 30 %     equivalent to β ≈ 0.029  (best β in hindsight: 0.032)",
+   "numero": 15.504773319827589,
+   "unidad": "dB",
+   "pie": "median contrast, 80 simulated arrays",
+   "rango": [
+    14.699574590330633,
+    16.226561656443366
+   ]
+  },
+  "xmax_125": {
+   "kicker": "125 Hz · real drivers",
+   "titulo": "Excursion limit",
+   "frases": [
+    "At 125 Hz the wavelength is 2.7 m, twice the array (1.3 m).",
+    "Each signal is capped: in 95 % of the arrays, no cone exceeds Xmax."
+   ],
+   "formula": "Xmax = 2.0 mm (datasheet)     without the limit, 1 Pa would need 15.6 mm",
+   "numero": 5.11936698797809,
+   "unidad": "dB",
+   "pie": "median contrast at 125 Hz · level 0.21 Pa",
+   "rango": [
+    4.726199356897456,
+    5.433697373724266
+   ],
+   "excursion": "Maximum peak excursion of the array shown: 1.76 mm"
+  },
+  "sigma": {
+   "kicker": "1 kHz · real drivers",
+   "titulo": "Final design",
+   "frases": [
+    "Designed for the largest simulated spread: σ_Bl = 30.6 %.",
+    "With better-matched drivers it performs as well or better."
+   ],
+   "formula": "same filter, not redesigned, evaluated at σ_Bl = 30.6 · 10 · 5 · 2 %",
+   "numero": [
+    15.504773319827589,
+    16.707045506482622,
+    16.833764145173397,
+    16.87595404298034
+   ],
+   "unidad": "dB",
+   "pie": [
+    "median contrast with σ_Bl = 30.6 %",
+    "median contrast with σ_Bl = 10 %",
+    "median contrast with σ_Bl = 5 %",
+    "median contrast with σ_Bl = 2 %"
+   ]
+  },
+  "fir": {
+   "kicker": "broadband pulse",
+   "titulo": "FIR filters",
+   "frases": [
+    "Each driver receives a FIR filter of 2048 taps at 48 kHz.",
+    "A broadband pulse is steered towards 115°."
+   ],
+   "formula": "latency 21.3 ms     contrast changes by at most 0.03 dB versus the ideal design",
+   "numero": 14.093693781428993,
+   "unidad": "dB",
+   "pie": "pulse contrast, median of 80 arrays",
+   "rango": [
+    13.218089967542838,
+    14.575618480855056
+   ]
+  },
+  "fir_eq": {
+   "kicker": "broadband pulse",
+   "titulo": "Equalization",
+   "frases": [
+    "One common gain E(f) in all 16 filters flattens the level.",
+    "The pulse arrives with 10 % error; without equalization, 31 %."
+   ],
+   "formula": "level 0.95–1.00 Pa from 200 Hz to 4 kHz     cost: pulse contrast 14.1 → 13.2 dB, maximum input 1.00 → 0.61 Pa",
+   "numero": 10.375960842543114,
+   "unidad": "%",
+   "nd": 0,
+   "pie": "pulse error in the bright zone (median)"
+  },
+  "resumen": {
+   "titulo": "From 0.1 to 15.5 dB with real drivers",
+   "lineas": [
+    "pinv 0.1 dB  →  Tikhonov 13.9 dB  →  robust 15.5 dB  (1 kHz)",
+    "Signals 80 dB smaller than with pinv, at the same level.",
+    "At 125 Hz, in 95 % of the arrays no cone exceeds Xmax (2.0 mm).",
+    "With FIR and equalization, pulse error 10 %.",
+    "With better-matched drivers: 15.5–16.9 dB."
+   ]
+  }
+ },
+ "contraste_filas": {
+  "normal": {
+   "p5": -2.519349851521078,
+   "p50": -2.519349851521078,
+   "p95": -2.519349851521078
+  },
+  "pinv_nominal": {
+   "p5": 21.7953724533809,
+   "p50": 21.7953724533809,
+   "p95": 21.7953724533809
+  },
+  "pinv_real": {
+   "p5": -7.663414298139989,
+   "p50": 0.1320819243344367,
+   "p95": 3.357307713628512
+  },
+  "tikhonov_real": {
+   "p5": 11.867081635445649,
+   "p50": 13.856498252747654,
+   "p95": 15.853069845991895
+  },
+  "robust_real": {
+   "p5": 14.699574590330633,
+   "p50": 15.504773319827589,
+   "p95": 16.226561656443366
+  },
+  "xmax_125": {
+   "p5": 4.726199356897456,
+   "p50": 5.11936698797809,
+   "p95": 5.433697373724266
+  },
+  "sigma": [
+   15.504773319827589,
+   16.707045506482622,
+   16.833764145173397,
+   16.87595404298034
+  ],
+  "fir": {
+   "p5": 13.218089967542838,
+   "p50": 14.093693781428993,
+   "p95": 14.575618480855056
+  },
+  "fir_eq": {
+   "p5": 12.446873435127488,
+   "p50": 13.186131422138244,
+   "p95": 13.634179624932035
+  }
+ },
+ "escalas": {
+  "armonico_lim": 2.0,
+  "pulso_lim": 1.0,
+  "pulso_lentitud_etapas": 650.0,
+  "pulso_lentitud_inicio": 540.0,
+  "pulso_ventana_s": 0.01850000000000001
+ },
+ "conos": {
+  "factor": {
+   "pinv_nominal": 0.02,
+   "xmax_125": 4.0
+  },
+  "xmax_m": 0.002,
+  "excursion_pico_max_m": {
+   "pinv_nominal": 0.34078403452206263,
+   "xmax_125": 0.001757357129482035
+  }
+ },
+ "geometria_altavoz_m": {
+  "domo_d": 0.023078952220389637,
+  "cono_d": 0.04175680192433287,
+  "suspension_d": 0.06215215504932836,
+  "aro_d": 0.06765215504932837,
+  "k": 1.0734396381576574,
+  "d_efectivo": 0.051954478486830616
+ },
+ "duracion_s": 132.0,
+ "fps": 30
+}

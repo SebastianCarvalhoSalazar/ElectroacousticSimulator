@@ -30,6 +30,9 @@ Opciones:
 - `--instantes 25,70.5`: cuadros sueltos para revisar.
 - `--medir 12`: segundos por cuadro.
 - `--trabajos 2`: segmentos en paralelo, que se concatenan sin recodificar.
+- `--idioma en`: textos en pantalla en inglés. Solo cambian el texto y el separador decimal (punto en vez de
+  coma); las cifras son las mismas. Las salidas llevan el sufijo `_en`: `campo_pro_en.mp4`, `fotogramas_en/`,
+  `textos_en.json`. El storyboard y la vista previa GIF se generan solo en español.
 
 Salidas en `results/animacion_pro/`:
 
@@ -39,6 +42,7 @@ Salidas en `results/animacion_pro/`:
 - `fotogramas/*.png`.
 - `storyboard.md`.
 - `textos.json`: manifiesto de todo número y texto en pantalla, que usa el test.
+- `campo_pro_en.mp4`, `fotogramas_en/*.png`, `textos_en.json`: la versión con textos en inglés (`--idioma en`).
 
 La caché de campos (`_cache/`, unos 2 GB) no se versiona.
 
@@ -47,6 +51,7 @@ Test: `tests/test_animacion_pro.py`.
 - **(a) Cifras.** Compara cada cifra del manifiesto con los JSON publicados en AcousticBeamforming
   (`results/diseno_pc68*`, `results/fir_pc68/fir.json`, `results/robustez_oraculo.json`,
   `examples/diseno_pc68_xmax.json`) y con `results/animacion/etapas.json` de este repositorio.
+  Lo hace con los dos manifiestos (`textos.json` y `textos_en.json`) y comprueba que sus cifras son idénticas.
 - **(b) Píxeles.** Lee los píxeles del render 3D, invierte la tabla de colores y compara con `baffled_piston` en
   puntos de control. Lo hace para el campo armónico y para el pulso, este sintetizado con todos los bins.
 
