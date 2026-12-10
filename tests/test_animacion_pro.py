@@ -20,7 +20,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 ABF_ROOT = Path(acoustic_beamforming.__file__).resolve().parents[2]
-TEXTOS = ROOT / "results" / "animacion_pro" / "textos.json"
+TEXTOS = {"es": ROOT / "results" / "animacion_pro" / "textos.json",
+          "en": ROOT / "results" / "animacion_pro" / "textos_en.json"}
 
 
 def _j(*p):
@@ -33,12 +34,25 @@ def _es(x, nd=1):
     return f"{x:.{nd}f}".replace(".", ",").replace("-", "−")
 
 
-@pytest.fixture(scope="module")
-def man():
-    if not TEXTOS.exists():
-        pytest.skip("falta results/animacion_pro/textos.json "
-                    "(python -m electroacoustic_simulator.animacion.pro.render --storyboard)")
-    return json.loads(TEXTOS.read_text(encoding="utf-8"))
+def _en(x, nd=1):
+    return f"{x:.{nd}f}".replace("-", "−")
+
+
+NUM = {"es": _es, "en": _en}
+
+
+def _leer(idioma):
+    p = TEXTOS[idioma]
+    if not p.exists():
+        pytest.skip(f"falta {p.relative_to(ROOT)} (python -m electroacoustic_simulator.animacion.pro.render "
+                    f"--idioma {idioma} --storyboard)")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module", params=["es", "en"])
+def man(request):
+    """(idioma, manifiesto): cada prueba de cifras y textos corre con el video en español y en inglés."""
+    return request.param, _leer(request.param)
 
 
 def _textos(c):
@@ -55,7 +69,23 @@ def _textos(c):
 
 
 # --------------------------------------------------------------------------- (a) cifras en pantalla
+def _numeros(o, ruta=""):
+    """Hojas no textuales del manifiesto (cifras, listas de cifras), con su ruta."""
+    if isinstance(o, dict):
+        return [x for k, v in sorted(o.items()) for x in _numeros(v, f"{ruta}/{k}")]
+    if isinstance(o, list):
+        return [x for j, v in enumerate(o) for x in _numeros(v, f"{ruta}[{j}]")]
+    return [] if isinstance(o, str) else [(ruta, o)]
+
+
+def test_mismas_cifras_en_los_dos_idiomas():
+    """El video en inglés solo cambia el texto: toda cifra del manifiesto es idéntica a la del español."""
+    es_, en_ = _numeros(_leer("es")), _numeros(_leer("en"))
+    assert es_ == en_
+
+
 def test_numeros_clave_y_barras_de_contraste(man):
+    _, man = man
     d = _j("results", "diseno_pc68", "diseno.json")
     x = _j("results", "diseno_pc68_xmax", "diseno.json")
     et = {s["key"]: s for s in _j("results", "animacion", "etapas.json")["stages"]}
@@ -83,6 +113,8 @@ def test_numeros_clave_y_barras_de_contraste(man):
 
 
 def test_textos_citan_los_resultados_publicados(man):
+    idioma, man = man
+    n = NUM[idioma]
     d = _j("results", "diseno_pc68", "diseno.json")
     x = _j("results", "diseno_pc68_xmax", "diseno.json")
     fir = _j("results", "fir_pc68", "fir.json")
@@ -93,37 +125,51 @@ def test_textos_citan_los_resultados_publicados(man):
     txt = " ".join(_textos(man["contenido"]))
     i125 = d["f_Hz"].index(125.0)
     lv = [b["bright_rms_pa"]["p50"] for b in fir["third_octaves"] if 200 <= b["fc_Hz"] <= 4000]
-    esperado = [
-        f"+{_es(max(et['pinv_nominal']['drive_db']), 0)} dB sobre la etapa 1",
-        f"{_es(20 * math.log10(et['pinv_nominal']['q_norm_1pa'] / et['tikhonov_real']['q_norm_1pa']), 0)} dB menores",
-        f"Señales {_es(20 * math.log10(et['pinv_nominal']['q_norm_1pa'] / et['robust_real']['q_norm_1pa']), 0)} dB",
-        f"β ≈ {_es(an['beta_equivalente_robusto'], 3)}", f"a posteriori: {_es(ora['tikhonov_oracle_beta'], 3)}",
-        f"Xmax = {_es(1000 * xmax)} mm",
-        f"1 Pa exigiría {_es(1000 * d['performance'][i125]['at_target']['excursion_p95_max_unit_m'])} mm",
-        f"nivel {_es(x['performance'][0]['actual']['bright_rms_pa']['p50'], 2)} Pa",
-        f"latencia {_es(fir['fir']['latency_ms'])} ms",
-        f"{_es(et['fir']['fir_max_abs_dAC_dB'], 2)} dB frente al diseño ideal",
-        f"nivel {_es(min(lv), 2)}–{_es(max(lv), 2)} Pa de 200 Hz a 4 kHz",
-        f"entrada máxima {_es(et['fir_eq']['max_input_pa']['fir'], 2)} → {_es(fir['max_input']['pa'], 2)} Pa",
-        f"{_es(100 * et['fir_eq']['pulse_err_p50'], 0)} % de error; sin ecualizar, "
-        f"{_es(100 * et['fir']['pulse_err_p50'], 0)} %",
-        f"{fir['fir']['taps']} coeficientes a {_es(fir['fir']['fs'] / 1000, 0)} kHz",
-    ]
+    drive = max(et["pinv_nominal"]["drive_db"])
+    d_tik = 20 * math.log10(et["pinv_nominal"]["q_norm_1pa"] / et["tikhonov_real"]["q_norm_1pa"])
+    d_rob = 20 * math.log10(et["pinv_nominal"]["q_norm_1pa"] / et["robust_real"]["q_norm_1pa"])
+    x_libre = 1000 * d["performance"][i125]["at_target"]["excursion_p95_max_unit_m"]
+    nivel125 = x["performance"][0]["actual"]["bright_rms_pa"]["p50"]
+    e_eq, e_no = 100 * et["fir_eq"]["pulse_err_p50"], 100 * et["fir"]["pulse_err_p50"]
+    mi = (et["fir_eq"]["max_input_pa"]["fir"], fir["max_input"]["pa"])
+    esperado = {
+        "es": [f"+{n(drive, 0)} dB sobre la etapa 1", f"{n(d_tik, 0)} dB menores", f"Señales {n(d_rob, 0)} dB",
+               f"β ≈ {n(an['beta_equivalente_robusto'], 3)}", f"a posteriori: {n(ora['tikhonov_oracle_beta'], 3)}",
+               f"Xmax = {n(1000 * xmax)} mm", f"1 Pa exigiría {n(x_libre)} mm", f"nivel {n(nivel125, 2)} Pa",
+               f"latencia {n(fir['fir']['latency_ms'])} ms",
+               f"{n(et['fir']['fir_max_abs_dAC_dB'], 2)} dB frente al diseño ideal",
+               f"nivel {n(min(lv), 2)}–{n(max(lv), 2)} Pa de 200 Hz a 4 kHz",
+               f"entrada máxima {n(mi[0], 2)} → {n(mi[1], 2)} Pa",
+               f"{n(e_eq, 0)} % de error; sin ecualizar, {n(e_no, 0)} %",
+               f"{fir['fir']['taps']} coeficientes a {n(fir['fir']['fs'] / 1000, 0)} kHz"],
+        "en": [f"+{n(drive, 0)} dB above stage 1", f"{n(d_tik, 0)} dB smaller", f"Signals {n(d_rob, 0)} dB",
+               f"β ≈ {n(an['beta_equivalente_robusto'], 3)}", f"in hindsight: {n(ora['tikhonov_oracle_beta'], 3)}",
+               f"Xmax = {n(1000 * xmax)} mm", f"1 Pa would need {n(x_libre)} mm", f"level {n(nivel125, 2)} Pa",
+               f"latency {n(fir['fir']['latency_ms'])} ms",
+               f"{n(et['fir']['fir_max_abs_dAC_dB'], 2)} dB versus the ideal design",
+               f"level {n(min(lv), 2)}–{n(max(lv), 2)} Pa from 200 Hz to 4 kHz",
+               f"maximum input {n(mi[0], 2)} → {n(mi[1], 2)} Pa",
+               f"{n(e_eq, 0)} % error; without equalization, {n(e_no, 0)} %",
+               f"{fir['fir']['taps']} taps at {n(fir['fir']['fs'] / 1000, 0)} kHz"],
+    }[idioma]
     faltan = [e for e in esperado if e not in txt]
     assert not faltan, faltan
     assert math.isclose(et["fir_eq"]["max_input_pa"]["fir_eq"], fir["max_input"]["pa"], rel_tol=1e-9)
-    # en pantalla: frases cortas (≤ 15 palabras) y decimales con coma
+    # en pantalla: frases cortas (≤ 15 palabras) y el separador decimal del idioma (coma en español, punto en inglés)
+    otro = "." if idioma == "es" else ","
     for s in _textos(man["contenido"]):
         if "$" in s:
             continue
-        assert not any(ch.isdigit() and s[j + 1:j + 2] == "." and s[j + 2:j + 3].isdigit()
-                       for j, ch in enumerate(s[:-2])), f"punto decimal en «{s}»"
+        assert not any(ch.isdigit() and s[j + 1:j + 2] == otro and s[j + 2:j + 3].isdigit()
+                       for j, ch in enumerate(s[:-2])), f"separador decimal «{otro}» en «{s}»"
     for k, e in man["contenido"].items():
         for f in e.get("frases", []):
             assert len([w for w in f.replace("·", " ").split() if any(ch.isalnum() for ch in w)]) <= 15, f
 
 
 def test_conos_escala_y_geometria(man):
+    idioma, man = man
+    n = NUM[idioma]
     co = man["conos"]
     xmax = _j("examples", "diseno_pc68_xmax.json")["limits"]["xmax_m"]
     assert co["xmax_m"] == xmax
@@ -131,7 +177,8 @@ def test_conos_escala_y_geometria(man):
     assert co["excursion_pico_max_m"]["xmax_125"] <= xmax
     # pinv sin regularizar pide mucho más que Xmax: el rótulo lo dice con la cifra calculada
     ex = co["excursion_pico_max_m"]["pinv_nominal"]
-    assert f"{_es(1000 * ex, 0)} mm, {_es(ex / xmax, 0)} veces Xmax" in man["contenido"]["pinv_nominal"]["excursion"]
+    veces = {"es": "veces", "en": "times"}[idioma]
+    assert f"{n(1000 * ex, 0)} mm, {n(ex / xmax, 0)} {veces} Xmax" in man["contenido"]["pinv_nominal"]["excursion"]
     g = man["geometria_altavoz_m"]
     a = _j("results", "diseno_pc68", "diseno.json")["radius_m"]
     # opción B: cono + media suspensión = 2a (diámetro efectivo del modelo)
