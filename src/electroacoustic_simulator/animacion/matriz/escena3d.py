@@ -27,6 +27,7 @@ CMAP_DB = ListedColormap(cc.cm["CET_L17"](range(256))[::-1], name="CET_L17_r")
 LUT_P = (np.asarray(CMAP_P(np.linspace(0, 1, 256)))[:, :3] * 255).astype(np.uint8)
 LUT_DB = (np.asarray(CMAP_DB(np.linspace(0, 1, 256)))[:, :3] * 255).astype(np.uint8)
 GRIS_CUPULA = np.array([226, 227, 224], np.uint8)
+N_ESTELA = 36  # cuadros de estela (1,2 s a 30 fps)
 
 
 def ease(x):
@@ -44,6 +45,13 @@ def rgba_presion(Z):
     ok = np.isfinite(Z)
     rgba[ok, :3] = LUT_P[indice(Z[ok], (-CAMPO_LIM, CAMPO_LIM))]
     rgba[ok, 3] = 255
+    return rgba
+
+
+def rgba_plano(Z, A, alfa=1.0):
+    """Colores del semiplano: presión en CET-D9; opacidad = borde suave A (0 fuera de la zona válida) × alfa."""
+    rgba = rgba_presion(Z)
+    rgba[..., 3] = np.round(255 * np.clip(A, 0, 1) * float(alfa)).astype(np.uint8) * np.isfinite(Z)
     return rgba
 
 
@@ -158,7 +166,7 @@ class Escena3D:
         pl.add_mesh(pv.Spline(np.column_stack([R * np.cos(th), 0 * th, R * np.sin(th)]), 361), color=T["tinta3"],
                     line_width=1.2, lighting=False, opacity=0.6)
         # semiplanos (geometría fija en coordenadas del plano; se actualiza con u0)
-        S, W, P, ok = rejilla_plano(np.array([0, 1.0, 0]), np.array([1.0, 0, 0]), R)
+        P = rejilla_plano(np.array([0, 1.0, 0]), np.array([1.0, 0, 0]), R)[2]
         self.planos, self.act_planos = [], []
         for _ in range(2):
             g = pv.StructuredGrid(P[..., 0], P[..., 1], P[..., 2])
@@ -167,12 +175,16 @@ class Escena3D:
             self.act_planos.append(pl.add_mesh(g, scalars="rgba", rgba=True, lighting=False))
         # zona brillante, rayo, diana, lóbulo de rejilla predicho y puntos de control
         self.anillo = pv.Spline(_anillo(np.array([0, 1.0, 0]), 5.0, R), 120)
-        pl.add_mesh(self.anillo, color=T["acento"], line_width=3, lighting=False)
+        pl.add_mesh(self.anillo, color=T["acento"], line_width=4, lighting=False)
         self.rayo = pv.Line((0, 0, 0), (0, R, 0), resolution=1)
         pl.add_mesh(self.rayo, color=T["acento"], line_width=2.4, lighting=False)
-        self.diana = pv.Sphere(radius=0.06, theta_resolution=32, phi_resolution=32)
+        self.diana = pv.Sphere(radius=0.11, theta_resolution=32, phi_resolution=32)
         self.diana_base = self.diana.points.copy()
         pl.add_mesh(self.diana, color=T["acento"], smooth_shading=True, ambient=0.5, diffuse=0.6, specular=0.3)
+        # estela de la dirección pedida sobre la cúpula (últimos cuadros), del ámbar al fondo
+        self.estela = pv.PolyData(np.tile([0, R, 0.0], (N_ESTELA, 1)), lines=np.r_[N_ESTELA, np.arange(N_ESTELA)])
+        self.estela["rgba"] = np.zeros((N_ESTELA, 4), np.uint8)
+        self.act_estela = pl.add_mesh(self.estela, scalars="rgba", rgba=True, line_width=8, lighting=False)
         self.rejilla = pv.Line((0, 0, 0), (0, R, 0), resolution=40)
         self.act_rejilla = pl.add_mesh(self.rejilla, color=T["tinta"], line_width=2.0, lighting=False, opacity=0.8)
         b = D.cfg["brillante"]
@@ -210,14 +222,10 @@ class Escena3D:
             on = c is not None and "planos" in c and alfa > 0
             self.act_planos[k].SetVisibility(on)
             if on:
-                P, Z = c["planos"][k]
+                P, Z, A = c["planos"][k]
                 g = self.planos[k]
                 g.points = np.column_stack([P[..., j].ravel(order="F") for j in range(3)])
-                rgba = rgba_presion(Z).reshape(-1, 4, order="F")
-                if alfa < 1:
-                    rgba = rgba.copy()
-                    rgba[:, 3] = np.round(rgba[:, 3] * alfa).astype(rgba.dtype)
-                g["rgba"] = rgba
+                g["rgba"] = rgba_plano(Z, A, alfa).reshape(-1, 4, order="F")
         self.anillo.points = _anillo(u0, float(D.cfg["evaluacion"]["brillante_deg"]), R)
         self.rayo.points = np.array([u0 * 0.05, u0 * R])
         self.diana.points = self.diana_base + u0 * R
@@ -225,6 +233,16 @@ class Escena3D:
         self.act_ctrl_b.SetVisibility(vis.get("control", False))
         self.act_ctrl_d.SetVisibility(vis.get("control", False))
         self.act_ctrl_d.GetProperty().SetOpacity(vis.get("control_alfa", 1.0))
+        est_u = vis.get("estela")
+        self.act_estela.SetVisibility(est_u is not None and len(est_u) > 1)
+        if est_u is not None and len(est_u) > 1:
+            u = np.asarray(est_u, float)[-N_ESTELA:]
+            pts = np.vstack([np.tile(u[0], (N_ESTELA - len(u), 1)), u]) * R * 0.995
+            self.estela.points = pts
+            a = np.linspace(0, 1, N_ESTELA) ** 1.5
+            a[: N_ESTELA - len(u)] = 0
+            col = np.array(to_rgb(T["acento"])) * 255
+            self.estela["rgba"] = np.column_stack([np.tile(col, (N_ESTELA, 1)), 230 * a]).astype(np.uint8)
         rj = vis.get("rejilla")
         self.act_rejilla.SetVisibility(rj is not None)
         if rj is not None:

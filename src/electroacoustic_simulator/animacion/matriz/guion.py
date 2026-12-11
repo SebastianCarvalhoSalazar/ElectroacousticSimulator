@@ -1,8 +1,10 @@
 """Guion del video: capítulos, pasos, qué estado físico se dibuja y con qué cámara.
 
 Cada paso de un capítulo usa un juego de filtros publicado (``datos.Datos.estado_caso``) o un cuadro de la
-trayectoria (``datos.Datos.estado_tray``). Al cambiar de paso cambian los filtros de golpe (otro régimen
-estacionario); la escena 3D se vela 0,35 s para marcarlo.
+trayectoria (``datos.Datos.estado_tray``: un diseño robusto por cuadro, sin interpolar). Al cambiar de paso cambian
+los filtros de golpe (otro régimen estacionario); la escena 3D se vela 0,35 s para marcarlo.
+
+Ritmo: algo nuevo cada 2–3 s (frases de «Qué está pasando» en ``textos.que_pasa`` y cifras del resultado).
 """
 
 from __future__ import annotations
@@ -23,16 +25,22 @@ class Capitulo:
 
 
 CAPITULOS = (
-    Capitulo("gancho", "", 6.0, (6.0,), (160, 176, 22), (True, False)),
-    Capitulo("problema", "1", 14.0, (14.0,), (150, 160, 26), (False, False)),
-    Capitulo("piston", "2", 12.0, (12.0,), (150, 160, 22), (True, True)),
-    Capitulo("superposicion", "3", 16.0, (8.0, 8.0), (160, 152, 22), (True, False)),
-    Capitulo("limites", "4", 18.0, (6.0, 6.0, 6.0), (176, 184, 52), (True, False)),
-    Capitulo("reales", "5", 16.0, (6.0, 10.0), (150, 158, 26), (True, False)),
-    Capitulo("robusto", "6", 12.0, (12.0,), (156, 162, 26), (True, False)),
-    Capitulo("direccion", "7", 36.0, (36.0,), (176, 170, 16), (True, True)),
-    Capitulo("resumen", "", 8.0, (8.0,), (170, 172, 16), (True, False)),
+    Capitulo("gancho", "", 6.0, (6.0,), (134, 142, 10), (False, True)),
+    Capitulo("problema", "1", 6.0, (6.0,), (150, 158, 26), (False, False)),
+    Capitulo("piston", "2", 6.0, (6.0,), (150, 158, 22), (True, True)),
+    Capitulo("superposicion", "3", 10.0, (5.0, 5.0), (160, 152, 22), (True, False)),
+    Capitulo("limites", "4", 10.5, (3.5, 3.5, 3.5), (176, 184, 52), (True, False)),
+    Capitulo("reales", "5", 10.0, (2.5, 7.5), (150, 158, 26), (True, False)),
+    Capitulo("robusto", "6", 6.0, (6.0,), (156, 162, 26), (True, False)),
+    Capitulo("direccion", "7", 31.5, (31.5,), (176, 170, 16), (True, True)),
+    Capitulo("resumen", "", 6.0, (6.0,), (170, 172, 16), (True, False)),
 )
+# apertura: el círculo publicado (trayectoria de matriz_8x8.json, tramo «Círculo», radio 35°), desde K_GANCHO
+K_GANCHO = 780
+# capítulo 7: cuadros K_DIRECCION … K_DIRECCION + 31,5 s de la trayectoria (sin los tramos quietos al frente)
+K_DIRECCION = 45
+# sección 5: las unidades pasan de idénticas a reales una a una durante T_CAMBIO s al empezar el paso 1
+T_CAMBIO = 2.5
 DURACION = sum(c.duracion for c in CAPITULOS)
 
 
@@ -70,12 +78,33 @@ def inicio(cid: str) -> float:
     raise KeyError(cid)
 
 
+def k_tray(D, it: Instante):
+    """Cuadro de la trayectoria publicada que se dibuja (apertura, capítulo 7 y resumen); None en los demás."""
+    cid = it.cap.cid
+    if cid == "gancho":
+        return min(D.n - 1, K_GANCHO + int(round(it.t_cap * D.fps)))
+    if cid == "direccion":
+        return min(D.n - 1, K_DIRECCION + int(round(it.t_cap * D.fps)))
+    if cid == "resumen":
+        return D.n - 1
+    return None
+
+
+def n_reales(D, it: Instante) -> int:
+    """Unidades reales (no idénticas) en la sección 5: 0 en el paso 0; de 0 a 64 en los primeros T_CAMBIO s del
+    paso 1."""
+    if it.cap.cid != "reales" or it.paso == 0:
+        return 0
+    n = len(D.pos)
+    return int(np.clip(np.ceil(n * it.t_paso / T_CAMBIO), 0, n))
+
+
 def estado(D, it: Instante):
     """Estado físico del instante (None en «problema»: la matriz está en silencio)."""
     cid, p = it.cap.cid, it.paso
-    if cid == "gancho":  # el barrido horizontal publicado, desde su inicio
-        k0 = int(round(D.cfg["trayectoria"][0]["duracion_s"] * D.fps))
-        return D.estado_tray(min(D.n - 1, k0 + int(round(it.t_cap * D.fps))))
+    k = k_tray(D, it)
+    if k is not None:
+        return D.estado_tray(k)
     if cid == "problema":
         return None
     if cid == "piston":
@@ -85,12 +114,21 @@ def estado(D, it: Instante):
     if cid == "limites":
         return D.estado_caso(f"robusto_{D.cfg_cap['frecuencias_Hz'][p]:g}")
     if cid == "reales":
-        return D.estado_caso("sin_robustez", nominal=(p == 0))
+        return D.estado_caso("sin_robustez", n_reales=n_reales(D, it))
     if cid == "robusto":
         return D.estado_caso("robusto_1000")
-    if cid == "direccion":
-        return D.estado_tray(min(D.n - 1, int(round(it.t_cap * D.fps))))
-    return D.estado_tray(D.n - 1)  # resumen: último cuadro (al frente)
+    raise KeyError(cid)
+
+
+def estela(D, it: Instante, n=36):
+    """Direcciones pedidas de los últimos ``n`` cuadros (estela en la cúpula), en la apertura y el capítulo 7."""
+    k = k_tray(D, it)
+    if k is None or it.cap.cid == "resumen":
+        return None
+    k0 = K_GANCHO if it.cap.cid == "gancho" else K_DIRECCION
+    ks = np.arange(max(k0, k - n + 1), k + 1)
+    from acoustic_beamforming.steering import direction
+    return direction(D.r["phi"][ks], D.r["e"][ks])
 
 
 def ease(x):
@@ -107,6 +145,7 @@ CLAVES_DIRECCION = ((0.0, 176, 24), (9.6, 186, 24), (11.4, 142, 22), (16.4, 136,
 
 def _orbita(cap, t_cap):
     if cap.cid == "direccion":
+        t_cap = t_cap + K_DIRECCION / 30.0  # las claves están en segundos de la trayectoria (30 fps)
         ts = [c[0] for c in CLAVES_DIRECCION]
         j = int(np.clip(np.searchsorted(ts, t_cap, side="right") - 1, 0, len(ts) - 2))
         (t0, a0, e0), (t1, a1, e1) = CLAVES_DIRECCION[j], CLAVES_DIRECCION[j + 1]

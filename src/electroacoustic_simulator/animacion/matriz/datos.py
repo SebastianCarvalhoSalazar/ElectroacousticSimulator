@@ -42,10 +42,14 @@ CONFIG_CAP = ABF_ROOT / "examples" / "matriz_capitulos.json"
 RESULTADOS_CAP = ABF_ROOT / "results" / "matriz_capitulos"
 
 CICLO_S = 1.0  # cámara lenta: un ciclo de la frecuencia mostrada dura 1 s de video
-R_MIN = 0.15  # no se dibuja el campo a menos de 15 cm de la pantalla (r ≫ a = 2,6 cm)
+# El campo se dibuja solo a ≥ 15 cm de cualquier altavoz (5,8·a): ahí la fórmula de campo lejano de cada pistón
+# (``baffled_piston``) difiere de la integral de Rayleigh en ≤ 0,07 dB y ≤ 3,7° hasta 3150 Hz (docs/animacion_matriz.md).
+D_MIN_ALTAVOZ = 0.15
+BORDE_SUAVE = 0.02  # m: la opacidad sube de 0 a 1 entre 15 y 17 cm (dato válido en toda la franja)
 DB_MIN, DB_MAX = -30.0, 3.0  # escala de color del nivel (dB respecto de la zona brillante)
 CAMPO_LIM = 2.0  # escala de color de la presión instantánea (× r/R, relativa a la zona brillante)
-PASO_PLANO = 0.025  # m entre puntos de los planos
+PASO_RADIAL = (0.01, 0.025, 0.9)  # m entre anillos de los semiplanos: fino hasta 0,9 m del centro, luego grueso
+N_ANGULOS = 481  # radios del semicírculo
 
 
 def sha256(path: Path) -> str:
@@ -60,13 +64,34 @@ def ejes_planos(u0):
     return a, np.cross(a, u0)
 
 
-def rejilla_plano(u0, eje, R, paso=PASO_PLANO):
-    """Puntos del semiplano {s·u0 + w·eje} con |p| ≤ R e y ≥ 0. Devuelve (S, W, P [n_s, n_w, 3], válido)."""
-    s = np.arange(-R, R + 1e-9, paso)
-    S, W = np.meshgrid(s, s, indexing="ij")
-    P = S[..., None] * np.asarray(u0) + W[..., None] * np.asarray(eje)
-    r = np.linalg.norm(P, axis=-1)
-    return S, W, P, (r <= R + 1e-9) & (P[..., 1] >= 0) & (r >= R_MIN)
+def _radios(R):
+    fino, grueso, r0 = PASO_RADIAL
+    return np.unique(np.concatenate([np.arange(0, r0, fino), np.arange(r0, R, grueso), [R]]))
+
+
+def rejilla_plano(u0, eje, R, pos=None):
+    """Semidisco {ρ(cos ψ·u0 + sin ψ·eje)}, ρ ≤ R, del lado y ≥ 0 de la pantalla, en rejilla polar (borde exterior
+    y diámetro exactos, sin escalones). Devuelve (ρ, ψ, P [n_ρ, n_ψ, 3], válido, opacidad).
+
+    Válido: a ≥ ``D_MIN_ALTAVOZ`` de todas las fuentes ``pos`` (por defecto, el centro). La opacidad sube de 0 a 1
+    entre ``D_MIN_ALTAVOZ`` y ``D_MIN_ALTAVOZ + BORDE_SUAVE``, siempre sobre puntos válidos."""
+    u0, eje = np.asarray(u0, float), np.asarray(eje, float)
+    # y(ψ) = ρ·A·cos(ψ − α), con α = atan2(eje_y, u0_y): y ≥ 0 en ψ ∈ [α − π/2, α + π/2]
+    psi0 = np.arctan2(eje[1], u0[1]) - np.pi / 2
+    rho = _radios(R)
+    psi = psi0 + np.linspace(0, np.pi, N_ANGULOS)
+    Rh, Ps = np.meshgrid(rho, psi, indexing="ij")
+    P = Rh[..., None] * (np.cos(Ps)[..., None] * u0 + np.sin(Ps)[..., None] * eje)
+    P[..., 1] = np.maximum(P[..., 1], 0.0)  # redondeo en el diámetro
+    fuentes = np.zeros((1, 3)) if pos is None else np.asarray(pos, float)
+    flat = P.reshape(-1, 3)
+    dmin = np.full(len(flat), np.inf)
+    for x in fuentes:
+        dmin = np.minimum(dmin, np.linalg.norm(flat - x, axis=1))
+    dmin = dmin.reshape(P.shape[:2])
+    ok = dmin >= D_MIN_ALTAVOZ
+    t = np.clip((dmin - D_MIN_ALTAVOZ) / BORDE_SUAVE, 0, 1)
+    return Rh, Ps, P, ok, np.where(ok, t * t * (3 - 2 * t), 0.0)
 
 
 @dataclass
@@ -127,21 +152,21 @@ class Fisica:
         k = (len(est.pos), float(est.f), tuple(np.round(est.u0, 12)), cual)
         if k not in self._hplano:
             eje = ejes_planos(est.u0)[cual]
-            S, W, P, ok = rejilla_plano(est.u0, eje, self.R)
+            S, W, P, ok, A = rejilla_plano(est.u0, eje, self.R, est.pos)
             Hv = self.H(est.pos, P[ok], est.f)
             if len(self._hplano) > 24:
                 self._hplano.clear()
-            self._hplano[k] = (S, W, P, ok, Hv)
+            self._hplano[k] = (S, W, P, ok, A, Hv)
         return self._hplano[k]
 
     def campo_plano(self, est: Estado, cual: int, pb: float, t: float):
-        """Re{p e^{jωt}}·r/R/pb en el semiplano (NaN fuera del dominio)."""
-        S, W, P, ok, Hv = self.plano(est, cual)
+        """(P, Re{p e^{jωt}}·r/R/pb, opacidad) en el semiplano (NaN fuera del dominio)."""
+        S, W, P, ok, A, Hv = self.plano(est, cual)
         fase = np.exp(1j * 2 * np.pi * t / CICLO_S)
         r = np.linalg.norm(P[ok], axis=1)
         Z = np.full(ok.shape, np.nan)
         Z[ok] = np.real((Hv @ est.U) * fase) * r / self.R / pb
-        return P, Z
+        return P, Z, A
 
     def campo(self, est: Estado, t: float, planos: bool = True) -> dict:
         pb = self.pb(est)
@@ -196,8 +221,16 @@ class Datos:
         return Estado(f"tray{k}", self.f, self.pos, self.U_tray[k], direction(phi, e), phi, e, self.umax_tray,
                       extra=dict(k=k, q=r["q"][k]))
 
-    def estado_caso(self, caso: str, nominal: bool = False) -> Estado:
-        """Caso publicado: «piston», «en_fase», «retardo_suma», «robusto_<f>», «sin_robustez»."""
+    def orden_cambio(self) -> np.ndarray:
+        """Orden (fijo, sin significado físico) en que las unidades pasan de idénticas a reales en la sección 5."""
+        return np.random.default_rng(0).permutation(len(self.pos))
+
+    def estado_caso(self, caso: str, nominal: bool = False, n_reales: int | None = None) -> Estado:
+        """Caso publicado: «piston», «en_fase», «retardo_suma», «robusto_<f>», «sin_robustez».
+
+        Velocidad dibujada U = g·q con las ganancias del arreglo dibujado; ``nominal`` usa g = 1 (unidades
+        idénticas) y ``n_reales`` usa las ganancias reales solo en las ``n_reales`` primeras unidades de
+        ``orden_cambio`` (g = 1 en las demás)."""
         q = self.q_cap[caso]
         if caso == "piston":
             f = float(self.cap["casos"]["piston"]["f_Hz"])
@@ -206,9 +239,19 @@ class Datos:
         m = self.cap["casos"][caso]
         f = float(m["f_Hz"])
         u0 = direction(m.get("phi", self.cfg_cap["direccion"]["phi"]), m.get("e", self.cfg_cap["direccion"]["e"]))
-        U = q if nominal else q * self.fis.g(f, self.arreglo)
-        return Estado(caso + ("_nominal" if nominal else ""), f, self.pos, U, u0, *self._ang(u0),
-                      float(np.abs(U).max()), extra=dict(q=q))
+        g = self.fis.g(f, self.arreglo)
+        if nominal:
+            n_reales = 0
+        if n_reales is None:
+            n_reales = len(self.pos)
+        gm = np.ones(len(self.pos), complex)
+        sel = self.orden_cambio()[:n_reales]
+        gm[sel] = g[sel]
+        U = q * gm
+        clave = caso if n_reales == len(self.pos) else f"{caso}_reales{n_reales}"
+        # color de los conos: la misma escala en todo el cambio (la del filtro con unidades reales)
+        return Estado(clave, f, self.pos, U, u0, *self._ang(u0), float(np.abs(q * g).max()),
+                      extra=dict(q=q, n_reales=n_reales))
 
     @staticmethod
     def _ang(u):

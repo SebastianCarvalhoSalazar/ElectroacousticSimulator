@@ -55,11 +55,19 @@ plt.rcParams.update({"font.family": "Inter", "axes.unicode_minus": True, "mathte
 VA = 24.0  # ángulo de visión vertical (°)
 VIEW = (0, 120, 1270, 985)  # escena 3D (px de la maqueta 1920 × 1080)
 SAFE = (30, 250, 1255, 975)  # aquí caben matriz, planos y cúpula (debajo del rótulo de capítulo)
-CARDS = {"teoria": (1290, 150, 600, 268), "filtros": (1290, 432, 600, 300), "resultado": (1290, 746, 600, 230)}
-FASORES = (1318, 500, 214, 214)  # x, y, ancho, alto
-EXC = (1318, 940, 380, 10)  # barra de excursión
-FOTOGRAMAS = {"gancho": 3.0, "problema": 9.0, "piston": 7.0, "superposicion": 12.0, "limites_250": 3.0,
-              "limites_3150": 15.0, "reales": 11.0, "robusto": 6.0, "direccion": 4.37, "resumen": 5.0}
+# panel derecho: «Qué está pasando» arriba; debajo, filtros y resultado (diseño A: tarjetas apiladas; B: combinadas)
+QEP = (1290, 150, 600, 232)
+DISENOS = {
+    "A": {"cards": {"filtros": (1290, 394, 600, 330), "resultado": (1290, 736, 600, 249)},
+          "fasores": (1462, 432, 256, 256), "fil_ley": (1590, 700, "center", 548),
+          "hero": (1316, 772, 50), "etiqueta": (1318, 846, 548), "lineas": (1318, 874, 548), "exc": (1318, 946, 548)},
+    "B": {"cards": {"comb": (1290, 394, 600, 591)},
+          "fasores": (1300, 436, 290, 290), "fil_ley": (1316, 742, "left", 280),
+          "hero": (1606, 440, 44), "etiqueta": (1608, 506, 258), "lineas": (1608, 566, 258), "exc": (1318, 912, 548)},
+}
+FOTOGRAMAS = {"gancho": 2.5, "gancho_titulo": 5.4, "problema": 4.5, "piston": 5.0, "superposicion": 3.5,
+              "superposicion_rs": 8.5, "limites_3150": 9.5, "reales": 1.5, "reales_cambio": 3.6, "reales_exc": 8.5,
+              "robusto": 5.0, "direccion": 18.0, "resumen": 5.5}
 REVISION = ("piston", "superposicion", "limites_3150", "reales", "direccion")
 
 
@@ -158,16 +166,19 @@ def de_frente(normal, d):
     return x * x * (3 - 2 * x)
 
 
+ALFA_PLANO_TRAY = 0.45  # en la apertura y el capítulo 7 el plano es translúcido: no tapa la cúpula
+
+
 def visibilidad(D, it, c=None):
     cid = it.cap.cid
     planos = tuple(float(x) for x in it.cap.planos)
-    if cid == "direccion" and c is not None:
+    if cid in ("direccion", "gancho") and c is not None:
         # tramo de la trayectoria y, como la cámara y u0 se mueven, se apaga el plano que quedaría de canto
         d = _dir(*gu.camara_angulos(it.t))
         normales = ejes_planos(c["est"].u0)[::-1]  # plano k contiene u0 y ejes[k]: su normal es el otro eje
-        planos = tuple(a * de_frente(n, d) for a, n in zip(planos_tray(D, int(c["est"].extra["k"])), normales))
-    v = {"planos": planos, "control": cid == "problema",
-         "control_alfa": 1.0}
+        planos = tuple(ALFA_PLANO_TRAY * a * de_frente(n, d)
+                       for a, n in zip(planos_tray(D, int(c["est"].extra["k"])), normales))
+    v = {"planos": planos, "control": cid == "problema", "control_alfa": 1.0, "estela": gu.estela(D, it)}
     if cid == "limites" and it.paso == 2:
         v["rejilla"] = D.cap["casos"]["rejilla"]["phi_rejilla_deg"][f"{D.cfg_cap['frecuencias_Hz'][2]:g}"]
     return v
@@ -175,7 +186,7 @@ def visibilidad(D, it, c=None):
 
 # ----------------------------------------------------------------------------------------------- lienzo
 class Lienzo:
-    def __init__(self, D: Datos, lang: str, res: int = 1080):
+    def __init__(self, D: Datos, lang: str, res: int = 1080, diseno: str = "A"):
         self.D, self.lang = D, lang
         self.F = F = tx.fijos(D, lang)
         k = res / 1080
@@ -195,59 +206,75 @@ class Lienzo:
         self.r_tit = fig.text(0, 0, "", fontsize=25, weight="bold", color=T["acento"], va="center", zorder=12)
         self.r_sub = fig.text(0, 0, "", fontsize=15.5, color=T["tinta"], va="center", zorder=12)
         self.r_sub2 = fig.text(0, 0, "", fontsize=13, color=T["tinta2"], va="center", zorder=12)
-        # tarjetas
+        self.diseno = dis = DISENOS[diseno]
         self.cards, self.card_titles = {}, {}
-        nombres = {"teoria": F["tarjetas"][0], "filtros": F["tarjetas"][1], "resultado": F["tarjetas"][2]}
-        for key, (a, b, w, h) in CARDS.items():
+        nombres = {"qep": F["tarjetas"][6], "filtros": F["tarjetas"][1], "resultado": F["tarjetas"][2],
+                   "comb": F["tarjetas"][1]}
+        for key, (a, b, w, h) in {"qep": QEP, **dis["cards"]}.items():
             p = FancyBboxPatch((a / 1920, 1 - (b + h) / 1080), w / 1920, h / 1080, transform=fig.transFigure,
                                boxstyle="round,pad=0,rounding_size=0.007", facecolor=T["tarjeta"],
                                edgecolor=(0, 0, 0, 0.06), lw=1, zorder=1)
             fig.patches.append(p)
             self.cards[key] = p
-            self.card_titles[key] = fig.text((a + 26) / 1920, 1 - (b + 18) / 1080, nombres[key].upper(), fontsize=11,
+            self.card_titles[key] = fig.text((a + 26) / 1920, 1 - (b + 18) / 1080, nombres[key].upper(), fontsize=11.5,
                                              weight="semibold", color=T["tinta3"], va="top", zorder=3)
-        a, b, w, h = CARDS["teoria"]
-        self.eq = fig.text((a + 26) / 1920, 1 - (b + 82) / 1080, "", fontsize=21, color=T["tinta"], va="center",
-                           zorder=3)
-        self.teo = [fig.text((a + 26) / 1920, 1 - (b + 150 + 30 * j) / 1080, "", fontsize=13.5, color=T["tinta2"],
-                             va="top", zorder=3) for j in range(3)]
-        a, b, w, h = CARDS["filtros"]
-        self.fil_txt = fig.text((a + 26) / 1920, 1 - (b + 42) / 1080, F["tarjetas"][3], fontsize=11.5,
-                                color=T["tinta2"], va="top", zorder=3)
-        self.fil_txt2 = fig.text((FASORES[0] + FASORES[2] + 30) / 1920, 1 - (FASORES[1] + FASORES[3] - 14) / 1080,
-                                 F["tarjetas"][4], fontsize=11, color=T["tinta3"], va="top", zorder=3)
-        self.axf = fig.add_axes(px(*FASORES), zorder=3)
+        if "comb" in dis["cards"]:
+            a, b, w, h = dis["cards"]["comb"]
+            self.card_titles["comb_res"] = fig.text((dis["hero"][0]) / 1920, 1 - (b + 18) / 1080,
+                                                    F["tarjetas"][2].upper(), fontsize=11.5, weight="semibold",
+                                                    color=T["tinta3"], va="top", zorder=3)
+        a, b, w, h = QEP
+        self.qep = [fig.text((a + 26) / 1920, 0, "", fontsize=15, color=T["tinta"], va="top", linespacing=1.3,
+                             zorder=3) for _ in range(3)]
+        # filtros: fasores grandes y centrados, con su leyenda y la orientación
+        fa = dis["fasores"]
+        self.axf = fig.add_axes(px(*fa), zorder=3)
         self.axf.axis("off")
-        a, b, w, h = CARDS["resultado"]
-        self.res = [fig.text((a + 26) / 1920, 1 - (b + 50 + 30 * j) / 1080, "", fontsize=(17 if j == 0 else 13),
-                             weight=("semibold" if j == 0 else "normal"), color=(T["tinta"] if j == 0 else T["tinta2"]),
-                             va="top", zorder=3) for j in range(5)]
-        # barra de excursión (escala logarítmica, con Xmax)
-        self.axe = fig.add_axes(px(*EXC), zorder=3)
-        self.axe.set_xscale("log")
-        self.axe.set_xlim(1e-3, 1e2)
+        lx, ly, ha, ancho = dis["fil_ley"]
+        self.fil_txt = fig.text(lx / 1920, 1 - ly / 1080, self._envolver(F["tarjetas"][3], ancho, 12), fontsize=12,
+                                color=T["tinta2"], va="top", ha=ha, linespacing=1.35, zorder=3)
+        ca = dis["cards"].get("filtros", dis["cards"].get("comb"))
+        self.fil_txt2 = fig.text((ca[0] + ca[2] - 26 if diseno == "A" else lx) / 1920,
+                                 1 - ((ca[1] + 18) if diseno == "A" else (ly + 58)) / 1080, "", fontsize=11.5,
+                                 color=T["tinta3"], va="top", ha=("right" if diseno == "A" else "left"), zorder=3)
+        # resultado: cifra destacada, rótulo y líneas secundarias
+        hx, hy, hfs = dis["hero"]
+        self.hero = fig.text(hx / 1920, 1 - hy / 1080, "", fontsize=hfs, weight="bold", color=T["tinta"], va="top",
+                             zorder=3)
+        ex_, ey_, self._w_et = dis["etiqueta"]
+        self.hero_et = fig.text(ex_ / 1920, 1 - ey_ / 1080, "", fontsize=15, color=T["tinta"], va="top",
+                                linespacing=1.3, zorder=3)
+        lx_, ly_, self._w_li = dis["lineas"]
+        self.hero_li = fig.text(lx_ / 1920, 1 - ly_ / 1080, "", fontsize=13, color=T["tinta2"], va="top",
+                                linespacing=1.55, zorder=3)
+        # barra de excursión (escala lineal hasta 20 mm, con Xmax): la diferencia 16,74 frente a 2 mm se ve
+        ex0, ey0, ew = dis["exc"]
+        self.axe = fig.add_axes(px(ex0, ey0, ew - 36, 14), zorder=3)
+        self.axe.set_xlim(0, 20)
         self.axe.set_ylim(0, 1)
         self.axe.set_yticks([])
         self.axe.set_facecolor("#eceeef")
-        for s in self.axe.spines.values():
-            s.set_visible(False)
-        self.axe.tick_params(labelsize=9, colors=T["tinta2"], length=2, pad=2)
-        # Xmax se rotula como una marca más del eje, en ámbar, para que no choque con las cifras
-        self.axe.set_xticks([1e-3, 1e-2, 1e-1, D.xmax_mm, 10, 100])
-        self.axe.set_xticklabels(["0,001" if lang == "es" else "0.001", "0,01" if lang == "es" else "0.01",
-                                  "0,1" if lang == "es" else "0.1", F["excursion"][1], "10", "100 mm"])
-        self.axe.get_xticklabels()[3].set_color(T["acento"])
-        self.bar = Rectangle((1e-3, 0), 0, 1, color=T["tinta2"])
+        for sp in self.axe.spines.values():
+            sp.set_visible(False)
+        self.axe.tick_params(labelsize=11, colors=T["tinta2"], length=3, pad=3)
+        self.axe.set_xticks([D.xmax_mm, 5, 10, 15, 20])
+        self.axe.set_xticklabels([F["excursion"][1], "5", "10", "15", "20 mm"])
+        self.axe.get_xticklabels()[0].set_color(T["acento"])
+        self.bar = Rectangle((0, 0), 0, 1, color=T["tinta2"])
         self.axe.add_patch(self.bar)
-        self.axe.axvline(D.xmax_mm, color=T["acento"], lw=2)
-        self.exc_t = fig.text(EXC[0] / 1920, 1 - (EXC[1] - 22) / 1080, "", fontsize=11.5, color=T["tinta2"],
-                              va="top", zorder=3)
+        self.axe.axvline(D.xmax_mm, color=T["acento"], lw=2.5)
+        self.exc_t = fig.text(ex0 / 1920, 1 - (ey0 - 30) / 1080, "", fontsize=13, color=T["tinta2"], va="top",
+                              zorder=3)
+        self.exc_v = fig.text(ex0 / 1920, 1 - (ey0 - 30) / 1080, "", fontsize=13, weight="bold", color=T["tinta"],
+                              va="top", ha="left", zorder=3)
         # leyenda inferior
         lg = F["leyenda"]
-        self._barra(40, 1018, 300, CMAP_P, (-CAMPO_LIM, CAMPO_LIM), [-2, 0, 2], ["−2", "0", "+2"], lg[0])
-        self._barra(660, 1018, 300, CMAP_DB, (DB_MIN, DB_MAX), [-30, -20, -10, 0], ["−30", "−20", "−10", "0 dB"], lg[1])
+        self._barra(64, 1022, 520, CMAP_P, (-CAMPO_LIM, CAMPO_LIM), [-2, -1, 0, 1, 2], ["−2", "−1", "0", "+1", "+2"],
+                    lg[0])
+        self._barra(668, 1022, 520, CMAP_DB, (DB_MIN, DB_MAX), [-30, -20, -10, 0], ["−30", "−20", "−10", "0 dB"],
+                    lg[1])
         for j, s in enumerate((lg[2], lg[3], lg[4])):
-            fig.text(1290 / 1920, 1 - (1000 + 22 * j) / 1080, s, fontsize=11, color=T["tinta3"], va="top")
+            fig.text(1290 / 1920, 1 - (996 + 25 * j) / 1080, s, fontsize=12, color=T["tinta2"], va="top")
         # título del gancho y cierre
         self.t_big = fig.text(1230 / 1920, 1 - 380 / 1080, "", fontsize=34, weight="bold", color=T["tinta"], va="top",
                               linespacing=1.15, zorder=50)
@@ -259,6 +286,23 @@ class Lienzo:
         self.velo_d = self._velo(px(1280, 140, 620, 845), 40)
         self.velo = self._velo([0, 0, 1, 1], 60)
         self.dibujados = {}
+
+    @staticmethod
+    def _envolver(txt, ancho_px, size, weight="normal"):
+        """Parte el texto en líneas que caben en ``ancho_px`` (medido, no por número de caracteres)."""
+        lineas, act = [], ""
+        for w in txt.split():
+            prueba = f"{act} {w}".strip()
+            if act and _ancho_px(prueba, size, weight) > ancho_px:
+                lineas.append(act)
+                act = w
+            else:
+                act = prueba
+        # sin viudas: si la última línea queda con una sola palabra, baja también la última de la anterior
+        if lineas and " " not in act and " " in lineas[-1]:
+            previa, ultima = lineas[-1].rsplit(" ", 1)
+            lineas[-1], act = previa, f"{ultima} {act}"
+        return "\n".join(lineas + [act])
 
     def _velo(self, rect, z):
         ax = self.fig.add_axes(rect, zorder=z)
@@ -278,8 +322,8 @@ class Lienzo:
         cb.outline.set_visible(False)
         cb.set_ticks(ticks)
         cb.set_ticklabels(labels)
-        cax.tick_params(labelsize=9.5, colors=T["tinta2"], length=2, pad=2)
-        self.fig.text(x / 1920, 1 - (y - 22) / 1080, titulo, fontsize=11, color=T["tinta2"], va="top")
+        cax.tick_params(labelsize=12, colors=T["tinta2"], length=3, pad=3)
+        self.fig.text(x / 1920, 1 - (y - 26) / 1080, titulo, fontsize=12, color=T["tinta2"], va="top")
 
     def _fasores(self, c, trasera=False):
         ax = self.axf
@@ -333,57 +377,95 @@ class Lienzo:
         self.r_sub2.set_text(sub2)
         self.r_sub2.set_alpha(min(a, b))
 
+    def _panel(self, it, c):
+        """Contenido del panel derecho: frases, cifra destacada y excursión del instante."""
+        D, lang, cid = self.D, self.lang, it.cap.cid
+        evs = tx.eventos(D, lang, cid) if cid not in ("gancho", "resumen") else []
+        frases, hero, exc = tx.panel(evs, it.t_cap) if evs else ([], None, False)
+        if cid == "direccion" and c is not None:
+            hero = tx.hero_tray(D, int(c["est"].extra["k"]), lang)
+        caso = {"reales": "sin_robustez", "robusto": "robusto_1000"}.get(cid)
+        return frases, hero, (tx.excursion_txt(D, caso, lang) if exc and caso else None)
+
     def dibujar(self, img3d, it, c):
-        D, lang = self.D, self.lang
+        D, lang, F = self.D, self.lang, self.F
         cid = it.cap.cid
+        dis = self.diseno
         self.im3.set_data(img3d)
         ct = tx.capitulo(D, lang, cid, it.paso)
-        tray = cid in ("direccion", "gancho", "resumen")
-        ctr = tx.cuadro_tray(D, c["est"].extra["k"], lang) if (tray and c is not None) else None
-        self._rotulo(it, ct, ctr["tramo"] if (cid == "direccion" and ctr) else "")
+        sub2 = ""
+        if cid == "direccion" and c is not None:
+            sub2 = tx.cuadro_tray(D, c["est"].extra["k"], lang)["tramo"]
+        elif cid == "reales" and it.paso == 1:
+            n = gu.n_reales(D, it)
+            sub2 = tx._t(lang, f"Unidades reales: {n}/{len(D.pos)}", f"Real units: {n}/{len(D.pos)}")
+        self._rotulo(it, ct, sub2)
         derecha = cid not in ("gancho", "resumen")
+        frases, hero, exc = self._panel(it, c) if derecha else ([], None, None)
+        fil = derecha and c is not None
+        res = hero is not None or exc is not None
+        on = {"qep": derecha, "filtros": fil, "resultado": res, "comb": fil or res, "comb_res": res}
         for key in self.cards:
-            on = derecha and not (key == "filtros" and (cid == "problema" or c is None))
-            self.cards[key].set_visible(on)
-            self.card_titles[key].set_visible(on)
-        self.eq.set_text(ct["ecuacion"] if derecha else "")
-        for j, o in enumerate(self.teo):
-            o.set_text(ct["teoria"][j] if derecha and j < len(ct["teoria"]) else "")
-        fil = derecha and c is not None and cid != "problema"
+            self.cards[key].set_visible(on[key])
+        for key, o in self.card_titles.items():
+            o.set_visible(on[key])
+        # «Qué está pasando»: la frase actual oscura y entrando; las anteriores atenuadas
+        a, b, w, h = QEP
+        y = b + 50
+        for j, o in enumerate(self.qep):
+            if j < len(frases):
+                txt, actual, edad = frases[j]
+                k = ease(edad / 0.4) if actual else 1.0
+                envuelto = self._envolver(txt, a + w - 26 - (a + 26), 15, "medium")
+                o.set_text(envuelto)
+                o.set_color(T["tinta"] if actual else T["tinta3"])
+                o.set_weight("medium" if actual else "normal")
+                o.set_alpha(k)
+                o.set_position(((a + 26 + (1 - k) * 14) / 1920, 1 - y / 1080))
+                y += 27 * (envuelto.count("\n") + 1) + 12
+            else:
+                o.set_text("")
+        # filtros
         for o in (self.axf, self.fil_txt, self.fil_txt2):
             o.set_visible(fil)
         if fil:
             trasera = gu.vista_trasera(it.t)
-            self.fil_txt2.set_text(self.F["tarjetas"][5 if trasera else 4])
+            self.fil_txt2.set_text(F["tarjetas"][5 if trasera else 4])
             self._fasores(c, trasera)
-        if cid == "direccion" and ctr:
-            lineas = [ctr["contraste"], ctr["rango"], ctr["pedida"], ctr["maximo"], ctr["dif"]]
-        else:
-            lineas = ct["resultado"]
-        for j, o in enumerate(self.res):
-            o.set_text(lineas[j] if derecha and j < len(lineas) else "")
-            o.set_fontsize(17 if (j == 0 and cid != "problema") else 13)
-            o.set_weight("semibold" if (j == 0 and cid != "problema") else "normal")
-        ex = tx.excursion(D, cid, it.paso) if derecha else None
-        for o in (self.axe, self.exc_t):
-            o.set_visible(ex is not None)
-        if ex is not None:
-            self.bar.set_width(max(ex[1], 1e-3) - 1e-3)
-            col = "#b3261e" if ex[1] > D.xmax_mm else T["tinta2"]
-            self.bar.set_color(col)
-            self.exc_t.set_text(f"{self.F['excursion'][0]}: {tx.num(ex[1], 3 if ex[1] < 0.1 else 2, lang)} mm")
-        # título (gancho) y cierre
-        a_t = (1 - ease((it.t_cap - (it.cap.duracion - 0.8)) / 0.8)) if cid == "gancho" else 0.0
-        self.t_big.set_text(self.F["titulo"][0] if a_t > 0 else "")
+        # resultado
+        if hero is not None:
+            self.hero.set_text(hero["valor"])
+            self.hero_et.set_text(self._envolver(hero["etiqueta"], self._w_et, 15))
+            self.hero_li.set_text("\n".join(self._envolver(x, self._w_li, 13) for x in hero["lineas"]))
+        for o in (self.hero, self.hero_et, self.hero_li):
+            o.set_visible(hero is not None)
+        for o in (self.axe, self.exc_t, self.exc_v):
+            o.set_visible(exc is not None)
+        if exc is not None:
+            rot, cifra, comp, supera = exc
+            x = float(D.cap["casos"]["sin_robustez" if cid == "reales" else "robusto_1000"]["excursion_p95_mm"])
+            self.bar.set_width(min(x, 20.0))
+            self.bar.set_color("#b3261e" if supera else T["tinta2"])
+            self.exc_t.set_text(f"{rot}:")
+            self.fig.canvas.draw()  # medir el rótulo para poner la cifra a continuación
+            bb = self.exc_t.get_window_extent().transformed(self.fig.transFigure.inverted())
+            self.exc_v.set_position((bb.x1 + 8 / 1920, self.exc_t.get_position()[1]))
+            self.exc_v.set_text(f"{cifra}  ·  {comp}")
+            self.exc_v.set_color("#b3261e" if supera else T["tinta"])
+        # título de la apertura (desde 4,5 s) y cierre (una línea por segundo)
+        a_t = ease((it.t_cap - 4.5) / 0.5) * (1 - ease((it.t_cap - (it.cap.duracion - 0.3)) / 0.3)) \
+            if cid == "gancho" else 0.0
+        self.t_big.set_text(F["titulo"][0] if a_t > 0 else "")
         self.t_big.set_alpha(a_t)
-        self.t_sub.set_text(self.F["titulo"][1] if a_t > 0 else "")
+        self.t_sub.set_text(F["titulo"][1] if a_t > 0 else "")
         self.t_sub.set_alpha(a_t)
-        a_f = ease(it.t_cap / 0.8) if cid == "resumen" else 0.0
-        self.fin_t.set_text(self.F["cierre"][0] if a_f > 0 else "")
+        a_f = ease(it.t_cap / 0.6) if cid == "resumen" else 0.0
+        self.fin_t.set_text(F["cierre"][0] if a_f > 0 else "")
         self.fin_t.set_alpha(a_f)
         for j, o in enumerate(self.fin):
-            o.set_text(self.F["cierre"][1 + j] if a_f > 0 else "")
-            o.set_alpha(a_f)
+            aj = ease((it.t_cap - 0.6 - 1.0 * j) / 0.5) if cid == "resumen" else 0.0
+            o.set_text(F["cierre"][1 + j] if aj > 0 else "")
+            o.set_alpha(aj)
         # velos: cambio de paso (0,35 s), cierre, entrada/salida del video
         dt = it.t - it.inicio_paso
         dip = 0.55 * max(0.0, 1 - abs(dt - 0.0) / 0.35) if it.inicio_paso > 0 else 0.0
@@ -397,21 +479,35 @@ class Lienzo:
                                       self.r_tit.get_text() if self.r_tit.get_visible() else "",
                                       self.r_sub.get_text() if self.r_sub.get_visible() else "",
                                       self.r_sub2.get_text() if self.r_sub2.get_visible() else ""],
-                              ecuacion=self.eq.get_text(), teoria=[o.get_text() for o in self.teo],
-                              resultado=[o.get_text() for o in self.res],
-                              excursion=self.exc_t.get_text() if ex is not None else "")
+                              que_pasa=[(f[0], f[1]) for f in frases],
+                              hero=dict(hero) if hero is not None else None,
+                              excursion=list(exc) if exc is not None else None,
+                              tarjetas={k: bool(v) for k, v in on.items()})
         self.fig.canvas.draw()
         return np.asarray(self.fig.canvas.buffer_rgba())[..., :3].copy()
 
 
+def _ancho_px(txt, size, weight="normal"):
+    """Ancho en px (lienzo de 1920 × 1080) del texto en Inter, medido con el motor de texto de matplotlib."""
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.textpath import TextPath
+    if txt not in _ANCHOS.setdefault((size, weight), {}):
+        tp = TextPath((0, 0), txt, size=size * 100 / 72, prop=FontProperties(family="Inter", weight=weight))
+        _ANCHOS[(size, weight)][txt] = tp.get_extents().x1 if txt.strip() else 0.0
+    return _ANCHOS[(size, weight)][txt]
+
+
+_ANCHOS: dict = {}
+
+
 # ----------------------------------------------------------------------------------------------- un cuadro
 class Render:
-    def __init__(self, D: Datos, langs=("es",), res=1080):
+    def __init__(self, D: Datos, langs=("es",), res=1080, diseno="A"):
         self.D = D
         k = res / 1080
         x0, y0, x1, y1 = VIEW
         self.e3 = Escena3D(D, (int((x1 - x0) * k), int((y1 - y0) * k)))
-        self.L = {lang: Lienzo(D, lang, res) for lang in langs}
+        self.L = {lang: Lienzo(D, lang, res, diseno) for lang in langs}
 
     def cuadro(self, t):
         D = self.D
@@ -508,6 +604,7 @@ def main(argv=None):
     ap.add_argument("--revision", action="store_true", help="solo los 5 fotogramas de revisión")
     ap.add_argument("--instantes", default="")
     ap.add_argument("--trabajos", type=int, default=4)
+    ap.add_argument("--diseno", default="A", choices=sorted(DISENOS), help="panel derecho")
     ap.add_argument("--segmento", default="")
     ap.add_argument("--cache", default="")
     a = ap.parse_args(argv)
@@ -528,14 +625,14 @@ def main(argv=None):
     (OUT / "storyboard.md").write_text(storyboard(D), encoding="utf-8")
     if a.storyboard:
         return
-    R = Render(D, langs, 1080)
+    R = Render(D, langs, 1080, a.diseno)
     if a.instantes:
         d = OUT / "revision"
         d.mkdir(exist_ok=True)
         for s in a.instantes.split(","):
             imgs, _, _ = R.cuadro(round(float(s) * FPS) / FPS)
             for lang in langs:
-                p = d / f"t{float(s):06.2f}{sufijo(lang)}.png"
+                p = d / f"t{float(s):06.2f}_{a.diseno}{sufijo(lang)}.png"
                 Image.fromarray(imgs[lang]).save(p)
                 print(p, flush=True)
         return
