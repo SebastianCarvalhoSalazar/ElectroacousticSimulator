@@ -27,6 +27,7 @@ Código: `src/electroacoustic_simulator/animacion/matriz/`:
 - `render.py`: lienzo, manifiestos y video.
 
 Plan por capítulo, con cada frase y su instante: [`results/animacion_matriz/storyboard.md`](../results/animacion_matriz/storyboard.md).
+Verificación (trazabilidad de cada cifra, comprobaciones físicas y ritmo): [`results/animacion_matriz/verificacion_v3.md`](../results/animacion_matriz/verificacion_v3.md).
 
 ## Procedencia
 
@@ -150,7 +151,15 @@ Medido sobre el video: diferencia de luminancia (480 × 270) entre cada cuadro y
 para no contar la oscilación de las ondas. Se marca como quieto lo que no supera 1,5 niveles de gris durante más
 de 1,5 s.
 
-Pendiente: la medición sobre el render de la v3 se añade al terminar el render.
+| Medida | v2 (138 s) | v3 (92 s) |
+|---|---|---|
+| Tiempo sin cambio en la imagen (criterio de arriba) | 94,6 s en 14 tramos (el más largo, 13,3 s) | 39,9 s en 15 tramos (el más largo, 5,4 s) |
+| Tramo más largo sin cambio de imagen ni de frase | — | 2,5 s |
+
+El criterio de luminancia no ve el cambio de una frase, que ocupa poca área. Por eso la segunda fila corta los
+tramos quietos en los instantes del manifiesto: frases, cambios de paso, título de la apertura y líneas del
+resumen. En la v3 quedan 16 tramos de 1,6 a 2,5 s sin ningún cambio; ninguno pasa de 3 s. Los números del video en
+inglés son los mismos (39,7 s en 14 tramos; 2,5 s como máximo).
 
 ## Test
 
