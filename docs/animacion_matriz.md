@@ -1,11 +1,9 @@
 # Animación 3D (v2): dirigir el sonido con una matriz 8 × 8, de punta a punta
 
-**Estado: en revisión.** El storyboard y los fotogramas clave están publicados; el video de 138 s se renderiza
-cuando se aprueben. La v1 (44 s, globo de directividad) queda en el historial de git (commit 479e9fc) y se retiró
-del árbol porque el código actual ya no la regenera.
-
-Video previsto de 138 s, 1920 × 1080, 30 fps, sin audio, en español (`haz_matriz.mp4`) y en inglés
-(`haz_matriz_en.mp4`), con las mismas cifras. Explica el problema completo en nueve partes:
+Video de 138 s, 1920 × 1080, 30 fps, sin audio, en español
+([`haz_matriz.mp4`](../results/animacion_matriz/haz_matriz.mp4)) y en inglés
+([`haz_matriz_en.mp4`](../results/animacion_matriz/haz_matriz_en.mp4)), con las mismas cifras. La v1 (44 s, globo
+de directividad) queda en el historial de git (commit 479e9fc). Explica el problema completo en nueve partes:
 
 | Parte | Qué se ve | Caso publicado |
 |---|---|---|
@@ -109,5 +107,4 @@ Thiele–Small (σ_Bl = 30,6 %).
   - La dirección pedida, y a 3150 Hz el lóbulo de rejilla, quedan en la mitad visible de la cúpula en todos los
     cuadros.
   - La cúpula y la matriz caben en la zona segura.
-  - Formato de los MP4: H.264 yuv420p, 1920 × 1080, 30 fps, 138 s, sin audio. Se omite mientras no estén
-    renderizados.
+  - Formato de los MP4: H.264 yuv420p, 1920 × 1080, 30 fps, 138 s, sin audio.
