@@ -6,13 +6,15 @@ Videos: [`haz_matriz.mp4`](haz_matriz.mp4) (español) y [`haz_matriz_en.mp4`](ha
 |---|---|
 | Duración | 92,0 s, 2760 cuadros |
 | Imagen | 1920 × 1080, 30 fps, H.264 yuv420p, sin audio. Misma resolución y frecuencia que la v2. |
-| Procedencia (metadatos `comment` de los dos MP4 y `textos{,_en}.json`) | AcousticBeamforming `6487ee65168ae1b6df2be1b3af014ff08855153f`, con el árbol limpio. |
+| Procedencia (metadatos `comment` de los dos MP4 y `textos{,_en}.json`) | Master de AcousticBeamforming, `43ec4e670defe9857b17dcd47a97250bd0fe58b3`, con el árbol limpio. Render hecho con `6487ee65168ae1b6df2be1b3af014ff08855153f`, de árbol idéntico. |
 | Banco | SHA-256 `9a07f2c6…ae941cde7` |
 | Código del render | ElectroacousticSimulator `552f824` (los segmentos 0 y 3) y `0542197` (los segmentos 1 y 2). Entre los dos solo cambia el número de procesos por defecto del render, no el dibujo. |
 
-**Estado de master.** `6487ee6` es la cabeza del PR #10 de AcousticBeamforming. El banco lo genera
-AcousticSourceModeling, PR #6. Ninguno de los dos PR está fusionado todavía, así que estas cifras aún no son las de
-master. Al fusionarlos hay que registrar el commit de master en `docs/animacion_matriz.md` y en los metadatos.
+**Estado de master.** Los dos PR están fusionados. AcousticBeamforming master es `43ec4e6` (PR #10) y
+AcousticSourceModeling master es `f8c55e1` (PR #6). Ambas fusiones dejan el árbol idéntico a la cabeza de su rama
+(`git diff` vacío contra `6487ee6` y `6624328`), así que el video, renderizado con `6487ee6`, muestra las cifras de
+master. Al pasar a master se regeneraron los manifiestos: solo cambia el commit registrado. Los metadatos de los MP4
+se reescribieron sin recodificar: el MD5 de la pista de video es el mismo antes y después.
 
 ## 1. Trazabilidad de cada cifra en pantalla
 
@@ -87,8 +89,9 @@ inglés da lo mismo (39,7 s; 2,5 s).
 ## 4. Tests
 
 - `python -m pytest tests/` da 88 tests aprobados, entre ellos los 45 de `tests/test_animacion_matriz.py`.
-- AcousticBeamforming en `6487ee6`: CI verde en el PR #10.
-- AcousticSourceModeling en `6624328`: CI verde en el PR #6.
+- AcousticBeamforming master `43ec4e6`: 86 tests aprobados en local; CI de master verde.
+- AcousticSourceModeling master `f8c55e1`: 108 tests aprobados en local, entre ellos el que regenera el banco de 64
+  unidades y lo compara con el de AcousticBeamforming; CI de master verde (3/3).
 
 ## 5. Supuestos y límites (en pantalla y en `docs/animacion_matriz.md`)
 

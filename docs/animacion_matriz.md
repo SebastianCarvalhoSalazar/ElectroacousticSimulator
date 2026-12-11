@@ -31,11 +31,14 @@ Verificación (trazabilidad de cada cifra, comprobaciones físicas y ritmo): [`r
 
 ## Procedencia
 
-Las cifras y los filtros salen de AcousticBeamforming, commit `6487ee65168ae1b6df2be1b3af014ff08855153f`, con el
-árbol limpio en `results/`, `examples/`, `data/` y `src/`. Ese commit es la cabeza de la rama del PR #10 de
-AcousticBeamforming, que aún no está fusionado en master. Cuando se fusione, este documento y los metadatos del
-video deben registrar el commit de master. El banco de fuentes tiene SHA-256
-`9a07f2c6a314f7913b0b9245b62acde318697ac5a6fb15326a5c485ae941cde7`. Lo genera AcousticSourceModeling (PR #6).
+Las cifras y los filtros salen de master de AcousticBeamforming, commit
+`43ec4e670defe9857b17dcd47a97250bd0fe58b3` (fusión del PR #10), con el árbol limpio en `results/`, `examples/`,
+`data/` y `src/`. El video se renderizó con `6487ee65168ae1b6df2be1b3af014ff08855153f`, la cabeza de ese PR: su
+árbol es idéntico al de master (`git diff 6487ee6 43ec4e6` vacío), así que las cifras y los campos son los mismos.
+El banco de fuentes, `data/source_banks/pc68_sigma_bl_306_n64.npz` de AcousticBeamforming, tiene SHA-256
+`9a07f2c6a314f7913b0b9245b62acde318697ac5a6fb15326a5c485ae941cde7`. Lo genera AcousticSourceModeling: en su
+master (`f8c55e17349091a39b1cb4f667ab1ac790800c4a`, fusión del PR #6), `test_matriz_bank_reproduces_published_bank`
+lo regenera y lo compara con ese archivo.
 
 El render registra el commit y el banco en `textos{,_en}.json` (`procedencia`). En el comentario de los metadatos
 de los MP4 registra además el commit de este repositorio. Para verlo: `ffprobe -show_format haz_matriz.mp4`.

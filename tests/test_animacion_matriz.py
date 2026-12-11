@@ -26,8 +26,8 @@ import numpy as np
 import pytest
 from acoustic_beamforming.propagation import baffled_piston
 from acoustic_beamforming.sources import load_source_bank
-# acoustic_beamforming.steering y los resultados de la matriz llegan con el PR #10 de AcousticBeamforming: sin ellos
-# (p. ej., el CI, que instala master) el módulo se omite en vez de fallar al importarse.
+# acoustic_beamforming.steering y los resultados de la matriz están en master de AcousticBeamforming desde el PR #10
+# (43ec4e6). Con una versión anterior el módulo se omite en vez de fallar al importarse.
 pytest.importorskip("acoustic_beamforming.steering", reason="AcousticBeamforming sin el módulo steering")
 from acoustic_beamforming.steering import bright_cap, direction  # noqa: E402
 
@@ -111,8 +111,13 @@ def _texto(man, lang, cid):
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_manifiesto_es_el_del_codigo(man, D, lang):
+    """Todo el manifiesto sale del código y de los resultados publicados. La procedencia (commit del checkout de
+    AcousticBeamforming) queda fuera de la igualdad: cambia con cada commit de ese repositorio aunque los
+    resultados no cambien; test_procedencia_registrada la comprueba."""
     from electroacoustic_simulator.animacion.matriz.render import manifiesto
-    assert man[lang] == json.loads(json.dumps(manifiesto(D, lang), ensure_ascii=False))
+    nuevo = json.loads(json.dumps(manifiesto(D, lang), ensure_ascii=False))
+    assert {k: v for k, v in man[lang].items() if k != "procedencia"} == \
+        {k: v for k, v in nuevo.items() if k != "procedencia"}
 
 
 def test_procedencia_registrada(man, pub):
