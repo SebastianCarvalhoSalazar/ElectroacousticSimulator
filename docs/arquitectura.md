@@ -14,6 +14,7 @@ AcousticBeamforming (ABF) y presenta sus resultados. Cada módulo del núcleo es
 | `app/` | Páginas Streamlit: solo entradas, caché y llamadas al núcleo | núcleo y `plots` |
 | `animacion/campo.py` | Animación 2D de las nueve etapas del diseño (MP4 y `etapas.json`) | ABF: bancos, `baffled_piston`, diseños, oráculo y FIR publicados |
 | `animacion/pro/` | Animación 3D (PyVista/VTK + matplotlib), ver [`animacion_pro.md`](animacion_pro.md) | `animacion/campo.py`; ASM: ficha del PC68-4 en el catálogo |
+| `animacion/matriz/` | Animación 3D del haz de la matriz 8 × 8 que se dirige a voluntad, ver [`animacion_matriz.md`](animacion_matriz.md) | ABF: `results/matriz_8x8/`, `examples/matriz_8x8.json`, banco de 64 unidades, `baffled_piston`; `animacion/pro/escena.py` (geometría del altavoz) |
 
 ## Flujo del arreglo
 
@@ -45,6 +46,10 @@ cualquier cambio de formato que rompa la integración falla aquí también.
 - `tests/test_animacion_pro.py`: cada cifra y texto en pantalla de la animación 3D (`textos.json`) sale de
   los resultados publicados; en los dos idiomas, con cifras idénticas; el campo leído de los píxeles del render coincide con `baffled_piston` en
   puntos de control (requiere el extra `animacion`; sin él, esas pruebas se omiten).
+- `tests/test_animacion_matriz.py`: cada texto de la animación de la matriz (`textos.json`, los 1320 cuadros)
+  sale de los resultados publicados de ABF; globo, mapa, cortes y conos coinciden con `baffled_piston` en puntos
+  de control y, leídos de los píxeles, en el mapa y la planta; signo de φ coherente en todas las vistas; todo cabe
+  en la zona segura; formato del MP4.
 - `tests/test_docs.py`: el bloque *Ecosystem* es idéntico en los README de los tres repositorios y toda
   imagen que citan existe en el repositorio.
 
