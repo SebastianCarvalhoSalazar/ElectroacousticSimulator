@@ -620,7 +620,7 @@ def main(argv=None):
     ap.add_argument("--solo-fotogramas", action="store_true")
     ap.add_argument("--revision", action="store_true", help="solo los 5 fotogramas de revisión")
     ap.add_argument("--instantes", default="")
-    ap.add_argument("--trabajos", type=int, default=4)
+    ap.add_argument("--trabajos", type=int, default=2, help="segmentos en paralelo (≈ 2,3 GB de memoria cada uno)")
     ap.add_argument("--segmento", default="")
     ap.add_argument("--cache", default="")
     a = ap.parse_args(argv)

@@ -53,7 +53,8 @@ Antes deben existir en AcousticBeamforming `results/matriz_8x8/` y `results/matr
 - `--storyboard`: solo `storyboard.md` y `textos{,_en}.json`;
 - `--solo-fotogramas`, `--revision`: PNG clave (todos o los cinco de revisión);
 - `--instantes 12.5,40`: cuadros sueltos en `revision/`, que no se versiona;
-- `--trabajos 4`: segmentos en paralelo (≈ 2,5 s por cuadro y trabajo, con los dos idiomas).
+- `--trabajos 2` (por defecto): segmentos en paralelo. Cada uno usa unos 2,3 GB de memoria y ≈ 2,1 s por cuadro
+  con los dos idiomas. Con 4 a la vez, en el entorno donde se generó el video, dos se quedaron sin memoria.
 
 ## De dónde sale cada cosa
 
