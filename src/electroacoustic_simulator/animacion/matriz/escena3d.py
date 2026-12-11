@@ -13,11 +13,10 @@ from __future__ import annotations
 import colorcet as cc
 import numpy as np
 import pyvista as pv
+from acoustic_beamforming.steering import bright_cap, direction, hemisphere_points
 from matplotlib.colors import ListedColormap, to_rgb
 
 from ..pro.escena import MARCO_LADO, Altavoz
-from acoustic_beamforming.steering import bright_cap, direction, hemisphere_points
-
 from .datos import CAMPO_LIM, DB_MAX, DB_MIN, rejilla_plano
 
 T = dict(fondo="#f4f4f2", pantalla="#e4e4e1", tinta="#1d2024", tinta2="#555b63", tinta3="#8a9099",

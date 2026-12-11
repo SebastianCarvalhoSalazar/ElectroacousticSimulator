@@ -2,23 +2,45 @@
 
 Generado por `python -m electroacoustic_simulator.animacion.matriz.render --storyboard`. Cifras de `results/matriz_capitulos/` y `results/matriz_8x8/` de AcousticBeamforming.
 
-| Tiempo (s) | Capítulo | Paso | Ecuación | Resultado | Cámara (acimut, elevación) |
-|---|---|---|---|---|---|
-| 0,0–6,0 |  Gancho | — | — | — | 160→176°, 22° |
-| 6,0–20,0 | 1 El problema | Sonido hacia una dirección, silencio en el resto. | $AC = 10\,\log_{10}\,\frac{\langle |p_b|^2 \rangle}{\langle |p_d|^2 \rangle}$ | Brillante: 7 puntos a 4° de la dirección pedida.; Oscura: 800 direcciones a más de 5°.; Evaluación: 80 arreglos simulados, 6000 direcciones.; Brillante ≤ 5°, oscura ≥ 10° de la pedida. | 176→160°, 22→26° |
-| 20,0–32,0 | 2 Un altavoz | A 1 kHz radia casi igual en todas direcciones. | $p = \frac{j\omega\rho U\, e^{-jkr}}{2\pi r}\;\frac{2J_1(ka\,\sin\theta)}{ka\,\sin\theta}$ | Nivel a 90°: −0,25 dB respecto del eje; Contraste hacia 40°: 0,1 dB | 160→160°, 26→22° |
-| 32,0–40,0 | 3 Superposición | En fase: las 64 ondas se suman al frente. | $p(\mathbf{x}) = \sum_i H_i(\mathbf{x})\,U_i$ | Contraste hacia 0°: 15,3 dB; p5–p95: 15,1 – 15,5 dB; Ancho del haz a −3 dB: 24° | 160→156°, 22° |
-| 40,0–48,0 | 3 Superposición | Retardo y suma: un gradiente de fase inclina el haz. | $w_i = e^{-jk\,\mathbf{u}_0\cdot\mathbf{x}_i}$ | Contraste hacia 40°: 13,6 dB; p5–p95: 13,4 – 13,8 dB; Ancho del haz a −3 dB: 33° | 156→152°, 22° |
-| 48,0–54,0 | 4 Límites físicos | 250 Hz: la matriz es pequeña frente a la longitud de onda. | $d < \frac{\lambda}{1 + |\sin\theta_0|}$ | Contraste: 7,0 dB; p5–p95: 6,2 – 7,4 dB; Máximo simulado: φ 54° (pedido 40°); El lóbulo a −3 dB llega al borde del hemisferio | 152→179°, 22→52° |
-| 54,0–60,0 | 4 Límites físicos | 1000 Hz: el haz apunta donde se pide. | $d < \frac{\lambda}{1 + |\sin\theta_0|}$ | Contraste: 15,6 dB; p5–p95: 15,3 – 15,9 dB; Máximo simulado: φ 39° (pedido 40°); Ancho del haz a −3 dB: 25° | 179→181°, 52° |
-| 60,0–66,0 | 4 Límites físicos | 3150 Hz: aparece un lóbulo de rejilla. | $d < \frac{\lambda}{1 + |\sin\theta_0|}$ | Contraste: 19,9 dB; p5–p95: 19,5 – 20,1 dB; Máximo simulado: φ −36° (pedido 40°); Lóbulo de rejilla 1,8 dB sobre la zona brillante | 181→184°, 52° |
-| 66,0–72,0 | 5 Altavoces reales | Filtro sin robustez, con 64 unidades idénticas. | $U_i = g_i\,q_i,\quad \mathrm{E}[g] = \mu,\quad \mathrm{Var}[g] = s^2$ | Contraste con unidades idénticas: 19,0 dB | 184→153°, 52→26° |
-| 72,0–82,0 | 5 Altavoces reales | El mismo filtro con unidades reales (σ_Bl = 30,6 %). | $U_i = g_i\,q_i,\quad \mathrm{E}[g] = \mu,\quad \mathrm{Var}[g] = s^2$ | Contraste con unidades reales: −0,4 dB; p5–p95: −9,5 – 2,8 dB | 153→158°, 26° |
-| 82,0–94,0 | 6 Diseño robusto | El diseño cuenta con la dispersión y recupera el contraste. | $\left(|\mu|^2 H^{\mathsf{H}}H + s^2\,\mathrm{diag}\,\|h_i\|^2\right) q = \mu^{*} H^{\mathsf{H}} p_t$ | Contraste con unidades reales: 15,6 dB; p5–p95: 15,3 – 15,9 dB; Máximo simulado: φ 39° (pedido 40°) | 158→162°, 26° |
-| 94,0–130,0 | 7 Dirección a voluntad | Un diseño robusto por cada dirección pedida. | $\mathbf{u}_0 = (\varphi,\ e)\ \rightarrow\ q(\mathbf{u}_0)$ | — | 162→170°, 26→16° |
-| 130,0–138,0 |  Resumen | — | — | — | 170→172°, 16° |
+| Tiempo (s) | Capítulo | «Qué está pasando» | Cifra destacada | Cámara (acimut, elevación) |
+|---|---|---|---|---|
+| 0,0–6,0 |  Apertura | Círculo publicado (cuadros 780–959) con estela; título a 4,5 s. | — | 134→142°, 10° |
+| 6,0–8,0 | 1 El problema | Objetivo: sonido hacia una dirección y silencio en todas las demás. | — | 142→153°, 10→26° |
+| 8,0–10,0 | 1 El problema | Ámbar: la dirección pedida y 6 puntos a 4° (zona brillante). | — | 153→155°, 26° |
+| 10,0–12,0 | 1 El problema | Gris: el resto del hemisferio, a más de 5°; el contraste compara ambas zonas. | — | 155→158°, 26° |
+| 12,0–14,0 | 2 Un altavoz | Un solo PC68-4 a 1 kHz, en una pantalla infinita. | — | 158→153°, 26→22° |
+| 14,0–16,0 | 2 Un altavoz | Radia casi igual hacia todo el hemisferio: ka = 0,48 < 0,5. | — | 153→155°, 22° |
+| 16,0–18,0 | 2 Un altavoz | A 90° cae solo 0,25 dB: sin matriz no hay haz. | −0,25 dB · a 90° respecto del eje | 155→158°, 22° |
+| 18,0–20,5 | 3 Superposición | Las 64 unidades en fase: sus ondas se suman al frente. | — | 158→158°, 22° |
+| 20,5–23,0 | 3 Superposición | Haz al frente de 24° a −3 dB; el resto se cancela en parte. | 15,3 dB · contraste hacia 0° | 158→156°, 22° |
+| 23,0–25,5 | 3 Superposición | Retardo y suma: cada unidad se retrasa para que todas lleguen juntas a 40°. | — | 156→154°, 22° |
+| 25,5–28,0 | 3 Superposición | El haz gira a 40° y se ensancha a 33°. | 13,6 dB · contraste hacia 40° | 154→152°, 22° |
+| 28,0–30,0 | 4 Límites físicos | 250 Hz: λ = 1,37 m, casi el doble de la matriz (0,71 m). | — | 152→178°, 22→52° |
+| 30,0–31,5 | 4 Límites físicos | Con λ tan grande, el haz es ancho y su máximo se desvía 14°. | 7,0 dB · contraste a 250 Hz | 178→179°, 52° |
+| 31,5–33,5 | 4 Límites físicos | 1000 Hz: el haz apunta a 39°, a 1° de lo pedido. | 39° · máximo simulado (pedido 40°) | 179→180°, 52° |
+| 33,5–35,0 | 4 Límites físicos | El haz mide 25° a −3 dB y el contraste sube a 15,6 dB. | 15,6 dB · contraste a 1000 Hz | 180→181°, 52° |
+| 35,0–36,5 | 4 Límites físicos | 3150 Hz: con 8,9 cm entre unidades, sobre 2,35 kHz hay lóbulos de rejilla. | — | 181→182°, 52° |
+| 36,5–38,5 | 4 Límites físicos | El máximo salta a −36°; el contraste de 19,9 dB no lo delata. | −36° · máximo simulado (pedido 40°) | 182→184°, 52° |
+| 38,5–41,0 | 5 Unidades reales | Filtro sin robustez con 64 unidades idénticas: funciona. | 19,0 dB · contraste con unidades idénticas | 184→152°, 52→26° |
+| 41,0–43,5 | 5 Unidades reales | Ahora cada unidad es distinta: su Bl varía un 30,6 % (desviación típica). | — | 152→154°, 26° |
+| 43,5–46,0 | 5 Unidades reales | El filtro dependía de cancelaciones finas: el contraste cae a −0,4 dB. | −0,4 dB · contraste con unidades reales | 154→156°, 26° |
+| 46,0–48,5 | 5 Unidades reales | Y pide 16,7 mm de excursión: 8,4 veces el Xmax. | −0,4 dB · contraste con unidades reales | 156→158°, 26° |
+| 48,5–50,5 | 6 Diseño robusto | El diseño robusto incluye la dispersión de las unidades al calcular los filtros. | — | 158→158°, 26° |
+| 50,5–52,5 | 6 Diseño robusto | Con las mismas unidades reales recupera el contraste. | 15,6 dB · contraste con unidades reales | 158→160°, 26° |
+| 52,5–54,5 | 6 Diseño robusto | Excursión de 0,021 mm, muy por debajo del Xmax. | 15,6 dB · contraste con unidades reales | 160→162°, 26° |
+| 54,5–55,5 | 7 Dirección a voluntad | Cada cuadro tiene su propio diseño robusto, sin interpolar filtros. | — | 162→177°, 26→24° |
+| 55,5–63,0 | 7 Dirección a voluntad | Barrido horizontal: la dirección pedida va de −50° a 50°. | — | 177→180°, 24° |
+| 63,0–70,5 | 7 Dirección a voluntad | Barrido vertical: elevación de −40° a 40°. | — | 180→143°, 24→18° |
+| 70,5–78,0 | 7 Dirección a voluntad | Diagonales: φ y e cambian a la vez (±40°, ±30°). | — | 143→157°, 18→14° |
+| 78,0–83,0 | 7 Dirección a voluntad | Círculo de 35° alrededor del frente; el haz lo sigue. | — | 157→164°, 14° |
+| 83,0–86,0 | 7 Dirección a voluntad | En todo el recorrido, el máximo queda a ≤ 4,4° de lo pedido. | — | 164→166°, 14° |
+| 86,6–87,6 |  Resumen | Un altavoz a 1 kHz: casi omnidireccional (−0,25 dB a 90°). | — | 168→171°, 15→16° |
+| 87,6–88,6 |  Resumen | La matriz forma el haz; hacia 40°, sobre 2,35 kHz aparecen lóbulos de rejilla. | — | 171→171°, 16° |
+| 88,6–89,6 |  Resumen | Sin robustez: −0,4 dB con unidades reales; robusto: 15,6 dB. | — | 171→171°, 16° |
+| 89,6–90,6 |  Resumen | Recorrido completo: contraste mediano de 14,8 a 16,3 dB. | — | 171→172°, 16° |
+| 90,6–92,0 |  Resumen | Máximo a 1,0° de lo pedido (mediana); 4,4° como máximo. | — | 172→172°, 16° |
 
-Escena 3D a escala real: semiplanos de presión instantánea (CET-D9) que contienen el eje del haz y cúpula de nivel a 3 m (CET-L17), vista por dentro. Panel derecho: teoría, filtros (fasores de q, color = velocidad del cono) y resultado con la excursión frente a Xmax.
+Escena 3D a escala real: semiplanos de presión instantánea (CET-D9) que contienen el eje del haz, sin dato a menos de 15 cm de cualquier altavoz, y cúpula de nivel a 3 m (CET-L17), vista por dentro. Panel derecho: «Qué está pasando» (frases sincronizadas), filtros (fasores de q, color = velocidad del cono) y resultado (cifra destacada y, en las secciones 5 y 6, la excursión frente a Xmax).
 
-Cámara: acimut desde +y hacia +x. La cúpula muestra solo su mitad lejana (vista por dentro), así que todo el video mira desde detrás de la matriz (acimut > 90°): la dirección pedida y el lóbulo de rejilla caen en esa mitad. Desde detrás, φ > 0 queda a la izquierda; el panel de filtros se dibuja con la misma orientación y lo rotula («vista desde detrás · ← φ +»). En el capítulo 7 se muestra el plano que contiene el movimiento del haz en cada tramo y se apaga el que quedaría de canto.
+Cámara: acimut desde +y hacia +x. La cúpula muestra solo su mitad lejana (vista por dentro), así que todo el video mira desde detrás de la matriz (acimut > 90°): la dirección pedida y el lóbulo de rejilla caen en esa mitad. Desde detrás, φ > 0 queda a la izquierda; el panel de filtros se dibuja con la misma orientación y lo rotula («vista desde detrás · ← φ +»). En la apertura y el capítulo 7 se muestra, translúcido, el plano que contiene el movimiento del haz en cada tramo y se apaga el que quedaría de canto.
 

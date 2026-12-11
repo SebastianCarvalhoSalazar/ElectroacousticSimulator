@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -54,6 +55,19 @@ N_ANGULOS = 481  # radios del semicírculo
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def procedencia() -> dict:
+    """Commit de AcousticBeamforming del que salen los resultados (y si su árbol está limpio)."""
+    def git(*args):
+        try:
+            return subprocess.run(["git", "-C", str(ABF_ROOT), *args], capture_output=True, text=True,
+                                  check=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError):
+            return None
+    estado = git("status", "--porcelain", "--", "results", "examples", "data", "src")
+    return {"acoustic_beamforming_commit": git("rev-parse", "HEAD"),
+            "acoustic_beamforming_limpio": None if estado is None else estado == ""}
 
 
 def ejes_planos(u0):

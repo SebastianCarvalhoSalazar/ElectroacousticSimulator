@@ -28,20 +28,27 @@ import time
 from pathlib import Path
 
 os.environ.setdefault("PYVISTA_OFF_SCREEN", "true")
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-from matplotlib import font_manager  # noqa: E402
-from matplotlib.colors import to_rgb  # noqa: E402
-from matplotlib.patches import FancyBboxPatch, Rectangle  # noqa: E402
-from PIL import Image  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib import font_manager
+from matplotlib.colors import to_rgb
+from matplotlib.patches import FancyBboxPatch, Rectangle
+from PIL import Image
 
-from . import guion as gu  # noqa: E402
-from . import textos as tx  # noqa: E402
-from .datos import CAMPO_LIM, DB_MAX, DB_MIN, Datos, ejes_planos  # noqa: E402
-from .escena3d import CMAP_DB, CMAP_P, T, Escena3D, ease  # noqa: E402
+from . import guion as gu
+from . import textos as tx
+from .datos import (
+    CAMPO_LIM,
+    DB_MAX,
+    DB_MIN,
+    Datos,
+    ejes_planos,
+    procedencia,
+)
+from .escena3d import CMAP_DB, CMAP_P, Escena3D, T, ease
 
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / "results" / "animacion_matriz"
@@ -55,16 +62,11 @@ plt.rcParams.update({"font.family": "Inter", "axes.unicode_minus": True, "mathte
 VA = 24.0  # ángulo de visión vertical (°)
 VIEW = (0, 120, 1270, 985)  # escena 3D (px de la maqueta 1920 × 1080)
 SAFE = (30, 250, 1255, 975)  # aquí caben matriz, planos y cúpula (debajo del rótulo de capítulo)
-# panel derecho: «Qué está pasando» arriba; debajo, filtros y resultado (diseño A: tarjetas apiladas; B: combinadas)
-QEP = (1290, 150, 600, 232)
-DISENOS = {
-    "A": {"cards": {"filtros": (1290, 394, 600, 330), "resultado": (1290, 736, 600, 249)},
-          "fasores": (1462, 432, 256, 256), "fil_ley": (1590, 700, "center", 548),
-          "hero": (1316, 772, 50), "etiqueta": (1318, 846, 548), "lineas": (1318, 874, 548), "exc": (1318, 946, 548)},
-    "B": {"cards": {"comb": (1290, 394, 600, 591)},
-          "fasores": (1300, 436, 290, 290), "fil_ley": (1316, 742, "left", 280),
-          "hero": (1606, 440, 44), "etiqueta": (1608, 506, 258), "lineas": (1608, 566, 258), "exc": (1318, 912, 548)},
-}
+# panel derecho, a toda la altura libre (de y = 40 a 985 px): «Qué está pasando», filtros y resultado
+QEP = (1290, 40, 600, 268)
+PANEL = {"cards": {"filtros": (1290, 322, 600, 344), "resultado": (1290, 680, 600, 305)},
+         "fasores": (1456, 360, 268, 268), "fil_ley": (1590, 638),
+         "hero": (1316, 716, 54), "etiqueta": (1318, 800, 548), "lineas": (1318, 830, 548), "exc": (1318, 942, 548)}
 FOTOGRAMAS = {"gancho": 2.5, "gancho_titulo": 5.4, "problema": 4.5, "piston": 5.0, "superposicion": 3.5,
               "superposicion_rs": 8.5, "limites_3150": 9.5, "reales": 1.5, "reales_cambio": 3.6, "reales_exc": 8.5,
               "robusto": 5.0, "direccion": 18.0, "resumen": 5.5}
@@ -186,7 +188,7 @@ def visibilidad(D, it, c=None):
 
 # ----------------------------------------------------------------------------------------------- lienzo
 class Lienzo:
-    def __init__(self, D: Datos, lang: str, res: int = 1080, diseno: str = "A"):
+    def __init__(self, D: Datos, lang: str, res: int = 1080):
         self.D, self.lang = D, lang
         self.F = F = tx.fijos(D, lang)
         k = res / 1080
@@ -206,37 +208,28 @@ class Lienzo:
         self.r_tit = fig.text(0, 0, "", fontsize=25, weight="bold", color=T["acento"], va="center", zorder=12)
         self.r_sub = fig.text(0, 0, "", fontsize=15.5, color=T["tinta"], va="center", zorder=12)
         self.r_sub2 = fig.text(0, 0, "", fontsize=13, color=T["tinta2"], va="center", zorder=12)
-        self.diseno = dis = DISENOS[diseno]
+        dis = PANEL
         self.cards, self.card_titles = {}, {}
-        nombres = {"qep": F["tarjetas"][6], "filtros": F["tarjetas"][1], "resultado": F["tarjetas"][2],
-                   "comb": F["tarjetas"][1]}
+        nombres = {"qep": F["tarjetas"][0], "filtros": F["tarjetas"][1], "resultado": F["tarjetas"][2]}
         for key, (a, b, w, h) in {"qep": QEP, **dis["cards"]}.items():
             p = FancyBboxPatch((a / 1920, 1 - (b + h) / 1080), w / 1920, h / 1080, transform=fig.transFigure,
                                boxstyle="round,pad=0,rounding_size=0.007", facecolor=T["tarjeta"],
                                edgecolor=(0, 0, 0, 0.06), lw=1, zorder=1)
             fig.patches.append(p)
             self.cards[key] = p
-            self.card_titles[key] = fig.text((a + 26) / 1920, 1 - (b + 18) / 1080, nombres[key].upper(), fontsize=11.5,
+            self.card_titles[key] = fig.text((a + 26) / 1920, 1 - (b + 20) / 1080, nombres[key].upper(), fontsize=12,
                                              weight="semibold", color=T["tinta3"], va="top", zorder=3)
-        if "comb" in dis["cards"]:
-            a, b, w, h = dis["cards"]["comb"]
-            self.card_titles["comb_res"] = fig.text((dis["hero"][0]) / 1920, 1 - (b + 18) / 1080,
-                                                    F["tarjetas"][2].upper(), fontsize=11.5, weight="semibold",
-                                                    color=T["tinta3"], va="top", zorder=3)
-        a, b, w, h = QEP
-        self.qep = [fig.text((a + 26) / 1920, 0, "", fontsize=15, color=T["tinta"], va="top", linespacing=1.3,
+        self.qep = [fig.text((QEP[0] + 26) / 1920, 0, "", fontsize=15, color=T["tinta"], va="top", linespacing=1.3,
                              zorder=3) for _ in range(3)]
-        # filtros: fasores grandes y centrados, con su leyenda y la orientación
-        fa = dis["fasores"]
-        self.axf = fig.add_axes(px(*fa), zorder=3)
+        # filtros: fasores grandes y centrados, con su leyenda debajo y la orientación arriba a la derecha
+        self.axf = fig.add_axes(px(*dis["fasores"]), zorder=3)
         self.axf.axis("off")
-        lx, ly, ha, ancho = dis["fil_ley"]
-        self.fil_txt = fig.text(lx / 1920, 1 - ly / 1080, self._envolver(F["tarjetas"][3], ancho, 12), fontsize=12,
-                                color=T["tinta2"], va="top", ha=ha, linespacing=1.35, zorder=3)
-        ca = dis["cards"].get("filtros", dis["cards"].get("comb"))
-        self.fil_txt2 = fig.text((ca[0] + ca[2] - 26 if diseno == "A" else lx) / 1920,
-                                 1 - ((ca[1] + 18) if diseno == "A" else (ly + 58)) / 1080, "", fontsize=11.5,
-                                 color=T["tinta3"], va="top", ha=("right" if diseno == "A" else "left"), zorder=3)
+        lx, ly = dis["fil_ley"]
+        self.fil_txt = fig.text(lx / 1920, 1 - ly / 1080, F["tarjetas"][3], fontsize=12.5, color=T["tinta2"],
+                                va="top", ha="center", zorder=3)
+        ca = dis["cards"]["filtros"]
+        self.fil_txt2 = fig.text((ca[0] + ca[2] - 26) / 1920, 1 - (ca[1] + 20) / 1080, "", fontsize=12,
+                                 color=T["tinta3"], va="top", ha="right", zorder=3)
         # resultado: cifra destacada, rótulo y líneas secundarias
         hx, hy, hfs = dis["hero"]
         self.hero = fig.text(hx / 1920, 1 - hy / 1080, "", fontsize=hfs, weight="bold", color=T["tinta"], va="top",
@@ -245,7 +238,7 @@ class Lienzo:
         self.hero_et = fig.text(ex_ / 1920, 1 - ey_ / 1080, "", fontsize=15, color=T["tinta"], va="top",
                                 linespacing=1.3, zorder=3)
         lx_, ly_, self._w_li = dis["lineas"]
-        self.hero_li = fig.text(lx_ / 1920, 1 - ly_ / 1080, "", fontsize=13, color=T["tinta2"], va="top",
+        self.hero_li = fig.text(lx_ / 1920, 1 - ly_ / 1080, "", fontsize=13.5, color=T["tinta2"], va="top",
                                 linespacing=1.55, zorder=3)
         # barra de excursión (escala lineal hasta 20 mm, con Xmax): la diferencia 16,74 frente a 2 mm se ve
         ex0, ey0, ew = dis["exc"]
@@ -258,7 +251,7 @@ class Lienzo:
             sp.set_visible(False)
         self.axe.tick_params(labelsize=11, colors=T["tinta2"], length=3, pad=3)
         self.axe.set_xticks([D.xmax_mm, 5, 10, 15, 20])
-        self.axe.set_xticklabels([F["excursion"][1], "5", "10", "15", "20 mm"])
+        self.axe.set_xticklabels([F["excursion"][0], "5", "10", "15", "20 mm"])
         self.axe.get_xticklabels()[0].set_color(T["acento"])
         self.bar = Rectangle((0, 0), 0, 1, color=T["tinta2"])
         self.axe.add_patch(self.bar)
@@ -283,15 +276,18 @@ class Lienzo:
                               zorder=50)
         self.fin = [fig.text(70 / 1920, 1 - (320 + 52 * j) / 1080, "", fontsize=19, color=T["tinta"], va="top",
                              zorder=50) for j in range(5)]
-        self.velo_d = self._velo(px(1280, 140, 620, 845), 40)
+        self.velo_d = self._velo(px(1280, 30, 620, 965), 40)
         self.velo = self._velo([0, 0, 1, 1], 60)
         self.dibujados = {}
 
     @staticmethod
     def _envolver(txt, ancho_px, size, weight="normal"):
         """Parte el texto en líneas que caben en ``ancho_px`` (medido, no por número de caracteres)."""
+        # los signos «=», «<», «≤», «–» y «·» no quedan sueltos al final o al principio de una línea
+        for sig in ("=", "<", "≤", "–", "·"):
+            txt = txt.replace(f" {sig} ", f"\u00a0{sig}\u00a0")
         lineas, act = [], ""
-        for w in txt.split():
+        for w in txt.split(" "):
             prueba = f"{act} {w}".strip()
             if act and _ancho_px(prueba, size, weight) > ancho_px:
                 lineas.append(act)
@@ -299,7 +295,7 @@ class Lienzo:
             else:
                 act = prueba
         # sin viudas: si la última línea queda con una sola palabra, baja también la última de la anterior
-        if lineas and " " not in act and " " in lineas[-1]:
+        if lineas and (" " not in act or len(act) < 10) and " " in lineas[-1]:
             previa, ultima = lineas[-1].rsplit(" ", 1)
             lineas[-1], act = previa, f"{ultima} {act}"
         return "\n".join(lineas + [act])
@@ -336,7 +332,8 @@ class Lienzo:
         xs = est.pos[:, 0] if trasera else -est.pos[:, 0]
         zs = est.pos[:, 2]
         d = D.cfg["matriz"]["separacion_m"]
-        lim = max(np.abs(xs).max(), np.abs(zs).max()) + d / 2
+        # escala fija, la de la matriz 8 × 8: el pistón solo ocupa una celda, en el centro
+        lim = np.abs(D.pos[:, [0, 2]]).max() + d / 2
         ax.set_xlim(-lim, lim)
         ax.set_ylim(-lim, lim)
         ax.set_aspect("equal")
@@ -390,7 +387,6 @@ class Lienzo:
     def dibujar(self, img3d, it, c):
         D, lang, F = self.D, self.lang, self.F
         cid = it.cap.cid
-        dis = self.diseno
         self.im3.set_data(img3d)
         ct = tx.capitulo(D, lang, cid, it.paso)
         sub2 = ""
@@ -404,14 +400,14 @@ class Lienzo:
         frases, hero, exc = self._panel(it, c) if derecha else ([], None, None)
         fil = derecha and c is not None
         res = hero is not None or exc is not None
-        on = {"qep": derecha, "filtros": fil, "resultado": res, "comb": fil or res, "comb_res": res}
+        on = {"qep": derecha, "filtros": fil, "resultado": res}
         for key in self.cards:
             self.cards[key].set_visible(on[key])
         for key, o in self.card_titles.items():
             o.set_visible(on[key])
         # «Qué está pasando»: la frase actual oscura y entrando; las anteriores atenuadas
         a, b, w, h = QEP
-        y = b + 50
+        y = b + 56
         for j, o in enumerate(self.qep):
             if j < len(frases):
                 txt, actual, edad = frases[j]
@@ -422,7 +418,7 @@ class Lienzo:
                 o.set_weight("medium" if actual else "normal")
                 o.set_alpha(k)
                 o.set_position(((a + 26 + (1 - k) * 14) / 1920, 1 - y / 1080))
-                y += 27 * (envuelto.count("\n") + 1) + 12
+                y += 27 * (envuelto.count("\n") + 1) + 14
             else:
                 o.set_text("")
         # filtros
@@ -436,7 +432,7 @@ class Lienzo:
         if hero is not None:
             self.hero.set_text(hero["valor"])
             self.hero_et.set_text(self._envolver(hero["etiqueta"], self._w_et, 15))
-            self.hero_li.set_text("\n".join(self._envolver(x, self._w_li, 13) for x in hero["lineas"]))
+            self.hero_li.set_text("\n".join(self._envolver(x, self._w_li, 13.5) for x in hero["lineas"]))
         for o in (self.hero, self.hero_et, self.hero_li):
             o.set_visible(hero is not None)
         for o in (self.axe, self.exc_t, self.exc_v):
@@ -502,12 +498,12 @@ _ANCHOS: dict = {}
 
 # ----------------------------------------------------------------------------------------------- un cuadro
 class Render:
-    def __init__(self, D: Datos, langs=("es",), res=1080, diseno="A"):
+    def __init__(self, D: Datos, langs=("es",), res=1080):
         self.D = D
         k = res / 1080
         x0, y0, x1, y1 = VIEW
         self.e3 = Escena3D(D, (int((x1 - x0) * k), int((y1 - y0) * k)))
-        self.L = {lang: Lienzo(D, lang, res, diseno) for lang in langs}
+        self.L = {lang: Lienzo(D, lang, res) for lang in langs}
 
     def cuadro(self, t):
         D = self.D
@@ -526,38 +522,47 @@ def tiempos():
 def manifiesto(D, lang):
     caps = []
     for c in gu.CAPITULOS:
+        evs = tx.eventos(D, lang, c.cid) if c.cid not in ("gancho", "resumen") else []
         caps.append({"cid": c.cid, "inicio_s": gu.inicio(c.cid), "duracion_s": c.duracion, "pasos_s": list(c.pasos),
-                     "textos": [tx.capitulo(D, lang, c.cid, j) for j in range(len(c.pasos))],
-                     "excursion": [tx.excursion(D, c.cid, j) for j in range(len(c.pasos))]})
+                     "textos": [tx.capitulo(D, lang, c.cid, j) for j in range(len(c.pasos))], "eventos": evs})
+    caso = {"reales": "sin_robustez", "robusto": "robusto_1000"}
     return {"idioma": lang, "fijos": tx.fijos(D, lang), "capitulos": caps,
+            "excursion": {cid: tx.excursion_txt(D, k, lang) for cid, k in caso.items()},
             "trayectoria": [tx.cuadro_tray(D, k, lang) for k in range(D.n)],
             "video": {"duracion_s": gu.DURACION, "fps": FPS, "fotogramas": {k: t_fotograma(k) for k in FOTOGRAMAS}},
-            "escalas": {"db": [DB_MIN, DB_MAX], "campo_lim": CAMPO_LIM}}
+            "escalas": {"db": [DB_MIN, DB_MAX], "campo_lim": CAMPO_LIM, "excursion_mm": [0, 20]},
+            "procedencia": {**procedencia(), "banco_sha256": D.resumen["banco_sha256"]}}
 
 
 def storyboard(D):
     L = ["# Storyboard: dirigir el sonido con una matriz 8 × 8", "",
          "Generado por `python -m electroacoustic_simulator.animacion.matriz.render --storyboard`. Cifras de "
          "`results/matriz_capitulos/` y `results/matriz_8x8/` de AcousticBeamforming.", "",
-         "| Tiempo (s) | Capítulo | Paso | Ecuación | Resultado | Cámara (acimut, elevación) |", "|---|---|---|---|---|---|"]
+         "| Tiempo (s) | Capítulo | «Qué está pasando» | Cifra destacada | Cámara (acimut, elevación) |",
+         "|---|---|---|---|---|"]
     for c in gu.CAPITULOS:
         t0 = gu.inicio(c.cid)
-        a = 0.0
-        for j, d in enumerate(c.pasos):
-            ct = tx.capitulo(D, "es", c.cid, j)
-            titulo = ct["titulo"] or {"gancho": "Gancho", "resumen": "Resumen"}.get(c.cid, c.cid)
-            L.append(f"| {tx.num(t0 + a, 1)}–{tx.num(t0 + a + d, 1)} | {c.numero} {titulo} | {ct['sub'] or '—'} | "
-                     f"{ct['ecuacion'] or '—'} | {'; '.join(ct['resultado']) or '—'} | "
-                     f"{_cam_txt(t0 + a, t0 + a + d)} |")
-            a += d
-    L += ["", "Escena 3D a escala real: semiplanos de presión instantánea (CET-D9) que contienen el eje del haz y "
-          "cúpula de nivel a 3 m (CET-L17), vista por dentro. Panel derecho: teoría, filtros (fasores de q, color = "
-          "velocidad del cono) y resultado con la excursión frente a Xmax.", "",
+        titulo = tx.capitulo(D, "es", c.cid, 0)["titulo"] or {"gancho": "Apertura", "resumen": "Resumen"}[c.cid]
+        evs = tx.eventos(D, "es", c.cid) if c.cid not in ("gancho", "resumen") else []
+        if c.cid == "gancho":
+            evs = [{"t": 0.0, "frase": "Círculo publicado (cuadros 780–959) con estela; título a 4,5 s.", "hero": None}]
+        elif c.cid == "resumen":
+            evs = [{"t": 0.6 + j, "frase": x, "hero": None} for j, x in enumerate(tx.fijos(D, "es")["cierre"][1:])]
+        for j, ev in enumerate(evs):
+            t1 = evs[j + 1]["t"] if j + 1 < len(evs) else c.duracion
+            h = tx.panel(evs, ev["t"])[1] if c.cid not in ("gancho", "resumen") else None
+            hero = "—" if h is None else f"{h['valor']} · {h['etiqueta']}"
+            L.append(f"| {tx.num(t0 + ev['t'], 1)}–{tx.num(t0 + t1, 1)} | {c.numero} {titulo} | {ev['frase']} | "
+                     f"{hero} | {_cam_txt(t0 + ev['t'], t0 + t1)} |")
+    L += ["", "Escena 3D a escala real: semiplanos de presión instantánea (CET-D9) que contienen el eje del haz, sin "
+          "dato a menos de 15 cm de cualquier altavoz, y cúpula de nivel a 3 m (CET-L17), vista por dentro. Panel "
+          "derecho: «Qué está pasando» (frases sincronizadas), filtros (fasores de q, color = velocidad del cono) y "
+          "resultado (cifra destacada y, en las secciones 5 y 6, la excursión frente a Xmax).", "",
           "Cámara: acimut desde +y hacia +x. La cúpula muestra solo su mitad lejana (vista por dentro), así que todo el "
           "video mira desde detrás de la matriz (acimut > 90°): la dirección pedida y el lóbulo de rejilla caen en esa "
           "mitad. Desde detrás, φ > 0 queda a la izquierda; el panel de filtros se dibuja con la misma orientación y "
-          "lo rotula («vista desde detrás · ← φ +»). En el capítulo 7 se muestra el plano que contiene el movimiento "
-          "del haz en cada tramo y se apaga el que quedaría de canto.", ""]
+          "lo rotula («vista desde detrás · ← φ +»). En la apertura y el capítulo 7 se muestra, translúcido, el plano "
+          "que contiene el movimiento del haz en cada tramo y se apaga el que quedaría de canto.", ""]
     return "\n".join(L) + "\n"
 
 
@@ -591,6 +596,18 @@ def video(D, langs, res, salidas, n0, n1):
         p.wait()
 
 
+def comentario(D):
+    """Procedencia que se graba en los metadatos del MP4."""
+    pr = procedencia()
+    try:
+        es = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True,
+                            check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        es = "desconocido"
+    return (f"AcousticBeamforming {pr['acoustic_beamforming_commit']}; banco SHA-256 {D.resumen['banco_sha256']}; "
+            f"ElectroacousticSimulator {es}; simulación, no medición")
+
+
 def sufijo(lang):
     return "" if lang == "es" else f"_{lang}"
 
@@ -604,7 +621,6 @@ def main(argv=None):
     ap.add_argument("--revision", action="store_true", help="solo los 5 fotogramas de revisión")
     ap.add_argument("--instantes", default="")
     ap.add_argument("--trabajos", type=int, default=4)
-    ap.add_argument("--diseno", default="A", choices=sorted(DISENOS), help="panel derecho")
     ap.add_argument("--segmento", default="")
     ap.add_argument("--cache", default="")
     a = ap.parse_args(argv)
@@ -625,14 +641,14 @@ def main(argv=None):
     (OUT / "storyboard.md").write_text(storyboard(D), encoding="utf-8")
     if a.storyboard:
         return
-    R = Render(D, langs, 1080, a.diseno)
+    R = Render(D, langs, 1080)
     if a.instantes:
         d = OUT / "revision"
         d.mkdir(exist_ok=True)
         for s in a.instantes.split(","):
             imgs, _, _ = R.cuadro(round(float(s) * FPS) / FPS)
             for lang in langs:
-                p = d / f"t{float(s):06.2f}_{a.diseno}{sufijo(lang)}.png"
+                p = d / f"t{float(s):06.2f}{sufijo(lang)}.png"
                 Image.fromarray(imgs[lang]).save(p)
                 print(p, flush=True)
         return
@@ -661,7 +677,8 @@ def main(argv=None):
         lista.write_text("".join(f"file 'parte{sufijo(lang)}_{i:02d}.mp4'\n" for i in range(n)), encoding="utf-8")
         mp4 = OUT / f"haz_matriz{sufijo(lang)}.mp4"
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lista), "-c",
-                        "copy", "-movflags", "+faststart", str(mp4)], check=True)
+                        "copy", "-metadata", f"comment={comentario(D)}", "-movflags", "+faststart", str(mp4)],
+                       check=True)
         print(mp4)
 
 

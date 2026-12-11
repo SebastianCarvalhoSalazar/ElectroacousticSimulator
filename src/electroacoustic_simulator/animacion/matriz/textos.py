@@ -34,7 +34,7 @@ def _ac(m, lang):
 
 def fijos(D, lang: str) -> dict:
     """Textos que no cambian con el cuadro."""
-    T = lambda es, en: _t(lang, es, en)  # noqa: E731
+    T = lambda es, en: _t(lang, es, en)
     cfg, cap, rs = D.cfg, D.cap["casos"], D.resumen
     m = cfg["matriz"]
     n = m["nx"] * m["nz"]
@@ -62,14 +62,12 @@ def fijos(D, lang: str) -> dict:
                     T("Cámara lenta: un ciclo dura 1 s. Cada estado es estacionario.",
                       "Slow motion: one cycle lasts 1 s. Each state is steady."),
                     T("Sin dato a menos de 15 cm de cualquier altavoz.", "No data closer than 15 cm to any loudspeaker.")],
-        "tarjetas": [T("Teoría", "Theory"), T("Filtros", "Filters"), T("Resultado", "Result"),
+        "tarjetas": [T("Qué está pasando", "What is happening"), T("Filtros", "Filters"), T("Resultado", "Result"),
                      T("Flecha: amplitud y fase del filtro. Color: velocidad del cono.",
                        "Arrow: filter amplitude and phase. Colour: cone velocity."),
                      T("vista de frente  ·  φ + →", "front view  ·  φ + →"),
-                     T("vista desde detrás  ·  ← φ +", "rear view  ·  ← φ +"),
-                     T("Qué está pasando", "What is happening")],
-        "excursion": [T(f"Excursión p95 para 1 Pa a {R} m", f"p95 excursion for 1 Pa at {R} m"),
-                      f"Xmax {_g(D.xmax_mm, lang)} mm"],
+                     T("vista desde detrás  ·  ← φ +", "rear view  ·  ← φ +")],
+        "excursion": [f"Xmax {_g(D.xmax_mm, lang)} mm"],
         "cierre": [T("Resumen", "Summary"),
                    T(f"Un altavoz a 1 kHz: casi omnidireccional ({num(cap['piston']['nivel_rel_eje_dB']['90'], 2, lang)} dB a 90°).",
                      f"One driver at 1 kHz: almost omnidirectional ({num(cap['piston']['nivel_rel_eje_dB']['90'], 2, lang)} dB at 90°)."),
@@ -94,135 +92,47 @@ def fijos(D, lang: str) -> dict:
 
 
 def capitulo(D, lang: str, cid: str, paso: int) -> dict:
-    """Rótulo, teoría (ecuación mathtext + línea) y resultado de un paso de capítulo."""
-    T = lambda es, en: _t(lang, es, en)  # noqa: E731
-    cap = D.cap["casos"]
+    """Rótulo (título y subtítulo) de un paso de capítulo; el resto del texto está en ``eventos``."""
+    T = lambda es, en: _t(lang, es, en)
     F = fijos(D, lang)
-    c = D.fis.c
-    out = {"titulo": "", "sub": "", "ecuacion": "", "teoria": [], "resultado": []}
-    deg = "°"
-    if cid == "problema":
-        out.update(titulo=T("El problema", "The problem"),
-                   sub=T("Sonido hacia una dirección, silencio en el resto.", "Sound towards one direction, silence elsewhere."),
-                   ecuacion=r"$AC = 10\,\log_{10}\,\frac{\langle |p_b|^2 \rangle}{\langle |p_d|^2 \rangle}$",
-                   teoria=[T("Contraste: nivel medio brillante frente a oscuro, en dB.",
-                             "Contrast: mean bright level over mean dark level, in dB.")],
-                   resultado=F["zonas"])
-    elif cid == "piston":
-        m = cap["piston"]
-        out.update(titulo=T("Un altavoz", "One loudspeaker"),
-                   sub=T("A 1 kHz radia casi igual en todas direcciones.", "At 1 kHz it radiates almost equally everywhere."),
-                   ecuacion=r"$p = \frac{j\omega\rho U\, e^{-jkr}}{2\pi r}\;\frac{2J_1(ka\,\sin\theta)}{ka\,\sin\theta}$",
-                   teoria=[T("Pistón en pantalla infinita, campo lejano.", "Piston in an infinite baffle, far field."),
-                           T(f"ka = {num(m['ka'], 2, lang)} < 0,5: casi una fuente puntual.".replace("0,5", num(0.5, 1, lang)),
-                             f"ka = {num(m['ka'], 2, lang)} < 0.5: almost a point source.")],
-                   resultado=[T(f"Nivel a 90°: {num(m['nivel_rel_eje_dB']['90'], 2, lang)} dB respecto del eje",
-                                f"Level at 90°: {num(m['nivel_rel_eje_dB']['90'], 2, lang)} dB re on-axis"),
-                              T(f"Contraste hacia 40°: {num(m['contraste_dB'], 1, lang)} dB",
-                                f"Contrast towards 40°: {num(m['contraste_dB'], 1, lang)} dB")])
-    elif cid == "superposicion":
-        k = ("en_fase", "retardo_suma")[paso]
-        m = cap[k]
-        ac, rng = _ac(m, lang)
-        out.update(titulo=T("Superposición", "Superposition"),
-                   sub=(T("En fase: las 64 ondas se suman al frente.", "In phase: the 64 waves add up straight ahead."),
-                        T("Retardo y suma: un gradiente de fase inclina el haz.",
-                          "Delay and sum: a phase gradient tilts the beam."))[paso],
-                   ecuacion=(r"$p(\mathbf{x}) = \sum_i H_i(\mathbf{x})\,U_i$" if paso == 0 else
-                             r"$w_i = e^{-jk\,\mathbf{u}_0\cdot\mathbf{x}_i}$"),
-                   teoria=[(T("Medio lineal: las presiones de cada altavoz se suman.",
-                              "Linear medium: the pressures of all drivers add up."),
-                            T("Cada altavoz se adelanta lo que su onda se atrasa.",
-                              "Each driver leads by what its wave lags."))[paso]],
-                   resultado=[T(f"Contraste hacia {num(m['pico']['phi'] if paso == 0 else 40, 0, lang)}°: {ac}",
-                                f"Contrast towards {num(m['pico']['phi'] if paso == 0 else 40, 0, lang)}°: {ac}"), rng,
-                              T(f"Ancho del haz a −3 dB: {num(m['ancho_3dB_horizontal_deg'], 0, lang)}{deg}",
-                                f"Beam width at −3 dB: {num(m['ancho_3dB_horizontal_deg'], 0, lang)}{deg}")])
-    elif cid == "limites":
-        f = D.cfg_cap["frecuencias_Hz"][paso]
-        m = cap[f"robusto_{f:g}"]
-        ac, rng = _ac(m, lang)
-        rj = cap["rejilla"]
-        lam = c / f
-        ap = D.cfg["matriz"]["nx"] * D.cfg["matriz"]["separacion_m"]
-        subs = [T(f"{_g(f, lang)} Hz: la matriz es pequeña frente a la longitud de onda.",
-                  f"{_g(f, lang)} Hz: the matrix is small compared with the wavelength."),
-                T(f"{_g(f, lang)} Hz: el haz apunta donde se pide.", f"{_g(f, lang)} Hz: the beam points where requested."),
-                T(f"{_g(f, lang)} Hz: aparece un lóbulo de rejilla.", f"{_g(f, lang)} Hz: a grating lobe appears.")]
-        teo = [[T(f"Apertura {num(ap, 2, lang)} m frente a λ = {num(lam, 2, lang)} m: haz ancho.",
-                  f"Aperture {num(ap, 2, lang)} m against λ = {num(lam, 2, lang)} m: wide beam.")],
-               [T(f"Sin lóbulos de rejilla hasta {num(rj['f_max_sin_rejilla_Hz'] / 1000, 2, lang)} kHz hacia 40°.",
-                  f"No grating lobes up to {num(rj['f_max_sin_rejilla_Hz'] / 1000, 2, lang)} kHz towards 40°.")],
-               [T(f"Predicho en {num(rj['phi_rejilla_deg'][f'{f:g}'] or 0, 1, lang)}°: H no distingue esa dirección de 40°.",
-                  f"Predicted at {num(rj['phi_rejilla_deg'][f'{f:g}'] or 0, 1, lang)}°: H cannot tell it from 40°.")]]
-        res = [T(f"Contraste: {ac}", f"Contrast: {ac}"), rng,
-               T(f"Máximo simulado: φ {num(m['pico']['phi'], 0, lang)}° (pedido 40°)",
-                 f"Simulated peak: φ {num(m['pico']['phi'], 0, lang)}° (requested 40°)")]
-        if paso == 2:
-            res.append(T(f"Lóbulo de rejilla {num(m['nivel_en_rejilla_dB'], 1, lang)} dB sobre la zona brillante",
-                         f"Grating lobe {num(m['nivel_en_rejilla_dB'], 1, lang)} dB above the bright zone"))
-        elif m["ancho_3dB_horizontal_deg"] is None:
-            res.append(T("El lóbulo a −3 dB llega al borde del hemisferio", "The −3 dB lobe reaches the hemisphere edge"))
-        else:
-            res.append(T(f"Ancho del haz a −3 dB: {num(m['ancho_3dB_horizontal_deg'], 0, lang)}°",
-                         f"Beam width at −3 dB: {num(m['ancho_3dB_horizontal_deg'], 0, lang)}°"))
-        out.update(titulo=T("Límites físicos", "Physical limits"), sub=subs[paso],
-                   ecuacion=r"$d < \frac{\lambda}{1 + |\sin\theta_0|}$", teoria=teo[paso], resultado=res)
-    elif cid == "reales":
-        m = cap["sin_robustez"]
-        ac, rng = _ac(m, lang)
-        out.update(titulo=T("Unidades reales", "Real units"),
-                   sub=(T("Filtro sin robustez: primero, 64 unidades idénticas.",
-                          "Non-robust filter: first, 64 identical units."),
-                        T(f"El mismo filtro, ahora con unidades reales (desviación de Bl: {F['sbl']} %).",
-                          f"The same filter, now with real units (Bl deviation: {F['sbl']} %)."))[paso],
-                   ecuacion=r"$U_i = g_i\,q_i,\quad \mathrm{E}[g] = \mu,\quad \mathrm{Var}[g] = s^2$",
-                   teoria=[T(f"Cada unidad responde distinto: s = {F['s1k']} a 1 kHz.",
-                             f"Each unit responds differently: s = {F['s1k']} at 1 kHz."),
-                           T("El filtro sin robustez depende de cancelaciones finas.",
-                             "The non-robust filter relies on fine cancellations.")],
-                   resultado=([T(f"Contraste con unidades idénticas: {num(m['contraste_nominal_dB'], 1, lang)} dB",
-                                 f"Contrast with identical units: {num(m['contraste_nominal_dB'], 1, lang)} dB")]
-                              if paso == 0 else
-                              [T(f"Contraste con unidades reales: {ac}", f"Contrast with real units: {ac}"), rng]))
-    elif cid == "robusto":
-        m = cap["robusto_1000"]
-        ac, rng = _ac(m, lang)
-        out.update(titulo=T("Diseño robusto", "Robust design"),
-                   sub=T("El diseño cuenta con la dispersión y recupera el contraste.",
-                         "The design accounts for the spread and recovers the contrast."),
-                   ecuacion=r"$\left(|\mu|^2 H^{\mathsf{H}}H + s^2\,\mathrm{diag}\,\|h_i\|^2\right) q = \mu^{*} H^{\mathsf{H}} p_t$",
-                   teoria=[T("Minimiza el error esperado sobre la dispersión de las unidades.",
-                             "It minimises the expected error over the unit spread."),
-                           T("El término s² castiga depender de cancelaciones finas.",
-                             "The s² term penalises relying on fine cancellations.")],
-                   resultado=[T(f"Contraste con unidades reales: {ac}", f"Contrast with real units: {ac}"), rng,
-                              T(f"Máximo simulado: φ {num(m['pico']['phi'], 0, lang)}° (pedido 40°)",
-                                f"Simulated peak: φ {num(m['pico']['phi'], 0, lang)}° (requested 40°)")])
-    elif cid == "direccion":
-        out.update(titulo=T("Dirección a voluntad", "Steering at will"),
-                   sub=T("Un diseño robusto por cada dirección pedida.", "One robust design per requested direction."),
-                   ecuacion=r"$\mathbf{u}_0 = (\varphi,\ e)\ \rightarrow\ q(\mathbf{u}_0)$",
-                   teoria=[T("Cada cuadro: un diseño nuevo, sin interpolar filtros.",
-                             "Each frame: a new design, no filter interpolation.")])
-    return out
-
-
-def excursion(D, cid: str, paso: int):
-    """(caso, excursión p95 en mm) del paso, o None si no aplica."""
-    k = {"superposicion": ("en_fase", "retardo_suma"), "reales": ("sin_robustez", "sin_robustez"),
-         "robusto": ("robusto_1000",)}.get(cid)
-    if cid == "limites":
-        k = tuple(f"robusto_{f:g}" for f in D.cfg_cap["frecuencias_Hz"])
-    if k is None:
-        return None
-    caso = k[paso]
-    return caso, float(D.cap["casos"][caso]["excursion_p95_mm"])
+    f = D.cfg_cap["frecuencias_Hz"]
+    rot = {
+        "problema": [(T("El problema", "The problem"),
+                      T("Sonido hacia una dirección, silencio en el resto.", "Sound towards one direction, silence elsewhere."))],
+        "piston": [(T("Un altavoz", "One loudspeaker"),
+                    T("A 1 kHz radia casi igual en todas direcciones.", "At 1 kHz it radiates almost equally everywhere."))],
+        "superposicion": [(T("Superposición", "Superposition"),
+                           T("En fase: las 64 ondas se suman al frente.", "In phase: the 64 waves add up straight ahead.")),
+                          (T("Superposición", "Superposition"),
+                           T("Retardo y suma: un gradiente de fase inclina el haz.",
+                             "Delay and sum: a phase gradient tilts the beam."))],
+        "limites": [(T("Límites físicos", "Physical limits"),
+                     T(f"{_g(f[0], lang)} Hz: la matriz es pequeña frente a la longitud de onda.",
+                       f"{_g(f[0], lang)} Hz: the matrix is small compared with the wavelength.")),
+                    (T("Límites físicos", "Physical limits"),
+                     T(f"{_g(f[1], lang)} Hz: el haz apunta donde se pide.", f"{_g(f[1], lang)} Hz: the beam points where requested.")),
+                    (T("Límites físicos", "Physical limits"),
+                     T(f"{_g(f[2], lang)} Hz: aparece un lóbulo de rejilla.", f"{_g(f[2], lang)} Hz: a grating lobe appears."))],
+        "reales": [(T("Unidades reales", "Real units"),
+                    T("Filtro sin robustez: primero, 64 unidades idénticas.", "Non-robust filter: first, 64 identical units.")),
+                   (T("Unidades reales", "Real units"),
+                    T(f"El mismo filtro, ahora con unidades reales (desviación de Bl: {F['sbl']} %).",
+                      f"The same filter, now with real units (Bl deviation: {F['sbl']} %)."))],
+        "robusto": [(T("Diseño robusto", "Robust design"),
+                     T("El diseño cuenta con la dispersión y recupera el contraste.",
+                       "The design accounts for the spread and recovers the contrast."))],
+        "direccion": [(T("Dirección a voluntad", "Steering at will"),
+                       T("Un diseño robusto por cada dirección pedida.", "One robust design per requested direction."))],
+    }.get(cid)
+    if rot is None:
+        return {"titulo": "", "sub": ""}
+    titulo, sub = rot[paso]
+    return {"titulo": titulo, "sub": sub}
 
 
 def cuadro_tray(D, k: int, lang: str) -> dict:
     """Cifras de un cuadro de la trayectoria (solo valores publicados en ``direcciones.npz``)."""
-    T = lambda es, en: _t(lang, es, en)  # noqa: E731
+    T = lambda es, en: _t(lang, es, en)
     r = D.r
     ac = r["contraste"][k]
     seg = D.cfg["trayectoria"][int(r["segmento"][k])]
@@ -249,10 +159,10 @@ def _hero(valor, etiqueta, lineas=()):
 def eventos(D, lang: str, cid: str) -> list[dict]:
     """Eventos de un capítulo: {t: s desde su inicio, frase: «Qué está pasando», hero: cifra destacada o None,
     excursion: True si desde ahí se muestra la barra de excursión}. Toda cifra sale de lo publicado."""
-    T = lambda es, en: _t(lang, es, en)  # noqa: E731
+    T = lambda es, en: _t(lang, es, en)
     cap, cfg = D.cap["casos"], D.cfg
     rj = cap["rejilla"]
-    n = lambda x, nd=1: num(x, nd, lang)  # noqa: E731
+    n = lambda x, nd=1: num(x, nd, lang)
     ev = []
 
     def e(t, frase, hero=MANTENER, excursion=False):
@@ -306,6 +216,9 @@ def eventos(D, lang: str, cid: str) -> list[dict]:
                 [T(f"Máximo simulado: φ {n(m0['pico']['phi'], 0)}° (pedido 40°)", f"Simulated peak: φ {n(m0['pico']['phi'], 0)}° (requested 40°)")]))
         e(3.5, T(f"{_g(f1, lang)} Hz: el haz apunta a {n(m1['pico']['phi'], 0)}°, a {n(m1['pico']['dif_deg'], 0)}° de lo pedido.",
                  f"{_g(f1, lang)} Hz: the beam points to {n(m1['pico']['phi'], 0)}°, {n(m1['pico']['dif_deg'], 0)}° from the request."),
+          _hero(f"{n(m1['pico']['phi'], 0)}°", T("máximo simulado (pedido 40°)", "simulated peak (requested 40°)")))
+        e(5.5, T(f"El haz mide {n(m1['ancho_3dB_horizontal_deg'], 0)}° a −3 dB y el contraste sube a {n(m1['contraste_dB']['p50'])} dB.",
+                 f"The beam is {n(m1['ancho_3dB_horizontal_deg'], 0)}° wide at −3 dB; contrast rises to {n(m1['contraste_dB']['p50'])} dB."),
           _hero(f"{n(m1['contraste_dB']['p50'])} dB", T(f"contraste a {_g(f1, lang)} Hz", f"contrast at {_g(f1, lang)} Hz"),
                 [f"p5–p95: {n(m1['contraste_dB']['p5'])} – {n(m1['contraste_dB']['p95'])} dB",
                  T(f"Ancho a −3 dB: {n(m1['ancho_3dB_horizontal_deg'], 0)}°", f"Width at −3 dB: {n(m1['ancho_3dB_horizontal_deg'], 0)}°")]))
@@ -386,7 +299,7 @@ def panel(evs, t_cap):
 
 def hero_tray(D, k: int, lang: str):
     """Cifra destacada de un cuadro de la trayectoria (capítulo 7)."""
-    T = lambda es, en: _t(lang, es, en)  # noqa: E731
+    T = lambda es, en: _t(lang, es, en)
     c = cuadro_tray(D, k, lang)
     ac = D.r["contraste"][k]
     return _hero(f"{num(np.median(ac), 1, lang)} dB", T("contraste en este cuadro", "contrast in this frame"),
@@ -395,7 +308,7 @@ def hero_tray(D, k: int, lang: str):
 
 def excursion_txt(D, caso: str, lang: str):
     """(rótulo, cifra, comparación con Xmax, supera) de la excursión p95 de un caso publicado."""
-    T = lambda es, en: _t(lang, es, en)  # noqa: E731
+    T = lambda es, en: _t(lang, es, en)
     m = D.cap["casos"][caso]
     x, xm = float(m["excursion_p95_mm"]), float(m["xmax_mm"])
     cifra = f"{num(x, 3 if x < 0.1 else 2, lang)} mm"

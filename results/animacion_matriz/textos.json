@@ -14,10 +14,10 @@
    "Cúpula: nivel a 3 m (dB, relativo a la zona brillante)",
    "Simulación, no medición: pantalla infinita, sin sala ni acoplamiento mutuo.",
    "Cámara lenta: un ciclo dura 1 s. Cada estado es estacionario.",
-   "Sin dato a menos de 15 cm de la pantalla."
+   "Sin dato a menos de 15 cm de cualquier altavoz."
   ],
   "tarjetas": [
-   "Teoría",
+   "Qué está pasando",
    "Filtros",
    "Resultado",
    "Flecha: amplitud y fase del filtro. Color: velocidad del cono.",
@@ -25,20 +25,19 @@
    "vista desde detrás  ·  ← φ +"
   ],
   "excursion": [
-   "Excursión p95 para 1 Pa a 3 m",
    "Xmax 2 mm"
   ],
   "cierre": [
    "Resumen",
    "Un altavoz a 1 kHz: casi omnidireccional (−0,25 dB a 90°).",
-   "La matriz forma el haz; por encima de 2,35 kHz aparecen lóbulos de rejilla.",
+   "La matriz forma el haz; hacia 40°, sobre 2,35 kHz aparecen lóbulos de rejilla.",
    "Sin robustez: −0,4 dB con unidades reales; robusto: 15,6 dB.",
    "Recorrido completo: contraste mediano de 14,8 a 16,3 dB.",
    "Máximo a 1,0° de lo pedido (mediana); 4,4° como máximo."
   ],
   "zonas": [
-   "Brillante: 7 puntos a 4° de la dirección pedida.",
-   "Oscura: 800 direcciones a más de 5°.",
+   "Brillante: la dirección pedida y 6 puntos a 4°.",
+   "Oscura: hemisferio de 800 direcciones, sin las de menos de 5°.",
    "Evaluación: 80 arreglos simulados, 6000 direcciones.",
    "Brillante ≤ 5°, oscura ≥ 10° de la pedida."
   ],
@@ -56,303 +55,408 @@
    "textos": [
     {
      "titulo": "",
-     "sub": "",
-     "ecuacion": "",
-     "teoria": [],
-     "resultado": []
+     "sub": ""
     }
    ],
-   "excursion": [
-    null
-   ]
+   "eventos": []
   },
   {
    "cid": "problema",
    "inicio_s": 6.0,
-   "duracion_s": 14.0,
+   "duracion_s": 6.0,
    "pasos_s": [
-    14.0
-   ],
-   "textos": [
-    {
-     "titulo": "El problema",
-     "sub": "Sonido hacia una dirección, silencio en el resto.",
-     "ecuacion": "$AC = 10\\,\\log_{10}\\,\\frac{\\langle |p_b|^2 \\rangle}{\\langle |p_d|^2 \\rangle}$",
-     "teoria": [
-      "Contraste: nivel medio brillante frente a oscuro, en dB."
-     ],
-     "resultado": [
-      "Brillante: 7 puntos a 4° de la dirección pedida.",
-      "Oscura: 800 direcciones a más de 5°.",
-      "Evaluación: 80 arreglos simulados, 6000 direcciones.",
-      "Brillante ≤ 5°, oscura ≥ 10° de la pedida."
-     ]
-    }
-   ],
-   "excursion": [
-    null
-   ]
-  },
-  {
-   "cid": "piston",
-   "inicio_s": 20.0,
-   "duracion_s": 12.0,
-   "pasos_s": [
-    12.0
-   ],
-   "textos": [
-    {
-     "titulo": "Un altavoz",
-     "sub": "A 1 kHz radia casi igual en todas direcciones.",
-     "ecuacion": "$p = \\frac{j\\omega\\rho U\\, e^{-jkr}}{2\\pi r}\\;\\frac{2J_1(ka\\,\\sin\\theta)}{ka\\,\\sin\\theta}$",
-     "teoria": [
-      "Pistón en pantalla infinita, campo lejano.",
-      "ka = 0,48: mucho menor que 1, casi omnidireccional."
-     ],
-     "resultado": [
-      "Nivel a 90°: −0,25 dB respecto del eje",
-      "Contraste hacia 40°: 0,1 dB"
-     ]
-    }
-   ],
-   "excursion": [
-    null
-   ]
-  },
-  {
-   "cid": "superposicion",
-   "inicio_s": 32.0,
-   "duracion_s": 16.0,
-   "pasos_s": [
-    8.0,
-    8.0
-   ],
-   "textos": [
-    {
-     "titulo": "Superposición",
-     "sub": "En fase: las 64 ondas se suman al frente.",
-     "ecuacion": "$p(\\mathbf{x}) = \\sum_i H_i(\\mathbf{x})\\,U_i$",
-     "teoria": [
-      "Medio lineal: las presiones de cada altavoz se suman."
-     ],
-     "resultado": [
-      "Contraste hacia 0°: 15,3 dB",
-      "p5–p95: 15,1 – 15,5 dB",
-      "Ancho del haz a −3 dB: 24°"
-     ]
-    },
-    {
-     "titulo": "Superposición",
-     "sub": "Retardo y suma: un gradiente de fase inclina el haz.",
-     "ecuacion": "$w_i = e^{-jk\\,\\mathbf{u}_0\\cdot\\mathbf{x}_i}$",
-     "teoria": [
-      "Cada altavoz se adelanta lo que su onda se atrasa."
-     ],
-     "resultado": [
-      "Contraste hacia 40°: 13,6 dB",
-      "p5–p95: 13,4 – 13,8 dB",
-      "Ancho del haz a −3 dB: 33°"
-     ]
-    }
-   ],
-   "excursion": [
-    [
-     "en_fase",
-     0.008208816782611116
-    ],
-    [
-     "retardo_suma",
-     0.008202922004302091
-    ]
-   ]
-  },
-  {
-   "cid": "limites",
-   "inicio_s": 48.0,
-   "duracion_s": 18.0,
-   "pasos_s": [
-    6.0,
-    6.0,
     6.0
    ],
    "textos": [
     {
-     "titulo": "Límites físicos",
-     "sub": "250 Hz: la matriz es pequeña frente a la longitud de onda.",
-     "ecuacion": "$d < \\frac{\\lambda}{1 + |\\sin\\theta_0|}$",
-     "teoria": [
-      "Apertura 0,71 m frente a λ = 1,37 m: haz ancho."
-     ],
-     "resultado": [
-      "Contraste: 7,0 dB",
-      "p5–p95: 6,2 – 7,4 dB",
-      "Máximo simulado: φ 54° (pedido 40°)",
-      "El lóbulo a −3 dB llega al borde del hemisferio"
-     ]
-    },
-    {
-     "titulo": "Límites físicos",
-     "sub": "1000 Hz: el haz apunta donde se pide.",
-     "ecuacion": "$d < \\frac{\\lambda}{1 + |\\sin\\theta_0|}$",
-     "teoria": [
-      "Sin lóbulos de rejilla hasta 2,35 kHz hacia 40°."
-     ],
-     "resultado": [
-      "Contraste: 15,6 dB",
-      "p5–p95: 15,3 – 15,9 dB",
-      "Máximo simulado: φ 39° (pedido 40°)",
-      "Ancho del haz a −3 dB: 25°"
-     ]
-    },
-    {
-     "titulo": "Límites físicos",
-     "sub": "3150 Hz: aparece un lóbulo de rejilla.",
-     "ecuacion": "$d < \\frac{\\lambda}{1 + |\\sin\\theta_0|}$",
-     "teoria": [
-      "Predicho en −35,6°: H no distingue esa dirección de 40°."
-     ],
-     "resultado": [
-      "Contraste: 19,9 dB",
-      "p5–p95: 19,5 – 20,1 dB",
-      "Máximo simulado: φ −36° (pedido 40°)",
-      "Lóbulo de rejilla 1,8 dB sobre la zona brillante"
-     ]
+     "titulo": "El problema",
+     "sub": "Sonido hacia una dirección, silencio en el resto."
     }
    ],
-   "excursion": [
-    [
-     "robusto_250",
-     1.091158687660197
-    ],
-    [
-     "robusto_1000",
-     0.0213313874227758
-    ],
-    [
-     "robusto_3150",
-     0.0013025857408150879
-    ]
+   "eventos": [
+    {
+     "t": 0.0,
+     "frase": "Objetivo: sonido hacia una dirección y silencio en todas las demás.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 2.0,
+     "frase": "Ámbar: la dirección pedida y 6 puntos a 4° (zona brillante).",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 4.0,
+     "frase": "Gris: el resto del hemisferio, a más de 5°; el contraste compara ambas zonas.",
+     "hero": "=",
+     "excursion": false
+    }
+   ]
+  },
+  {
+   "cid": "piston",
+   "inicio_s": 12.0,
+   "duracion_s": 6.0,
+   "pasos_s": [
+    6.0
+   ],
+   "textos": [
+    {
+     "titulo": "Un altavoz",
+     "sub": "A 1 kHz radia casi igual en todas direcciones."
+    }
+   ],
+   "eventos": [
+    {
+     "t": 0.0,
+     "frase": "Un solo PC68-4 a 1 kHz, en una pantalla infinita.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 2.0,
+     "frase": "Radia casi igual hacia todo el hemisferio: ka = 0,48 < 0,5.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 4.0,
+     "frase": "A 90° cae solo 0,25 dB: sin matriz no hay haz.",
+     "hero": {
+      "valor": "−0,25 dB",
+      "etiqueta": "a 90° respecto del eje",
+      "lineas": [
+       "Contraste hacia 40°: 0,1 dB"
+      ]
+     },
+     "excursion": false
+    }
+   ]
+  },
+  {
+   "cid": "superposicion",
+   "inicio_s": 18.0,
+   "duracion_s": 10.0,
+   "pasos_s": [
+    5.0,
+    5.0
+   ],
+   "textos": [
+    {
+     "titulo": "Superposición",
+     "sub": "En fase: las 64 ondas se suman al frente."
+    },
+    {
+     "titulo": "Superposición",
+     "sub": "Retardo y suma: un gradiente de fase inclina el haz."
+    }
+   ],
+   "eventos": [
+    {
+     "t": 0.0,
+     "frase": "Las 64 unidades en fase: sus ondas se suman al frente.",
+     "hero": null,
+     "excursion": false
+    },
+    {
+     "t": 2.5,
+     "frase": "Haz al frente de 24° a −3 dB; el resto se cancela en parte.",
+     "hero": {
+      "valor": "15,3 dB",
+      "etiqueta": "contraste hacia 0°",
+      "lineas": [
+       "p5–p95: 15,1 – 15,5 dB",
+       "Ancho a −3 dB: 24°"
+      ]
+     },
+     "excursion": false
+    },
+    {
+     "t": 5.0,
+     "frase": "Retardo y suma: cada unidad se retrasa para que todas lleguen juntas a 40°.",
+     "hero": null,
+     "excursion": false
+    },
+    {
+     "t": 7.5,
+     "frase": "El haz gira a 40° y se ensancha a 33°.",
+     "hero": {
+      "valor": "13,6 dB",
+      "etiqueta": "contraste hacia 40°",
+      "lineas": [
+       "p5–p95: 13,4 – 13,8 dB",
+       "Ancho a −3 dB: 33°"
+      ]
+     },
+     "excursion": false
+    }
+   ]
+  },
+  {
+   "cid": "limites",
+   "inicio_s": 28.0,
+   "duracion_s": 10.5,
+   "pasos_s": [
+    3.5,
+    3.5,
+    3.5
+   ],
+   "textos": [
+    {
+     "titulo": "Límites físicos",
+     "sub": "250 Hz: la matriz es pequeña frente a la longitud de onda."
+    },
+    {
+     "titulo": "Límites físicos",
+     "sub": "1000 Hz: el haz apunta donde se pide."
+    },
+    {
+     "titulo": "Límites físicos",
+     "sub": "3150 Hz: aparece un lóbulo de rejilla."
+    }
+   ],
+   "eventos": [
+    {
+     "t": 0.0,
+     "frase": "250 Hz: λ = 1,37 m, casi el doble de la matriz (0,71 m).",
+     "hero": null,
+     "excursion": false
+    },
+    {
+     "t": 2.0,
+     "frase": "Con λ tan grande, el haz es ancho y su máximo se desvía 14°.",
+     "hero": {
+      "valor": "7,0 dB",
+      "etiqueta": "contraste a 250 Hz",
+      "lineas": [
+       "Máximo simulado: φ 54° (pedido 40°)"
+      ]
+     },
+     "excursion": false
+    },
+    {
+     "t": 3.5,
+     "frase": "1000 Hz: el haz apunta a 39°, a 1° de lo pedido.",
+     "hero": {
+      "valor": "39°",
+      "etiqueta": "máximo simulado (pedido 40°)",
+      "lineas": []
+     },
+     "excursion": false
+    },
+    {
+     "t": 5.5,
+     "frase": "El haz mide 25° a −3 dB y el contraste sube a 15,6 dB.",
+     "hero": {
+      "valor": "15,6 dB",
+      "etiqueta": "contraste a 1000 Hz",
+      "lineas": [
+       "p5–p95: 15,3 – 15,9 dB",
+       "Ancho a −3 dB: 25°"
+      ]
+     },
+     "excursion": false
+    },
+    {
+     "t": 7.0,
+     "frase": "3150 Hz: con 8,9 cm entre unidades, sobre 2,35 kHz hay lóbulos de rejilla.",
+     "hero": null,
+     "excursion": false
+    },
+    {
+     "t": 8.5,
+     "frase": "El máximo salta a −36°; el contraste de 19,9 dB no lo delata.",
+     "hero": {
+      "valor": "−36°",
+      "etiqueta": "máximo simulado (pedido 40°)",
+      "lineas": [
+       "Lóbulo de rejilla predicho: −35,6°",
+       "1,8 dB sobre la zona brillante"
+      ]
+     },
+     "excursion": false
+    }
    ]
   },
   {
    "cid": "reales",
-   "inicio_s": 66.0,
-   "duracion_s": 16.0,
+   "inicio_s": 38.5,
+   "duracion_s": 10.0,
    "pasos_s": [
-    6.0,
-    10.0
+    2.5,
+    7.5
    ],
    "textos": [
     {
-     "titulo": "Altavoces reales",
-     "sub": "Filtro sin robustez, con 64 unidades idénticas.",
-     "ecuacion": "$U_i = g_i\\,q_i,\\quad \\mathrm{E}[g] = \\mu,\\quad \\mathrm{Var}[g] = s^2$",
-     "teoria": [
-      "Cada unidad responde distinto: s = 0,32 a 1 kHz.",
-      "El filtro sin robustez depende de cancelaciones finas."
-     ],
-     "resultado": [
-      "Contraste con unidades idénticas: 19,0 dB"
-     ]
+     "titulo": "Unidades reales",
+     "sub": "Filtro sin robustez: primero, 64 unidades idénticas."
     },
     {
-     "titulo": "Altavoces reales",
-     "sub": "El mismo filtro con unidades reales (σ_Bl = 30,6 %).",
-     "ecuacion": "$U_i = g_i\\,q_i,\\quad \\mathrm{E}[g] = \\mu,\\quad \\mathrm{Var}[g] = s^2$",
-     "teoria": [
-      "Cada unidad responde distinto: s = 0,32 a 1 kHz.",
-      "El filtro sin robustez depende de cancelaciones finas."
-     ],
-     "resultado": [
-      "Contraste con unidades reales: −0,4 dB",
-      "p5–p95: −9,5 – 2,8 dB"
-     ]
+     "titulo": "Unidades reales",
+     "sub": "El mismo filtro, ahora con unidades reales (desviación de Bl: 30,6 %)."
     }
    ],
-   "excursion": [
-    [
-     "sin_robustez",
-     16.7418347886864
-    ],
-    [
-     "sin_robustez",
-     16.7418347886864
-    ]
+   "eventos": [
+    {
+     "t": 0.0,
+     "frase": "Filtro sin robustez con 64 unidades idénticas: funciona.",
+     "hero": {
+      "valor": "19,0 dB",
+      "etiqueta": "contraste con unidades idénticas",
+      "lineas": []
+     },
+     "excursion": false
+    },
+    {
+     "t": 2.5,
+     "frase": "Ahora cada unidad es distinta: su Bl varía un 30,6 % (desviación típica).",
+     "hero": null,
+     "excursion": false
+    },
+    {
+     "t": 5.0,
+     "frase": "El filtro dependía de cancelaciones finas: el contraste cae a −0,4 dB.",
+     "hero": {
+      "valor": "−0,4 dB",
+      "etiqueta": "contraste con unidades reales",
+      "lineas": [
+       "p5–p95 en 80 arreglos simulados: −9,5 – 2,8 dB"
+      ]
+     },
+     "excursion": false
+    },
+    {
+     "t": 7.5,
+     "frase": "Y pide 16,7 mm de excursión: 8,4 veces el Xmax.",
+     "hero": "=",
+     "excursion": true
+    }
    ]
   },
   {
    "cid": "robusto",
-   "inicio_s": 82.0,
-   "duracion_s": 12.0,
+   "inicio_s": 48.5,
+   "duracion_s": 6.0,
    "pasos_s": [
-    12.0
+    6.0
    ],
    "textos": [
     {
      "titulo": "Diseño robusto",
-     "sub": "El diseño cuenta con la dispersión y recupera el contraste.",
-     "ecuacion": "$\\left(|\\mu|^2 H^{\\mathsf{H}}H + s^2\\,\\mathrm{diag}\\,\\|h_i\\|^2\\right) q = \\mu^{*} H^{\\mathsf{H}} p_t$",
-     "teoria": [
-      "Minimiza el error esperado sobre la dispersión de las unidades.",
-      "El término s² castiga depender de cancelaciones finas."
-     ],
-     "resultado": [
-      "Contraste con unidades reales: 15,6 dB",
-      "p5–p95: 15,3 – 15,9 dB",
-      "Máximo simulado: φ 39° (pedido 40°)"
-     ]
+     "sub": "El diseño cuenta con la dispersión y recupera el contraste."
     }
    ],
-   "excursion": [
-    [
-     "robusto_1000",
-     0.0213313874227758
-    ]
+   "eventos": [
+    {
+     "t": 0.0,
+     "frase": "El diseño robusto incluye la dispersión de las unidades al calcular los filtros.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 2.0,
+     "frase": "Con las mismas unidades reales recupera el contraste.",
+     "hero": {
+      "valor": "15,6 dB",
+      "etiqueta": "contraste con unidades reales",
+      "lineas": [
+       "p5–p95: 15,3 – 15,9 dB",
+       "Máximo simulado: φ 39° (pedido 40°)"
+      ]
+     },
+     "excursion": false
+    },
+    {
+     "t": 4.0,
+     "frase": "Excursión de 0,021 mm, muy por debajo del Xmax.",
+     "hero": "=",
+     "excursion": true
+    }
    ]
   },
   {
    "cid": "direccion",
-   "inicio_s": 94.0,
-   "duracion_s": 36.0,
+   "inicio_s": 54.5,
+   "duracion_s": 31.5,
    "pasos_s": [
-    36.0
+    31.5
    ],
    "textos": [
     {
      "titulo": "Dirección a voluntad",
-     "sub": "Un diseño robusto por cada dirección pedida.",
-     "ecuacion": "$\\mathbf{u}_0 = (\\varphi,\\ e)\\ \\rightarrow\\ q(\\mathbf{u}_0)$",
-     "teoria": [
-      "Cada cuadro: un diseño nuevo, sin interpolar filtros."
-     ],
-     "resultado": []
+     "sub": "Un diseño robusto por cada dirección pedida."
     }
    ],
-   "excursion": [
-    null
+   "eventos": [
+    {
+     "t": 0.0,
+     "frase": "Cada cuadro tiene su propio diseño robusto, sin interpolar filtros.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 1.0,
+     "frase": "Barrido horizontal: la dirección pedida va de −50° a 50°.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 8.5,
+     "frase": "Barrido vertical: elevación de −40° a 40°.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 16.0,
+     "frase": "Diagonales: φ y e cambian a la vez (±40°, ±30°).",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 23.5,
+     "frase": "Círculo de 35° alrededor del frente; el haz lo sigue.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 28.5,
+     "frase": "En todo el recorrido, el máximo queda a ≤ 4,4° de lo pedido.",
+     "hero": "=",
+     "excursion": false
+    }
    ]
   },
   {
    "cid": "resumen",
-   "inicio_s": 130.0,
-   "duracion_s": 8.0,
+   "inicio_s": 86.0,
+   "duracion_s": 6.0,
    "pasos_s": [
-    8.0
+    6.0
    ],
    "textos": [
     {
      "titulo": "",
-     "sub": "",
-     "ecuacion": "",
-     "teoria": [],
-     "resultado": []
+     "sub": ""
     }
    ],
-   "excursion": [
-    null
-   ]
+   "eventos": []
   }
  ],
+ "excursion": {
+  "reales": [
+   "Excursión p95 para 1 Pa a 3 m",
+   "16,74 mm",
+   "8,4 veces el Xmax",
+   true
+  ],
+  "robusto": [
+   "Excursión p95 para 1 Pa a 3 m",
+   "0,021 mm",
+   "1 % del Xmax",
+   false
+  ]
+ },
  "trayectoria": [
   {
    "tramo": "Al frente",
@@ -8996,19 +9100,22 @@
   }
  ],
  "video": {
-  "duracion_s": 138.0,
+  "duracion_s": 92.0,
   "fps": 30,
   "fotogramas": {
-   "gancho": 3.0,
-   "problema": 15.0,
-   "piston": 27.0,
-   "superposicion": 44.0,
-   "limites_250": 51.0,
-   "limites_3150": 63.0,
-   "reales": 77.0,
-   "robusto": 88.0,
-   "direccion": 98.36666666666666,
-   "resumen": 135.0
+   "gancho": 2.5,
+   "gancho_titulo": 5.4,
+   "problema": 10.5,
+   "piston": 17.0,
+   "superposicion": 21.5,
+   "superposicion_rs": 26.5,
+   "limites_3150": 37.5,
+   "reales": 40.0,
+   "reales_cambio": 42.1,
+   "reales_exc": 47.0,
+   "robusto": 53.5,
+   "direccion": 72.5,
+   "resumen": 91.5
   }
  },
  "escalas": {
@@ -9016,6 +9123,15 @@
    -30.0,
    3.0
   ],
-  "campo_lim": 2.0
+  "campo_lim": 2.0,
+  "excursion_mm": [
+   0,
+   20
+  ]
+ },
+ "procedencia": {
+  "acoustic_beamforming_commit": "6487ee65168ae1b6df2be1b3af014ff08855153f",
+  "acoustic_beamforming_limpio": true,
+  "banco_sha256": "9a07f2c6a314f7913b0b9245b62acde318697ac5a6fb15326a5c485ae941cde7"
  }
 }

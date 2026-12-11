@@ -14,10 +14,10 @@
    "Dome: level at 3 m (dB, relative to the bright zone)",
    "Simulation, not measurement: infinite baffle, no room, no mutual coupling.",
    "Slow motion: one cycle lasts 1 s. Each state is steady.",
-   "No data closer than 15 cm to the baffle."
+   "No data closer than 15 cm to any loudspeaker."
   ],
   "tarjetas": [
-   "Theory",
+   "What is happening",
    "Filters",
    "Result",
    "Arrow: filter amplitude and phase. Colour: cone velocity.",
@@ -25,20 +25,19 @@
    "rear view  ·  ← φ +"
   ],
   "excursion": [
-   "p95 excursion for 1 Pa at 3 m",
    "Xmax 2 mm"
   ],
   "cierre": [
    "Summary",
    "One driver at 1 kHz: almost omnidirectional (−0.25 dB at 90°).",
-   "The matrix forms the beam; above 2.35 kHz grating lobes appear.",
+   "The matrix forms the beam; towards 40°, above 2.35 kHz grating lobes appear.",
    "Non-robust: −0.4 dB with real units; robust: 15.6 dB.",
    "Full path: median contrast from 14.8 to 16.3 dB.",
    "Peak 1.0° from the request (median); 4.4° at most."
   ],
   "zonas": [
-   "Bright: 7 points within 4° of the request.",
-   "Dark: 800 directions beyond 5°.",
+   "Bright: the requested direction and 6 points at 4°.",
+   "Dark: hemisphere of 800 directions, minus those within 5°.",
    "Evaluation: 80 simulated arrays, 6000 directions.",
    "Bright ≤ 5°, dark ≥ 10° from the request."
   ],
@@ -56,303 +55,408 @@
    "textos": [
     {
      "titulo": "",
-     "sub": "",
-     "ecuacion": "",
-     "teoria": [],
-     "resultado": []
+     "sub": ""
     }
    ],
-   "excursion": [
-    null
-   ]
+   "eventos": []
   },
   {
    "cid": "problema",
    "inicio_s": 6.0,
-   "duracion_s": 14.0,
+   "duracion_s": 6.0,
    "pasos_s": [
-    14.0
-   ],
-   "textos": [
-    {
-     "titulo": "The problem",
-     "sub": "Sound towards one direction, silence elsewhere.",
-     "ecuacion": "$AC = 10\\,\\log_{10}\\,\\frac{\\langle |p_b|^2 \\rangle}{\\langle |p_d|^2 \\rangle}$",
-     "teoria": [
-      "Contrast: mean bright level over mean dark level, in dB."
-     ],
-     "resultado": [
-      "Bright: 7 points within 4° of the request.",
-      "Dark: 800 directions beyond 5°.",
-      "Evaluation: 80 simulated arrays, 6000 directions.",
-      "Bright ≤ 5°, dark ≥ 10° from the request."
-     ]
-    }
-   ],
-   "excursion": [
-    null
-   ]
-  },
-  {
-   "cid": "piston",
-   "inicio_s": 20.0,
-   "duracion_s": 12.0,
-   "pasos_s": [
-    12.0
-   ],
-   "textos": [
-    {
-     "titulo": "One loudspeaker",
-     "sub": "At 1 kHz it radiates almost equally everywhere.",
-     "ecuacion": "$p = \\frac{j\\omega\\rho U\\, e^{-jkr}}{2\\pi r}\\;\\frac{2J_1(ka\\,\\sin\\theta)}{ka\\,\\sin\\theta}$",
-     "teoria": [
-      "Piston in an infinite baffle, far field.",
-      "ka = 0.48: much less than 1, almost omnidirectional."
-     ],
-     "resultado": [
-      "Level at 90°: −0.25 dB re on-axis",
-      "Contrast towards 40°: 0.1 dB"
-     ]
-    }
-   ],
-   "excursion": [
-    null
-   ]
-  },
-  {
-   "cid": "superposicion",
-   "inicio_s": 32.0,
-   "duracion_s": 16.0,
-   "pasos_s": [
-    8.0,
-    8.0
-   ],
-   "textos": [
-    {
-     "titulo": "Superposition",
-     "sub": "In phase: the 64 waves add up straight ahead.",
-     "ecuacion": "$p(\\mathbf{x}) = \\sum_i H_i(\\mathbf{x})\\,U_i$",
-     "teoria": [
-      "Linear medium: the pressures of all drivers add up."
-     ],
-     "resultado": [
-      "Contrast towards 0°: 15.3 dB",
-      "p5–p95: 15.1 – 15.5 dB",
-      "Beam width at −3 dB: 24°"
-     ]
-    },
-    {
-     "titulo": "Superposition",
-     "sub": "Delay and sum: a phase gradient tilts the beam.",
-     "ecuacion": "$w_i = e^{-jk\\,\\mathbf{u}_0\\cdot\\mathbf{x}_i}$",
-     "teoria": [
-      "Each driver leads by what its wave lags."
-     ],
-     "resultado": [
-      "Contrast towards 40°: 13.6 dB",
-      "p5–p95: 13.4 – 13.8 dB",
-      "Beam width at −3 dB: 33°"
-     ]
-    }
-   ],
-   "excursion": [
-    [
-     "en_fase",
-     0.008208816782611116
-    ],
-    [
-     "retardo_suma",
-     0.008202922004302091
-    ]
-   ]
-  },
-  {
-   "cid": "limites",
-   "inicio_s": 48.0,
-   "duracion_s": 18.0,
-   "pasos_s": [
-    6.0,
-    6.0,
     6.0
    ],
    "textos": [
     {
-     "titulo": "Physical limits",
-     "sub": "250 Hz: the matrix is small compared with the wavelength.",
-     "ecuacion": "$d < \\frac{\\lambda}{1 + |\\sin\\theta_0|}$",
-     "teoria": [
-      "Aperture 0.71 m against λ = 1.37 m: wide beam."
-     ],
-     "resultado": [
-      "Contrast: 7.0 dB",
-      "p5–p95: 6.2 – 7.4 dB",
-      "Simulated peak: φ 54° (requested 40°)",
-      "The −3 dB lobe reaches the hemisphere edge"
-     ]
-    },
-    {
-     "titulo": "Physical limits",
-     "sub": "1000 Hz: the beam points where requested.",
-     "ecuacion": "$d < \\frac{\\lambda}{1 + |\\sin\\theta_0|}$",
-     "teoria": [
-      "No grating lobes up to 2.35 kHz towards 40°."
-     ],
-     "resultado": [
-      "Contrast: 15.6 dB",
-      "p5–p95: 15.3 – 15.9 dB",
-      "Simulated peak: φ 39° (requested 40°)",
-      "Beam width at −3 dB: 25°"
-     ]
-    },
-    {
-     "titulo": "Physical limits",
-     "sub": "3150 Hz: a grating lobe appears.",
-     "ecuacion": "$d < \\frac{\\lambda}{1 + |\\sin\\theta_0|}$",
-     "teoria": [
-      "Predicted at −35.6°: H cannot tell it from 40°."
-     ],
-     "resultado": [
-      "Contrast: 19.9 dB",
-      "p5–p95: 19.5 – 20.1 dB",
-      "Simulated peak: φ −36° (requested 40°)",
-      "Grating lobe 1.8 dB above the bright zone"
-     ]
+     "titulo": "The problem",
+     "sub": "Sound towards one direction, silence elsewhere."
     }
    ],
-   "excursion": [
-    [
-     "robusto_250",
-     1.091158687660197
-    ],
-    [
-     "robusto_1000",
-     0.0213313874227758
-    ],
-    [
-     "robusto_3150",
-     0.0013025857408150879
-    ]
+   "eventos": [
+    {
+     "t": 0.0,
+     "frase": "Goal: sound towards one direction and silence everywhere else.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 2.0,
+     "frase": "Amber: the request and 6 points at 4° (bright zone).",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 4.0,
+     "frase": "Grey: the rest of the hemisphere, beyond 5°; contrast compares both zones.",
+     "hero": "=",
+     "excursion": false
+    }
+   ]
+  },
+  {
+   "cid": "piston",
+   "inicio_s": 12.0,
+   "duracion_s": 6.0,
+   "pasos_s": [
+    6.0
+   ],
+   "textos": [
+    {
+     "titulo": "One loudspeaker",
+     "sub": "At 1 kHz it radiates almost equally everywhere."
+    }
+   ],
+   "eventos": [
+    {
+     "t": 0.0,
+     "frase": "A single PC68-4 at 1 kHz, in an infinite baffle.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 2.0,
+     "frase": "It radiates almost equally over the hemisphere: ka = 0.48 < 0.5.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 4.0,
+     "frase": "At 90° it drops only 0.25 dB: no matrix, no beam.",
+     "hero": {
+      "valor": "−0.25 dB",
+      "etiqueta": "at 90° re on-axis",
+      "lineas": [
+       "Contrast towards 40°: 0.1 dB"
+      ]
+     },
+     "excursion": false
+    }
+   ]
+  },
+  {
+   "cid": "superposicion",
+   "inicio_s": 18.0,
+   "duracion_s": 10.0,
+   "pasos_s": [
+    5.0,
+    5.0
+   ],
+   "textos": [
+    {
+     "titulo": "Superposition",
+     "sub": "In phase: the 64 waves add up straight ahead."
+    },
+    {
+     "titulo": "Superposition",
+     "sub": "Delay and sum: a phase gradient tilts the beam."
+    }
+   ],
+   "eventos": [
+    {
+     "t": 0.0,
+     "frase": "All 64 units in phase: their waves add up straight ahead.",
+     "hero": null,
+     "excursion": false
+    },
+    {
+     "t": 2.5,
+     "frase": "A 24° beam ahead at −3 dB; the rest partly cancels.",
+     "hero": {
+      "valor": "15.3 dB",
+      "etiqueta": "contrast towards 0°",
+      "lineas": [
+       "p5–p95: 15.1 – 15.5 dB",
+       "Width at −3 dB: 24°"
+      ]
+     },
+     "excursion": false
+    },
+    {
+     "t": 5.0,
+     "frase": "Delay and sum: each unit is delayed so all arrive together at 40°.",
+     "hero": null,
+     "excursion": false
+    },
+    {
+     "t": 7.5,
+     "frase": "The beam turns to 40° and widens to 33°.",
+     "hero": {
+      "valor": "13.6 dB",
+      "etiqueta": "contrast towards 40°",
+      "lineas": [
+       "p5–p95: 13.4 – 13.8 dB",
+       "Width at −3 dB: 33°"
+      ]
+     },
+     "excursion": false
+    }
+   ]
+  },
+  {
+   "cid": "limites",
+   "inicio_s": 28.0,
+   "duracion_s": 10.5,
+   "pasos_s": [
+    3.5,
+    3.5,
+    3.5
+   ],
+   "textos": [
+    {
+     "titulo": "Physical limits",
+     "sub": "250 Hz: the matrix is small compared with the wavelength."
+    },
+    {
+     "titulo": "Physical limits",
+     "sub": "1000 Hz: the beam points where requested."
+    },
+    {
+     "titulo": "Physical limits",
+     "sub": "3150 Hz: a grating lobe appears."
+    }
+   ],
+   "eventos": [
+    {
+     "t": 0.0,
+     "frase": "250 Hz: λ = 1.37 m, almost twice the matrix (0.71 m).",
+     "hero": null,
+     "excursion": false
+    },
+    {
+     "t": 2.0,
+     "frase": "With such a long λ, the beam is wide and its peak strays 14°.",
+     "hero": {
+      "valor": "7.0 dB",
+      "etiqueta": "contrast at 250 Hz",
+      "lineas": [
+       "Simulated peak: φ 54° (requested 40°)"
+      ]
+     },
+     "excursion": false
+    },
+    {
+     "t": 3.5,
+     "frase": "1000 Hz: the beam points to 39°, 1° from the request.",
+     "hero": {
+      "valor": "39°",
+      "etiqueta": "simulated peak (requested 40°)",
+      "lineas": []
+     },
+     "excursion": false
+    },
+    {
+     "t": 5.5,
+     "frase": "The beam is 25° wide at −3 dB; contrast rises to 15.6 dB.",
+     "hero": {
+      "valor": "15.6 dB",
+      "etiqueta": "contrast at 1000 Hz",
+      "lineas": [
+       "p5–p95: 15.3 – 15.9 dB",
+       "Width at −3 dB: 25°"
+      ]
+     },
+     "excursion": false
+    },
+    {
+     "t": 7.0,
+     "frase": "3150 Hz: with 8.9 cm spacing, above 2.35 kHz grating lobes appear.",
+     "hero": null,
+     "excursion": false
+    },
+    {
+     "t": 8.5,
+     "frase": "The peak jumps to −36°; the 19.9 dB contrast hides it.",
+     "hero": {
+      "valor": "−36°",
+      "etiqueta": "simulated peak (requested 40°)",
+      "lineas": [
+       "Predicted grating lobe: −35.6°",
+       "1.8 dB above the bright zone"
+      ]
+     },
+     "excursion": false
+    }
    ]
   },
   {
    "cid": "reales",
-   "inicio_s": 66.0,
-   "duracion_s": 16.0,
+   "inicio_s": 38.5,
+   "duracion_s": 10.0,
    "pasos_s": [
-    6.0,
-    10.0
+    2.5,
+    7.5
    ],
    "textos": [
     {
-     "titulo": "Real loudspeakers",
-     "sub": "Non-robust filter, with 64 identical units.",
-     "ecuacion": "$U_i = g_i\\,q_i,\\quad \\mathrm{E}[g] = \\mu,\\quad \\mathrm{Var}[g] = s^2$",
-     "teoria": [
-      "Each unit responds differently: s = 0.32 at 1 kHz.",
-      "The non-robust filter relies on fine cancellations."
-     ],
-     "resultado": [
-      "Contrast with identical units: 19.0 dB"
-     ]
+     "titulo": "Real units",
+     "sub": "Non-robust filter: first, 64 identical units."
     },
     {
-     "titulo": "Real loudspeakers",
-     "sub": "The same filter with real units (σ_Bl = 30.6 %).",
-     "ecuacion": "$U_i = g_i\\,q_i,\\quad \\mathrm{E}[g] = \\mu,\\quad \\mathrm{Var}[g] = s^2$",
-     "teoria": [
-      "Each unit responds differently: s = 0.32 at 1 kHz.",
-      "The non-robust filter relies on fine cancellations."
-     ],
-     "resultado": [
-      "Contrast with real units: −0.4 dB",
-      "p5–p95: −9.5 – 2.8 dB"
-     ]
+     "titulo": "Real units",
+     "sub": "The same filter, now with real units (Bl deviation: 30.6 %)."
     }
    ],
-   "excursion": [
-    [
-     "sin_robustez",
-     16.7418347886864
-    ],
-    [
-     "sin_robustez",
-     16.7418347886864
-    ]
+   "eventos": [
+    {
+     "t": 0.0,
+     "frase": "Non-robust filter with 64 identical units: it works.",
+     "hero": {
+      "valor": "19.0 dB",
+      "etiqueta": "contrast with identical units",
+      "lineas": []
+     },
+     "excursion": false
+    },
+    {
+     "t": 2.5,
+     "frase": "Now every unit differs: its Bl varies by 30.6 % (standard deviation).",
+     "hero": null,
+     "excursion": false
+    },
+    {
+     "t": 5.0,
+     "frase": "The filter relied on fine cancellations: contrast drops to −0.4 dB.",
+     "hero": {
+      "valor": "−0.4 dB",
+      "etiqueta": "contrast with real units",
+      "lineas": [
+       "p5–p95 over 80 simulated arrays: −9.5 – 2.8 dB"
+      ]
+     },
+     "excursion": false
+    },
+    {
+     "t": 7.5,
+     "frase": "And it needs 16.7 mm of excursion: 8.4 times Xmax.",
+     "hero": "=",
+     "excursion": true
+    }
    ]
   },
   {
    "cid": "robusto",
-   "inicio_s": 82.0,
-   "duracion_s": 12.0,
+   "inicio_s": 48.5,
+   "duracion_s": 6.0,
    "pasos_s": [
-    12.0
+    6.0
    ],
    "textos": [
     {
      "titulo": "Robust design",
-     "sub": "The design accounts for the spread and recovers the contrast.",
-     "ecuacion": "$\\left(|\\mu|^2 H^{\\mathsf{H}}H + s^2\\,\\mathrm{diag}\\,\\|h_i\\|^2\\right) q = \\mu^{*} H^{\\mathsf{H}} p_t$",
-     "teoria": [
-      "It minimises the expected error over the unit spread.",
-      "The s² term penalises relying on fine cancellations."
-     ],
-     "resultado": [
-      "Contrast with real units: 15.6 dB",
-      "p5–p95: 15.3 – 15.9 dB",
-      "Simulated peak: φ 39° (requested 40°)"
-     ]
+     "sub": "The design accounts for the spread and recovers the contrast."
     }
    ],
-   "excursion": [
-    [
-     "robusto_1000",
-     0.0213313874227758
-    ]
+   "eventos": [
+    {
+     "t": 0.0,
+     "frase": "The robust design includes the unit spread when computing the filters.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 2.0,
+     "frase": "With the same real units it recovers the contrast.",
+     "hero": {
+      "valor": "15.6 dB",
+      "etiqueta": "contrast with real units",
+      "lineas": [
+       "p5–p95: 15.3 – 15.9 dB",
+       "Simulated peak: φ 39° (requested 40°)"
+      ]
+     },
+     "excursion": false
+    },
+    {
+     "t": 4.0,
+     "frase": "Excursion of 0.021 mm, far below Xmax.",
+     "hero": "=",
+     "excursion": true
+    }
    ]
   },
   {
    "cid": "direccion",
-   "inicio_s": 94.0,
-   "duracion_s": 36.0,
+   "inicio_s": 54.5,
+   "duracion_s": 31.5,
    "pasos_s": [
-    36.0
+    31.5
    ],
    "textos": [
     {
      "titulo": "Steering at will",
-     "sub": "One robust design per requested direction.",
-     "ecuacion": "$\\mathbf{u}_0 = (\\varphi,\\ e)\\ \\rightarrow\\ q(\\mathbf{u}_0)$",
-     "teoria": [
-      "Each frame: a new design, no filter interpolation."
-     ],
-     "resultado": []
+     "sub": "One robust design per requested direction."
     }
    ],
-   "excursion": [
-    null
+   "eventos": [
+    {
+     "t": 0.0,
+     "frase": "Every frame has its own robust design, with no filter interpolation.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 1.0,
+     "frase": "Horizontal sweep: the request goes from −50° to 50°.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 8.5,
+     "frase": "Vertical sweep: elevation from −40° to 40°.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 16.0,
+     "frase": "Diagonals: φ and e change together (±40°, ±30°).",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 23.5,
+     "frase": "A 35° circle around the front; the beam follows it.",
+     "hero": "=",
+     "excursion": false
+    },
+    {
+     "t": 28.5,
+     "frase": "Along the whole path, the peak stays within 4.4° of the request.",
+     "hero": "=",
+     "excursion": false
+    }
    ]
   },
   {
    "cid": "resumen",
-   "inicio_s": 130.0,
-   "duracion_s": 8.0,
+   "inicio_s": 86.0,
+   "duracion_s": 6.0,
    "pasos_s": [
-    8.0
+    6.0
    ],
    "textos": [
     {
      "titulo": "",
-     "sub": "",
-     "ecuacion": "",
-     "teoria": [],
-     "resultado": []
+     "sub": ""
     }
    ],
-   "excursion": [
-    null
-   ]
+   "eventos": []
   }
  ],
+ "excursion": {
+  "reales": [
+   "p95 excursion for 1 Pa at 3 m",
+   "16.74 mm",
+   "8.4 times Xmax",
+   true
+  ],
+  "robusto": [
+   "p95 excursion for 1 Pa at 3 m",
+   "0.021 mm",
+   "1 % of Xmax",
+   false
+  ]
+ },
  "trayectoria": [
   {
    "tramo": "Straight ahead",
@@ -8996,19 +9100,22 @@
   }
  ],
  "video": {
-  "duracion_s": 138.0,
+  "duracion_s": 92.0,
   "fps": 30,
   "fotogramas": {
-   "gancho": 3.0,
-   "problema": 15.0,
-   "piston": 27.0,
-   "superposicion": 44.0,
-   "limites_250": 51.0,
-   "limites_3150": 63.0,
-   "reales": 77.0,
-   "robusto": 88.0,
-   "direccion": 98.36666666666666,
-   "resumen": 135.0
+   "gancho": 2.5,
+   "gancho_titulo": 5.4,
+   "problema": 10.5,
+   "piston": 17.0,
+   "superposicion": 21.5,
+   "superposicion_rs": 26.5,
+   "limites_3150": 37.5,
+   "reales": 40.0,
+   "reales_cambio": 42.1,
+   "reales_exc": 47.0,
+   "robusto": 53.5,
+   "direccion": 72.5,
+   "resumen": 91.5
   }
  },
  "escalas": {
@@ -9016,6 +9123,15 @@
    -30.0,
    3.0
   ],
-  "campo_lim": 2.0
+  "campo_lim": 2.0,
+  "excursion_mm": [
+   0,
+   20
+  ]
+ },
+ "procedencia": {
+  "acoustic_beamforming_commit": "6487ee65168ae1b6df2be1b3af014ff08855153f",
+  "acoustic_beamforming_limpio": true,
+  "banco_sha256": "9a07f2c6a314f7913b0b9245b62acde318697ac5a6fb15326a5c485ae941cde7"
  }
 }
