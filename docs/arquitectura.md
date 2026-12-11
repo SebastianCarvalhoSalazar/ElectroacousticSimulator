@@ -14,7 +14,7 @@ AcousticBeamforming (ABF) y presenta sus resultados. Cada módulo del núcleo es
 | `app/` | Páginas Streamlit: solo entradas, caché y llamadas al núcleo | núcleo y `plots` |
 | `animacion/campo.py` | Animación 2D de las nueve etapas del diseño (MP4 y `etapas.json`) | ABF: bancos, `baffled_piston`, diseños, oráculo y FIR publicados |
 | `animacion/pro/` | Animación 3D (PyVista/VTK + matplotlib), ver [`animacion_pro.md`](animacion_pro.md) | `animacion/campo.py`; ASM: ficha del PC68-4 en el catálogo |
-| `animacion/matriz/` | Animación 3D del haz de la matriz 8 × 8 que se dirige a voluntad, ver [`animacion_matriz.md`](animacion_matriz.md) | ABF: `results/matriz_8x8/`, `examples/matriz_8x8.json`, banco de 64 unidades, `baffled_piston`; `animacion/pro/escena.py` (geometría del altavoz) |
+| `animacion/matriz/` | Animación 3D (v2) del problema de dirigir el sonido con la matriz 8 × 8, de punta a punta, en español e inglés; ver [`animacion_matriz.md`](animacion_matriz.md) | ABF: `results/matriz_capitulos/`, `results/matriz_8x8/`, sus configuraciones, banco de 64 unidades, `baffled_piston`; `animacion/pro/escena.py` (geometría del altavoz) |
 
 ## Flujo del arreglo
 
@@ -28,7 +28,7 @@ SourceBank en rejilla de FFT + geometría ──ABF design_fir──▶ FIRDesig
 El banco pasa por el archivo del contrato aunque el simulador tenga ambos paquetes en memoria: así
 cualquier cambio de formato que rompa la integración falla aquí también.
 
-## Pruebas (63)
+## Pruebas (73)
 
 - `tests/test_core.py`: el preset PC68 coincide con los parámetros nominales del banco publicado; el
   ajuste reproduce la impedancia medida (< 5 %); el tubo de 1,03 m reproduce las cifras de
@@ -46,10 +46,11 @@ cualquier cambio de formato que rompa la integración falla aquí también.
 - `tests/test_animacion_pro.py`: cada cifra y texto en pantalla de la animación 3D (`textos.json`) sale de
   los resultados publicados; en los dos idiomas, con cifras idénticas; el campo leído de los píxeles del render coincide con `baffled_piston` en
   puntos de control (requiere el extra `animacion`; sin él, esas pruebas se omiten).
-- `tests/test_animacion_matriz.py`: cada texto de la animación de la matriz (`textos.json`, los 1320 cuadros)
-  sale de los resultados publicados de ABF; globo, mapa, cortes y conos coinciden con `baffled_piston` en puntos
-  de control y, leídos de los píxeles, en el mapa y la planta; signo de φ coherente en todas las vistas; todo cabe
-  en la zona segura; formato del MP4.
+- `tests/test_animacion_matriz.py`: cada cifra de los manifiestos de la animación v2 (`textos{,_en}.json`) sale de
+  los resultados publicados de ABF (`matriz_capitulos`, `matriz_8x8`), con las mismas cifras en ambos idiomas;
+  planos de presión, cúpula de nivel y conos coinciden con `baffled_piston` en puntos de control y, leídos de los
+  píxeles, en el plano y la cúpula; signo de φ coherente en la escena y en los fasores; la dirección pedida cae en
+  la mitad visible de la cúpula; todo cabe en la zona segura; formato de los MP4.
 - `tests/test_docs.py`: el bloque *Ecosystem* es idéntico en los README de los tres repositorios y toda
   imagen que citan existe en el repositorio.
 

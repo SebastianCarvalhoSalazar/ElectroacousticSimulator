@@ -1,157 +1,113 @@
-# Animación 3D: el haz de la matriz 8 × 8 que se dirige a voluntad
+# Animación 3D (v2): dirigir el sonido con una matriz 8 × 8, de punta a punta
 
-Video de 44 s (1920 × 1080, 30 fps, sin audio). Muestra una matriz 8 × 8 de Dayton PC68-4 a 89 mm, a 1 kHz,
-que dirige su haz a lo largo de una trayectoria. Los filtros robustos se recalculan para cada dirección.
+**Estado: en revisión.** El storyboard y los fotogramas clave están publicados; el video de 138 s se renderiza
+cuando se aprueben. La v1 (44 s, globo de directividad) queda en el historial de git (commit 479e9fc) y se retiró
+del árbol porque el código actual ya no la regenera.
 
-Partes:
+Video previsto de 138 s, 1920 × 1080, 30 fps, sin audio, en español (`haz_matriz.mp4`) y en inglés
+(`haz_matriz_en.mp4`), con las mismas cifras. Explica el problema completo en nueve partes:
 
-- 4 s de título;
-- seis tramos de la trayectoria (36 s): al frente, barrido horizontal, barrido vertical, diagonales, círculo y
-  vuelta al frente;
-- 4 s de cierre con las cifras del recorrido completo.
+| Parte | Qué se ve | Caso publicado |
+|---|---|---|
+| Gancho (6 s) | El haz barriendo en horizontal | trayectoria, `results/matriz_8x8/` |
+| 1. El problema (14 s) | Zona brillante y oscura; definición del contraste | configuración |
+| 2. Un altavoz (12 s) | Pistón a 1 kHz, ka = 0,48: casi omnidireccional | `piston` |
+| 3. Superposición (16 s) | En fase (haz al frente) y retardo y suma (haz a 40°) | `en_fase`, `retardo_suma` |
+| 4. Límites físicos (18 s) | 250 Hz (haz ancho), 1 kHz, 3150 Hz (lóbulo de rejilla) | `robusto_250/1000/3150`, `rejilla` |
+| 5. Altavoces reales (16 s) | El filtro sin robustez, con unidades idénticas y con unidades reales | `sin_robustez` |
+| 6. Diseño robusto (12 s) | PM robusto con las mismas unidades reales | `robusto_1000` |
+| 7. Dirección a voluntad (36 s) | Barridos, diagonales y círculo; un diseño por cuadro | trayectoria |
+| Resumen (8 s) | Cifras del recorrido | `resumen.json` de ambos experimentos |
 
-Código: `src/electroacoustic_simulator/animacion/matriz/` (`datos.py` lee y calcula; `render.py` dibuja).
-Plan cuadro a cuadro: [`results/animacion_matriz/storyboard.md`](../results/animacion_matriz/storyboard.md).
+Código: `src/electroacoustic_simulator/animacion/matriz/`:
 
-## Cómo regenerar (un solo comando)
+- `datos.py`: lee los resultados y calcula los campos;
+- `guion.py`: capítulos, pasos, estados y cámara;
+- `textos.py`: textos en español e inglés;
+- `escena3d.py`: escena PyVista;
+- `render.py`: lienzo, manifiestos y video.
+
+Plan por capítulo: [`results/animacion_matriz/storyboard.md`](../results/animacion_matriz/storyboard.md).
+
+## Cómo regenerar
 
 ```bash
 pip install -e ".[animacion]"                                  # pyvista, vtk, colorcet, matplotlib, pillow; además ffmpeg
-python -m electroacoustic_simulator.animacion.matriz.render    # MP4 + fotogramas clave + storyboard + textos.json
+python -m electroacoustic_simulator.animacion.matriz.render    # MP4 (es y en) + fotogramas + storyboard + textos
 ```
 
-Antes deben existir los resultados publicados en AcousticBeamforming (`python experiments/matriz_direccion.py`
-en ese repositorio). Opciones:
+Antes deben existir en AcousticBeamforming `results/matriz_8x8/` y `results/matriz_capitulos/`
+(`python experiments/matriz_direccion.py` y `python experiments/matriz_capitulos.py`). Opciones:
 
-- `--storyboard`: solo `storyboard.md` y `textos.json`, en unos 2 s.
-- `--solo-fotogramas`: solo los PNG clave.
-- `--instantes 8.37,31.5`: cuadros sueltos en `revision/`, que no se versiona.
-- `--trabajos 4`: segmentos en paralelo, que se concatenan sin recodificar.
-- `--res 720`.
-
-Salidas en `results/animacion_matriz/`:
-
-- `haz_matriz.mp4`;
-- `fotogramas/*.png`;
-- `storyboard.md`;
-- `textos.json`: todos los textos del video, los fijos y los de cada uno de los 1320 cuadros. Lo usa el test.
+- `--idioma es|en|ambos` (ambos por defecto: la escena 3D se calcula una vez para los dos idiomas);
+- `--storyboard`: solo `storyboard.md` y `textos{,_en}.json`;
+- `--solo-fotogramas`, `--revision`: PNG clave (todos o los cinco de revisión);
+- `--instantes 12.5,40`: cuadros sueltos en `revision/`, que no se versiona;
+- `--trabajos 4`: segmentos en paralelo.
 
 ## De dónde sale cada cosa
 
-Todo se lee al ejecutar el render, desde la raíz de AcousticBeamforming (instalación editable). Si el banco o la
-configuración no son los que usaron los resultados publicados, `datos.Datos` se niega a continuar: compara el SHA-256
-del banco y la configuración con `resumen.json`.
+Todo se lee al ejecutar el render desde la raíz de AcousticBeamforming. `datos.Datos` se niega a continuar si el
+SHA-256 del banco o las configuraciones no son los que usaron los resultados publicados.
 
 | En pantalla | Fuente |
 |---|---|
-| Dirección pedida (φ, e) en cada cuadro; nombres y parámetros de los tramos | `examples/matriz_8x8.json` y `direcciones.npz` (`phi`, `e`, `segmento`) |
-| Filtros de cada cuadro | `direcciones.npz` (`q`, m³/s), sin interpolar: el cuadro k del video usa el cuadro k publicado |
-| Velocidad de volumen de cada cono, U = g·q | g = ganancias del arreglo dibujado (el 40, primero de evaluación) en `pc68_sigma_bl_306_n64.npz` |
-| Globo, mapa del hemisferio, planta y corte vertical | `propagation.baffled_piston` con U, el radio del pistón y el aire del banco |
-| Nivel de referencia de la zona brillante | `direcciones.npz` (`p_brillante`); el test lo recalcula |
-| «Máximo simulado» y «a X° de la pedida» | `direcciones.npz` (`pico_phi`, `pico_e`, `dif_deg`); el test comprueba que es el máximo del mapa dibujado |
-| Contraste: mediana, p5–p95 y arreglo dibujado | `direcciones.npz` (`contraste`, 80 arreglos de evaluación × 6000 direcciones) |
-| Cierre | `resumen.json` (`contraste_p50_dB`, `dif_deg`) |
-| 8 × 8, 89 mm, 1 kHz, 64 altavoces, 3 m, 80 arreglos, 6000 direcciones, σ_Bl = 30,6 % | configuración y metadatos del banco |
+| Filtros de cada caso | `results/matriz_capitulos/casos.npz`; los de la trayectoria, `results/matriz_8x8/direcciones.npz` (cuadro a cuadro, sin interpolar) |
+| U = g·q de cada cono | g = ganancias del arreglo dibujado (el 40) en `pc68_sigma_bl_306_n64.npz`; g = 1 en «unidades idénticas» |
+| Planos de presión instantánea y cúpula de nivel | `propagation.baffled_piston` con U, el radio del pistón y el aire del banco |
+| Contraste (mediana y p5–p95 de 80 arreglos de evaluación), máximo simulado, ancho a −3 dB, excursión p95 | `results/matriz_capitulos/resumen.json` y `direcciones.npz` |
+| Criterio y dirección del lóbulo de rejilla | `resumen.json` (`rejilla`); el test los recalcula con d, λ y θ0 |
+| σ_Bl, s a 1 kHz, Xmax | banco y `resumen.json` |
+
+## Representación
+
+- **Planos de presión instantánea.** Dos semiplanos a escala real (R = 3 m) que contienen el eje del haz: uno con
+  la horizontal perpendicular a u0 y otro con la «vertical». Color CET-D9 (divergente, cero neutro) de
+  Re{p·e^{jωt}}·r/R relativo a la zona brillante, escala ±2. El factor r/R compensa la caída 1/r para que se vea
+  la forma del frente de onda. Sin dato a menos de 15 cm de la pantalla.
+- **Cúpula de nivel.** Nivel a 3 m en dB respecto de la zona brillante, −30 a +3 dB, CET-L17 invertido. Solo se
+  dibuja su mitad lejana, vista por dentro, para que no tape los planos ni la matriz.
+- **Cámara.** Como la cúpula muestra solo la mitad lejana, todo el video mira desde detrás de la matriz (acimut
+  > 90°). Así la dirección pedida (φ = 0° o 40°, y el barrido del capítulo 7 en ambos signos de φ y e) y el lóbulo
+  de rejilla a −35,6° caen en esa mitad; el test lo comprueba cuadro a cuadro. Desde detrás, φ > 0 queda a la
+  izquierda. El panel de filtros se dibuja con la misma orientación y lo rotula («vista desde detrás · ← φ +»).
+  En el capítulo 7 se muestra el plano que contiene el movimiento del haz en cada tramo, y se apaga el que
+  quedaría de canto.
+- **Conos y fasores.** Los conos se colorean con Re{U e^{jωt}}/máx|U|. En el panel, la flecha es el filtro q
+  (amplitud y fase) y el color, la velocidad del cono.
+- **Cámara lenta.** Un ciclo de la frecuencia mostrada dura 1 s de video. Cada estado es estacionario.
+- **Escalado.** En la parte 3 y siguientes, todos los casos se escalan a la misma presión objetivo en la zona
+  brillante, para comparar excursiones. Esto no cambia el contraste ni la forma del haz.
 
 ## Lo que el video no muestra (y lo dice)
 
-El modelo es el de AcousticBeamforming: pistones en pantalla infinita, campo lejano de cada pistón y sin
-acoplamiento mutuo. No hay sala, suelo, reflexiones ni difracción de borde. Por eso:
-
-- el globo y los campos están solo en el hemisferio frontal;
-- la pantalla se dibuja como un panel de 1,15 m cuyo borde se funde con el fondo, para no sugerir un borde
-  que el modelo no tiene;
-- cada cuadro es el régimen estacionario de su dirección: no se simula el transitorio al cambiar de filtro,
-  y el video lo dice en la leyenda;
-- las notas al pie dicen «Simulación, no medición» y enumeran el modelo.
-
-## Decisiones
-
-- **Convención de ángulos.** φ > 0 hacia la derecha del oyente, es decir, −x del modelo (`steering.direction`);
-  e > 0 hacia arriba. Todas las vistas se dibujan desde el frente:
-  - el mapa, con φ creciendo hacia la derecha;
-  - la planta, con la matriz arriba y el lado del oyente abajo;
-  - el inserto, con la cámara en +y;
-  - la escena 3D, con cámaras del lado frontal.
-
-  El test comprueba el signo en las cuatro vistas.
-- **Globo.**
-  - Radio lineal en |p|/p_brillante, a 3 m. El valor 1,25 corresponde al radio máximo, R = 1,5 m de escena,
-    igual en todo el video; los lóbulos más fuertes se recortan a ese radio.
-  - Color: nivel en dB respecto de la zona brillante, de −30 a +3 dB, con CET-L17 invertido (secuencial,
-    perceptualmente uniforme).
-  - Opacidad: 90 %, y 20 % en el plano cercano.
-  - Un radio en dB exageraba los lóbulos débiles: el globo parecía una «flor».
-- **Presión instantánea y conos.**
-  - Mapa CET-D9 (divergente, cero neutro).
-  - La presión se escala por r/3 m y se refiere a la zona brillante, en la escala ±2.
-  - Gris: sin dato, a menos de 15 cm de la pantalla o fuera del radio de 3 m.
-  - Los conos se colorean con Re{U e^{jωt}}/máx|U|, donde el máximo es el de toda la trayectoria, para que
-    el color sea comparable entre cuadros. La fase usa el tiempo del video, así que es continua.
-- **Cámara lenta.** Un ciclo de 1 kHz dura 1 s de video.
-- **Cámara.**
-  - Una dirección por tramo, con el lóbulo de perfil:
-    - desde arriba en el barrido horizontal;
-    - de lado en el vertical;
-    - perpendicular al plano de cada diagonal;
-    - tres cuartos en el círculo.
-  - Transiciones de 1,4 s.
-  - Distancia y foco ajustados en cada cuadro para que matriz, globo y diana quepan en una zona segura que
-    deja libres el rótulo y el inserto. Luego se suavizan, y se corrigen donde el suavizado sacaría algo de
-    esa zona. El test lo comprueba en todos los cuadros fuera del plano cercano.
-- **Plano cercano.** Excepción aprobada: 2,4 s dentro del tramo del círculo, con el globo al 20 % para que se
-  vean los conos.
-- **Diferencia entre pedido y simulado.** Se muestra siempre:
-  - la cruz ámbar marca la dirección pedida y el círculo, el máximo de |p| del arreglo dibujado;
-  - debajo aparece «a X° de la pedida»;
-  - el anillo ámbar del mapa es la zona brillante de evaluación (5°).
-- **Un arreglo dibujado, 80 evaluados.** El campo es el de una realización (el arreglo 40). El contraste se da
-  como mediana, p5–p95 y valor del arreglo dibujado sobre los 80 arreglos de evaluación, que no se usaron para
-  estimar μ y σ².
-- **Estilo.**
-  - Fondo #f4f4f2, tipografía Inter, acento ámbar #c77d00.
-  - Materiales PBR con textura de entorno en las partes fijas de la matriz.
-  - Phong en las superficies con datos (conos, globo, diana), para que su color sea el dato.
-  - SSAO, SSAA y fundidos.
-  - Textos de 15 palabras o menos, coma decimal.
-
-## Limitaciones de las cifras
-
-- El máximo simulado se busca en una rejilla de 1° (la de AcousticBeamforming). La diferencia con la dirección
-  pedida está cuantizada: la mediana de 1,0° del cierre refleja en parte ese paso.
-- Las cifras son de simulación con variabilidad de Thiele–Small (σ_Bl = 30,6 %). No hay mediciones de la matriz.
-
-## Diferencias con la vista previa
-
-La vista previa (fuera del repositorio) usaba otra realización de las 64 unidades, muestreada aparte con otra
-semilla, y otra regularización numérica. La versión final usa:
-
-- el banco de 64 unidades generado por AcousticSourceModeling (semilla 2332; las 16 primeras unidades de cada
-  arreglo son las del banco de 16);
-- el PM robusto de AcousticBeamforming.
-
-Por eso cambian las cifras. Con φ = 50° pedido, la vista previa daba el máximo en 47° (a 3,0°) con 14,9 dB, y la
-versión final lo da en 46° (a 4,0°), también con 14,9 dB de mediana. Ninguna de las dos es una medición.
+Pistones en pantalla infinita, campo lejano de cada pistón, sin acoplamiento mutuo, sin sala ni difracción de
+borde. La pantalla se dibuja como un panel de 0,95 m cuyo borde se funde con el fondo. Las notas al pie dicen
+«Simulación, no medición». No hay mediciones de la matriz: todas las cifras son de simulación con variabilidad de
+Thiele–Small (σ_Bl = 30,6 %).
 
 ## Test
 
 `tests/test_animacion_matriz.py`:
 
-- **(a) Cifras.**
-  - Los textos fijos salen de la configuración, el banco y `resumen.json`, y `resumen.json` resume `direcciones.npz`.
-  - En los 1320 cuadros, cada cifra coincide con `direcciones.npz`, y cada cuadro publicado aparece exactamente
-    en su instante.
-  - Los artistas del lienzo escriben exactamente los textos del manifiesto.
-  - Ninguna línea pasa de 15 palabras.
+- **(a) Cifras, en los dos idiomas.**
+  - Los manifiestos `textos{,_en}.json` son los que escribe el código actual.
+  - Cada cifra de cada capítulo coincide con `resumen.json`. ka, el criterio de rejilla y la dirección del lóbulo
+    se recalculan.
+  - Cada cuadro de la trayectoria coincide con `direcciones.npz`.
+  - El cierre coincide con los resúmenes, y estos con los datos que resumen.
+  - Ambos idiomas dicen las mismas cifras, y ninguna línea pasa de 15 palabras.
+  - El lienzo escribe exactamente los textos del manifiesto.
 - **(b) Modelo.**
-  - En siete cuadros de control, el nivel de la zona brillante, el globo, el mapa, la planta, el corte vertical y
-    los conos coinciden con un cálculo independiente con `baffled_piston` y las ganancias del banco, a menos
-    de 10⁻⁹.
-  - El máximo del mapa es el publicado.
-  - El mapa y la planta de dos fotogramas publicados se leen de los píxeles invirtiendo la tabla de colores, y
-    coinciden con el modelo.
-  - La malla del globo y los colores de la escena 3D son los del modelo.
-  - El signo de φ es el mismo en todas las vistas.
-  - En todos los cuadros fuera del plano cercano, matriz, globo y diana caben en la zona segura.
-  - El MP4 es H.264 yuv420p, 1920 × 1080, 30 fps, 44 s, sin audio.
+  - En nueve instantes de control, los filtros, el nivel de la zona brillante, la cúpula, los dos planos y los
+    conos coinciden con un cálculo independiente con `baffled_piston` y las ganancias del banco.
+  - Los colores de la cúpula, la geometría y los colores de los planos, la diana y los conos de la escena 3D son
+    los del modelo.
+  - El plano y la cúpula del fotograma publicado de la parte 3 se leen de los píxeles invirtiendo la tabla de
+    colores, y coinciden con el modelo.
+  - El signo de φ es coherente en la escena 3D y en el panel de fasores.
+  - La dirección pedida, y a 3150 Hz el lóbulo de rejilla, quedan en la mitad visible de la cúpula en todos los
+    cuadros.
+  - La cúpula y la matriz caben en la zona segura.
+  - Formato de los MP4: H.264 yuv420p, 1920 × 1080, 30 fps, 138 s, sin audio. Se omite mientras no estén
+    renderizados.
