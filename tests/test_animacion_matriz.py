@@ -26,7 +26,10 @@ import numpy as np
 import pytest
 from acoustic_beamforming.propagation import baffled_piston
 from acoustic_beamforming.sources import load_source_bank
-from acoustic_beamforming.steering import bright_cap, direction
+# acoustic_beamforming.steering y los resultados de la matriz llegan con el PR #10 de AcousticBeamforming: sin ellos
+# (p. ej., el CI, que instala master) el módulo se omite en vez de fallar al importarse.
+pytest.importorskip("acoustic_beamforming.steering", reason="AcousticBeamforming sin el módulo steering")
+from acoustic_beamforming.steering import bright_cap, direction  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ABF = Path(acoustic_beamforming.__file__).resolve().parents[2]
