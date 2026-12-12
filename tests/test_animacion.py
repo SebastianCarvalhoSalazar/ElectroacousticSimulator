@@ -82,6 +82,19 @@ def test_readme_cita_las_cifras_de_las_etapas():
 
 @pytest.mark.parametrize("ruta", ["results/animacion/campo.mp4", "results/animacion_pro/campo_pro.mp4",
                                   "results/animacion_pro/vista_previa.gif",
-                                  "results/animacion_pro/campo_pro_en.mp4"])
+                                  "results/animacion_pro/campo_pro_en.mp4",
+                                  "results/animacion_matriz/haz_matriz.mp4",
+                                  "results/animacion_matriz/haz_matriz_en.mp4",
+                                  "results/animacion_matriz/vista_previa.gif"])
 def test_videos_publicados_existen(ruta):
     assert (ROOT / ruta).is_file() and (ROOT / ruta).stat().st_size > 0
+
+
+def test_readme_enlaza_archivos_que_existen():
+    """Cada enlace o imagen relativa del README (videos, vistas previas, capturas, documentos) apunta a un archivo
+    del repositorio."""
+    import re
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    rutas = set(re.findall(r'\]\(((?!https?:|#)[^)\s]+)\)', readme)) | set(re.findall(r'(?:src|href)="((?!https?:|#)[^"]+)"', readme))
+    faltan = sorted(r for r in rutas if not (ROOT / r.split("#")[0]).exists())
+    assert rutas and not faltan, f"el README enlaza archivos que no existen: {faltan}"

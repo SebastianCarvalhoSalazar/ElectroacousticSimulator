@@ -8,6 +8,18 @@ public interfaces and shows the results next to the measurements they are valida
 array path goes through the `.npz` v1 source-bank file contract, written by one package and read by
 the other, so the app exercises exactly the same integration as the two repositories.
 
+<a href="results/animacion_matriz/haz_matriz_en.mp4"><img src="results/animacion_matriz/vista_previa.gif" width="100%" alt="Excerpts of the steerable-beam animation: the beam following a circle, delay and sum, a grating lobe at 3150 Hz, cone excursion against Xmax with real units, and free steering"></a>
+
+**Watch the animations** (simulations, not measurements; every number on screen is checked against the published results):
+
+| Animation | English | Spanish |
+|---|---|---|
+| Steering sound with an 8 × 8 loudspeaker matrix, end to end (92 s; preview above) | [`haz_matriz_en.mp4`](results/animacion_matriz/haz_matriz_en.mp4) | [`haz_matriz.mp4`](results/animacion_matriz/haz_matriz.mp4) |
+| 3D walkthrough of the 16-driver array design, from uncontrolled radiation to FIR filters (2 min 12 s) | [`campo_pro_en.mp4`](results/animacion_pro/campo_pro_en.mp4) | [`campo_pro.mp4`](results/animacion_pro/campo_pro.mp4) |
+| Pressure field in 2D, stage by stage (2 min 9 s) | — | [`campo.mp4`](results/animacion/campo.mp4) |
+
+How they are built and checked: [Animations](#animations).
+
 <img src="Assets/app_arreglo.png" width="100%" alt="Array page: contrast, achieved level, drive voltage and excursion">
 
 <!-- ecosystem:start (identical in AcousticSourceModeling, AcousticBeamforming and ElectroacousticSimulator) -->
@@ -56,6 +68,7 @@ python -m pip install -e ".[animacion]"
 python -m electroacoustic_simulator.animacion.campo        # 2D animation (--still: one frame per stage)
 python -m electroacoustic_simulator.animacion.pro.render   # 3D animation, 1080p30
 python -m electroacoustic_simulator.animacion.pro.render --idioma en   # the same, English captions
+python -m electroacoustic_simulator.animacion.matriz.render   # steerable-beam animation, Spanish and English
 ```
 
 ## Walkthrough
@@ -135,9 +148,11 @@ Validity range and reference of each model, open blockers and what is not modell
 
 ## Animations
 
-Both animations are built only from the two libraries: the `acoustic_beamforming` model and the
-published results of AcousticBeamforming (designs, Tikhonov oracle, FIR filters), and the PC68-4
+The three animations are built only from the two libraries: the `acoustic_beamforming` model and the
+published results of AcousticBeamforming (designs, Tikhonov oracle, FIR filters, the steerable 8 × 8 matrix), and the PC68-4
 datasheet row of the AcousticSourceModeling catalogue (Xmax, Sd). Nothing in them is measured.
+
+**3D animation of a steerable beam, end to end** ([`haz_matriz_en.mp4`](results/animacion_matriz/haz_matriz_en.mp4) in English, [`haz_matriz.mp4`](results/animacion_matriz/haz_matriz.mp4) in Spanish; 92 s, 1920 × 1080, 30 fps; [storyboard](results/animacion_matriz/storyboard.md)). It explains the whole problem with an 8 × 8 matrix of PC68-4 drivers at 89 mm, in nine parts: an opening where the beam follows a circle, the problem, one driver, superposition (in phase, delay and sum), physical limits (250 Hz, 1 kHz, a grating lobe at 3150 Hz), real units with a non-robust filter, the robust design, and free steering. A «What is happening» panel adds a short sentence at least every 3 s, with no equations. It reads the published results of AcousticBeamforming (`results/matriz_capitulos/`, `results/matriz_8x8/`; master commit `43ec4e6`), which the MP4 metadata also record. It draws instantaneous-pressure planes (no data closer than 15 cm to any driver) and a level dome at 3 m computed with `baffled_piston`. The test checks every sentence and figure in both languages against those results, and the rendered fields against the model, also from the pixels (`tests/test_animacion_matriz.py`). Details: [`docs/animacion_matriz.md`](docs/animacion_matriz.md) (Spanish).
 
 **3D animation of the design** ([`results/animacion_pro/campo_pro.mp4`](results/animacion_pro/campo_pro.mp4), 1920 × 1080, 30 fps, 2 min 12 s, Spanish captions; English captions: [`results/animacion_pro/campo_pro_en.mp4`](results/animacion_pro/campo_pro_en.mp4)). The preview below has four short excerpts: the broadband pulse steered to 115°, robust pressure matching at 1 kHz, the cones moving against their Xmax at 125 Hz, and the FIR pulse. The preview is a reduced-palette GIF, so its colours are approximate. The MP4 is the reference: its colour scale is exact, and the test reads the field back from the rendered pixels and checks it against the model. Click the preview to open the video.
 
