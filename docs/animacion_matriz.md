@@ -47,7 +47,7 @@ de los MP4 registra además el commit de este repositorio. Para verlo: `ffprobe 
 
 ```bash
 pip install -e ".[animacion]"                                  # pyvista, vtk, colorcet, matplotlib, pillow; además ffmpeg
-python -m electroacoustic_simulator.animacion.matriz.render    # MP4 (es y en) + fotogramas + storyboard + textos
+python -m electroacoustic_simulator.animacion.matriz.render    # MP4 (es y en) + GIF + fotogramas + storyboard + textos
 ```
 
 Antes deben existir en AcousticBeamforming `results/matriz_8x8/` y `results/matriz_capitulos/`
@@ -57,6 +57,10 @@ Antes deben existir en AcousticBeamforming `results/matriz_8x8/` y `results/matr
 - `--storyboard`: solo `storyboard.md` y `textos{,_en}.json`;
 - `--solo-fotogramas`, `--revision`: PNG clave (todos o los cinco de revisión);
 - `--instantes 12.5,40`: cuadros sueltos en `revision/`, que no se versiona;
+- `--vista-previa`: solo `vista_previa.gif`, a partir de `haz_matriz_en.mp4`. Es el GIF de la cabecera del README:
+  15 s en cinco fragmentos (`TRAMOS_VISTA_PREVIA` en `render.py`): la apertura con estela, retardo y suma, el lóbulo de
+  rejilla a 3150 Hz, la excursión frente al Xmax y el barrido de dirección. Tiene paleta reducida (128 colores, 10 fps,
+  800 px de ancho), así que sus colores son aproximados; la referencia es el MP4;
 - `--trabajos 2` (por defecto): segmentos en paralelo. Cada uno usa unos 2,3 GB de memoria y ≈ 2,1 s por cuadro
   con los dos idiomas. Con 4 a la vez, en el entorno donde se generó el video, dos se quedaron sin memoria.
 

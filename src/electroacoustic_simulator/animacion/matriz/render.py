@@ -1,4 +1,4 @@
-"""Video: dirigir el sonido con una matriz 8 × 8 de Dayton PC68-4, explicado de principio a fin (≈ 2 min 18 s).
+"""Video: dirigir el sonido con una matriz 8 × 8 de Dayton PC68-4, explicado de principio a fin (92 s).
 
 Capítulos (``guion.py``): gancho, el problema, un altavoz, superposición, límites físicos, altavoces reales,
 diseño robusto, dirección a voluntad y resumen. Todo lo que se ve sale de lo publicado en AcousticBeamforming
@@ -9,9 +9,10 @@ Uso (desde la raíz del repositorio)::
     python -m electroacoustic_simulator.animacion.matriz.render                 # MP4 es + en, fotogramas, textos
     python -m electroacoustic_simulator.animacion.matriz.render --storyboard    # solo storyboard.md y textos*.json
     python -m electroacoustic_simulator.animacion.matriz.render --instantes 25,40 --idioma es   # cuadros sueltos
+    python -m electroacoustic_simulator.animacion.matriz.render --vista-previa  # solo el GIF, desde el MP4 en inglés
 
-Salida: results/animacion_matriz/{haz_matriz.mp4, haz_matriz_en.mp4, fotogramas/, fotogramas_en/,
-storyboard.md, textos.json, textos_en.json}
+Salida: results/animacion_matriz/{haz_matriz.mp4, haz_matriz_en.mp4, vista_previa.gif, fotogramas/,
+fotogramas_en/, storyboard.md, textos.json, textos_en.json}
 
 Convención de ángulos en todas las vistas (vistas desde el frente): φ > 0 hacia la derecha del oyente (= −x del
 modelo), e > 0 hacia arriba.
@@ -612,6 +613,19 @@ def sufijo(lang):
     return "" if lang == "es" else f"_{lang}"
 
 
+# Fragmentos del GIF del README (s desde el inicio de cada capítulo): la apertura con estela, retardo y suma, el
+# lóbulo de rejilla a 3150 Hz, la excursión frente al Xmax y el barrido de dirección. 15 s en total.
+TRAMOS_VISTA_PREVIA = (("gancho", 0.5, 4.5), ("superposicion", 6.5, 9.0), ("limites", 7.5, 10.0),
+                       ("reales", 7.5, 10.0), ("direccion", 5.5, 9.0))
+
+
+def vista_previa(mp4: Path, gif: Path):
+    """GIF para el README, con fragmentos del MP4. Paleta reducida (colores aproximados); la referencia es el MP4."""
+    from ..pro.render import vista_previa as gif_de_fragmentos
+    gif_de_fragmentos(mp4, gif, tramos=tuple((gu.inicio(c) + a_, gu.inicio(c) + b_)
+                                             for c, a_, b_ in TRAMOS_VISTA_PREVIA))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--res", type=int, default=1080, choices=[720, 1080])
@@ -623,7 +637,11 @@ def main(argv=None):
     ap.add_argument("--trabajos", type=int, default=2, help="segmentos en paralelo (≈ 2,3 GB de memoria cada uno)")
     ap.add_argument("--segmento", default="")
     ap.add_argument("--cache", default="")
+    ap.add_argument("--vista-previa", action="store_true", help="solo vista_previa.gif, desde haz_matriz_en.mp4")
     a = ap.parse_args(argv)
+    if a.vista_previa:
+        vista_previa(OUT / "haz_matriz_en.mp4", OUT / "vista_previa.gif")
+        return
     langs = ("es", "en") if a.idioma == "ambos" else (a.idioma,)
     D = Datos()
     n_tot = len(tiempos())
@@ -680,6 +698,8 @@ def main(argv=None):
                         "copy", "-metadata", f"comment={comentario(D)}", "-movflags", "+faststart", str(mp4)],
                        check=True)
         print(mp4)
+    if "en" in langs and a.res == 1080:
+        vista_previa(OUT / "haz_matriz_en.mp4", OUT / "vista_previa.gif")
 
 
 if __name__ == "__main__":
