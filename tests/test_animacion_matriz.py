@@ -44,6 +44,13 @@ pytestmark = pytest.mark.skipif(not (RES_CAP / "casos.npz").exists() or not (RES
                                 reason="faltan los resultados publicados de la matriz en AcousticBeamforming")
 
 
+def _requiere_render():
+    """render.py y escena3d.py necesitan el extra «animacion» (matplotlib, Pillow, colorcet, PyVista); el CI instala
+    solo «dev», como en test_animacion_pro.py, así que estos tests se omiten allí y corren donde está el extra."""
+    for m in ("matplotlib", "PIL", "colorcet", "pyvista"):
+        pytest.importorskip(m)
+
+
 def _n(x, nd, lang):
     """Formato independiente del de la animación: redondeo, signo menos tipográfico y separador decimal."""
     x = round(float(x), nd) + 0.0
@@ -114,6 +121,7 @@ def test_manifiesto_es_el_del_codigo(man, D, lang):
     """Todo el manifiesto sale del código y de los resultados publicados. La procedencia (commit del checkout de
     AcousticBeamforming) queda fuera de la igualdad: cambia con cada commit de ese repositorio aunque los
     resultados no cambien; test_procedencia_registrada la comprueba."""
+    _requiere_render()
     from electroacoustic_simulator.animacion.matriz.render import manifiesto
     nuevo = json.loads(json.dumps(manifiesto(D, lang), ensure_ascii=False))
     assert {k: v for k, v in man[lang].items() if k != "procedencia"} == \
@@ -424,6 +432,7 @@ def test_apertura_y_estela(D, pub):
 
 def test_signo_de_phi_en_la_escena_y_en_los_fasores(D):
     """φ > 0 es −x; desde detrás de la matriz se dibuja a la izquierda en la escena 3D y en el panel de fasores."""
+    _requiere_render()
     from electroacoustic_simulator.animacion.matriz import guion as gu
     from electroacoustic_simulator.animacion.matriz import render as rd
     for cid, tc in (("superposicion", 8.5), ("direccion", 2.87)):
@@ -444,6 +453,7 @@ def test_signo_de_phi_en_la_escena_y_en_los_fasores(D):
 def test_direccion_pedida_en_la_mitad_visible(D, pub):
     """La cúpula muestra solo su mitad lejana: en cada cuadro, la dirección pedida (y a 3150 Hz el lóbulo de rejilla
     predicho) queda en esa mitad, con margen."""
+    _requiere_render()
     from electroacoustic_simulator.animacion.matriz import guion as gu
     from electroacoustic_simulator.animacion.matriz import render as rd
     rj = pub["cap"]["casos"]["rejilla"]["phi_rejilla_deg"][f"{pub['cfg_cap']['frecuencias_Hz'][2]:g}"]
@@ -460,6 +470,7 @@ def test_direccion_pedida_en_la_mitad_visible(D, pub):
 
 def test_encuadre_en_zona_segura(D):
     """La cúpula entera (con su borde) y la matriz caben en la zona segura en todos los cuadros."""
+    _requiere_render()
     from electroacoustic_simulator.animacion.matriz import render as rd
     lo, hi, b, tp = rd.ndc_caja(rd.SAFE)
     pts = rd.puntos_encuadre(D.R)
@@ -493,6 +504,7 @@ def _pix(rd, pts, cam):
 
 def test_pixeles_del_plano_y_de_la_cupula(D):
     """Fotograma publicado de «superposicion»: el plano horizontal y la cúpula, leídos píxel a píxel, son el modelo."""
+    _requiere_render()
     from PIL import Image
 
     from electroacoustic_simulator.animacion.matriz import guion as gu
@@ -549,7 +561,7 @@ def test_pixeles_del_plano_y_de_la_cupula(D):
 # --------------------------------------------------------------------------- render (requiere pyvista/VTK)
 @pytest.fixture(scope="module")
 def render(D):
-    pytest.importorskip("pyvista")
+    _requiere_render()
     from electroacoustic_simulator.animacion.matriz import render as rd
     return rd.Render(D, LANGS, res=720)
 
