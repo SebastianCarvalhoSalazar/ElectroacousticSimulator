@@ -2,7 +2,7 @@
 
 Uso:
   python scripts/mcp_evaluacion.py referencias        # calcula las respuestas esperadas → docs/mcp/evaluacion/
-  python scripts/mcp_evaluacion.py correr [--reservadas] [--paralelo N]
+  python scripts/mcp_evaluacion.py correr [--reservadas] [--paralelo N] [--solo E1,E2] [--repeticiones N]
 
 Preguntas realistas de varios pasos con respuesta verificable (Anthropic, «Writing effective tools for agents»,
 2025): 10 de evaluación y 3 reservadas, que no se usan para ajustar descripciones. Las respuestas esperadas se
@@ -79,6 +79,11 @@ PREGUNTAS = [
      "Simula un altavoz paramétrico con Re = 6 Ω, Bl = 4 T·m, Mms = 5 g, Cms = 0,5 mm/N, Rms = 1 N·s/m y "
      "Sd = 50 cm², en pantalla, a 2,83 V y 1 m. ¿Cuánto valen fs, Qts y el nivel a 1 kHz?",
      {"fs_hz": "rel:1e-3", "qts": "rel:1e-3", "spl_1khz_db": "abs:0.05"}),
+    ("E11", "evaluacion",
+     "Calcula la trayectoria completa de la matriz a 1 kHz. ¿Cómo se llama el segmento con la mayor desviación de "
+     "dirección y cuántos grados vale, con 3 decimales? ¿Cuál es el contraste mediano mínimo en toda la "
+     "trayectoria, en dB con 3 decimales?",
+     {"segmento_nombre": "txt", "dif_max_deg": "abs:1e-3", "contraste_p50_min_db": "abs:1e-3"}),
     ("R1", "reservada",
      "Simula el Peerless TA6FD00-04 en pantalla a 2,83 V sin caja ni tubo. ¿Supera su Xmax? ¿Cuál es la excursión "
      "máxima en mm y a qué frecuencia?",
@@ -130,6 +135,8 @@ def referencias() -> dict:
     seg = max(res["segmentos"], key=lambda s: s["dif_max_deg"])
     ref["E8"] = {"segmento": seg["nombre"], "dif_max_deg": seg["dif_max_deg"],
                  "contraste_p50_min_db": res["contraste_p50_db"]["min"]}
+    ref["E11"] = {"segmento_nombre": seg["nombre"], "dif_max_deg": seg["dif_max_deg"],
+                  "contraste_p50_min_db": res["contraste_p50_db"]["min"]}
     ref["E9"] = {"parametro": "Bl", "valor_pct": 30.6, "bloqueo": "B2"}
     p = h.ParametrosTS(re_ohm=6, bl_tm=4, mms_g=5, cms_mm_por_n=0.5, rms_ns_por_m=1, sd_cm2=50)
     r = h.simular_altavoz(altavoz="parametrico", parametros_ts=p)
@@ -230,6 +237,45 @@ def correr_una(q, ref: dict, cfg_path: Path) -> dict:
             "duracion_s": round(dur, 1), "respuesta": final.get("result", "")[-1500:]}
 
 
+def _repeticiones(conj: str, reps: int, qs: list, todas: list) -> None:
+    """Varias corridas por pregunta: precisión por pregunta y dispersión de llamadas y tokens."""
+    import statistics
+
+    filas = []
+    for q in qs:
+        rs = [r for r in todas if r["id"] == q[0]]
+        ok = [r for r in rs if r.get("estado") == "ejecutada"]
+        ll, te = [r["llamadas"] for r in ok], [r.get("tokens_entrada", 0) for r in ok]
+        filas.append({"id": q[0], "corridas": len(ok), "no_ejecutadas": len(rs) - len(ok),
+                      "aciertos": sum(bool(r["correcta"]) for r in ok),
+                      "llamadas": {"min": min(ll, default=None), "mediana": statistics.median(ll) if ll else None,
+                                   "max": max(ll, default=None)},
+                      "llamadas_con_error": sum(r["llamadas_con_error"] for r in ok),
+                      "tokens_entrada": {"min": min(te, default=None), "mediana": statistics.median(te) if te else None,
+                                         "max": max(te, default=None)},
+                      "fallos": [{k: v for k, v in r["detalle"].items() if not v["ok"]} for r in ok
+                                 if not r["correcta"] and isinstance(r["detalle"], dict)],
+                      "corridas_detalle": rs})
+    n = sum(f["corridas"] for f in filas)
+    resumen = {"conjunto": conj, "fecha": time.strftime("%Y-%m-%d"), "repeticiones": reps, "corridas": n,
+               "precision": sum(f["aciertos"] for f in filas) / n if n else None,
+               "preguntas_siempre_correctas": sum(f["aciertos"] == f["corridas"] > 0 for f in filas),
+               "llamadas_total": sum(r["llamadas"] for r in todas if r.get("estado") == "ejecutada"),
+               "llamadas_con_error_total": sum(f["llamadas_con_error"] for f in filas),
+               "tokens_entrada_total": sum(r.get("tokens_entrada", 0) for r in todas if r.get("estado") == "ejecutada"),
+               "tokens_salida_total": sum(r.get("tokens_salida", 0) for r in todas if r.get("estado") == "ejecutada"),
+               "coste_usd_total": round(sum(r.get("coste_usd") or 0 for r in todas), 4),
+               "agente": "CLI de Claude Code (claude -p), modelo predeterminado de la cuenta, solo las herramientas "
+                         "de este servidor; el identificador del modelo no se registra",
+               "preguntas": filas}
+    (DIR / f"resultados_{conj}_x{reps}.json").write_text(json.dumps(resumen, indent=2, ensure_ascii=False) + "\n",
+                                                        encoding="utf-8")
+    for f in filas:
+        print(f"{f['id']:4s} {f['aciertos']}/{f['corridas']} llamadas {f['llamadas']} tokens {f['tokens_entrada']}"
+              f"{' no ejecutadas ' + str(f['no_ejecutadas']) if f['no_ejecutadas'] else ''}", file=sys.stderr)
+    print(f"precisión {resumen['precision']} en {n} corridas", file=sys.stderr)
+
+
 def main() -> None:
     DIR.mkdir(parents=True, exist_ok=True)
     if len(sys.argv) < 2 or sys.argv[1] not in ("referencias", "correr"):
@@ -257,6 +303,11 @@ def main() -> None:
             dest = DIR / f"resultados_{conj}.json"
             if dest.exists():
                 previo = {r["id"]: r for r in json.loads(dest.read_text(encoding="utf-8"))["preguntas"]}
+        if "--repeticiones" in sys.argv:
+            reps = int(sys.argv[sys.argv.index("--repeticiones") + 1])
+            with ThreadPoolExecutor(par) as ex:
+                todas = list(ex.map(lambda q: correr_una(q, ref, cfg), [q for q in qs for _ in range(reps)]))
+            return _repeticiones(conj, reps, qs, todas)
         with ThreadPoolExecutor(par) as ex:
             nuevos = {r["id"]: r for r in ex.map(lambda q: correr_una(q, ref, cfg), qs)}
     res = [(nuevos.get(q[0]) or previo[q[0]]) for q in PREGUNTAS if q[1] == conj and (q[0] in nuevos or q[0] in previo)]

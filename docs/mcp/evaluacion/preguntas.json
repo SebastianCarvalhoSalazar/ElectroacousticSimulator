@@ -100,6 +100,16 @@
     }
   },
   {
+    "id": "E11",
+    "conjunto": "evaluacion",
+    "pregunta": "Calcula la trayectoria completa de la matriz a 1 kHz. ¿Cómo se llama el segmento con la mayor desviación de dirección y cuántos grados vale, con 3 decimales? ¿Cuál es el contraste mediano mínimo en toda la trayectoria, en dB con 3 decimales?",
+    "claves_y_tolerancias": {
+      "segmento_nombre": "txt",
+      "dif_max_deg": "abs:1e-3",
+      "contraste_p50_min_db": "abs:1e-3"
+    }
+  },
+  {
     "id": "R1",
     "conjunto": "reservada",
     "pregunta": "Simula el Peerless TA6FD00-04 en pantalla a 2,83 V sin caja ni tubo. ¿Supera su Xmax? ¿Cuál es la excursión máxima en mm y a qué frecuencia?",

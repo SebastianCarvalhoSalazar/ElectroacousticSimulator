@@ -41,6 +41,11 @@
     "dif_max_deg": 4.356496408759444,
     "contraste_p50_min_db": 14.812954942951635
   },
+  "E11": {
+    "segmento_nombre": "Barrido horizontal",
+    "dif_max_deg": 4.356496408759444,
+    "contraste_p50_min_db": 14.812954942951635
+  },
   "E9": {
     "parametro": "Bl",
     "valor_pct": 30.6,
