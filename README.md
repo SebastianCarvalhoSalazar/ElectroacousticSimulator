@@ -54,12 +54,26 @@ banks used for validation live there:
 ```bash
 git clone https://github.com/SebastianCarvalhoSalazar/AcousticSourceModeling deps/AcousticSourceModeling
 git clone https://github.com/SebastianCarvalhoSalazar/AcousticBeamforming deps/AcousticBeamforming
+git -C deps/AcousticBeamforming checkout v0.2.0   # first release with the public matrix API
 python -m pip install -e deps/AcousticSourceModeling -e deps/AcousticBeamforming
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[app,dev]"
 
 electroacoustic-sim          # opens the app at http://localhost:8501
 python -m pytest -q          # physics consistency + headless app smoke tests
 ```
+
+The simulation services (`presets`, `loudspeaker`, `array`, `tube103`) depend only on NumPy, SciPy
+and the two base packages. The interface is optional and comes in extras:
+
+| Extra | Installs | For |
+|---|---|---|
+| `[app]` | Streamlit, Plotly | the visualizer (`electroacoustic-sim`); without it the command says which extra is missing |
+| `[mcp]` | MCP Python SDK 2.x | the MCP server (see below); it does not install or load Streamlit or Plotly |
+| `[animacion]` | Matplotlib, PyVista, VTK, colorcet, Pillow | the animations |
+| `[dev]` | pytest | the tests |
+
+`python -m pip install -e ".[mcp,dev]"` and `python -m pytest -q tests/test_extras.py tests/test_core.py`
+check the services without any interface; the CI runs one job per extra.
 
 The animations need extra packages and `ffmpeg`:
 

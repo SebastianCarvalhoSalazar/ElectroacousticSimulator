@@ -2,7 +2,10 @@
 
 El simulador no implementa física propia: orquesta AcousticSourceModeling (ASM) y
 AcousticBeamforming (ABF) y presenta sus resultados. Cada módulo del núcleo es una función pura
-(datos → resultado), sin Streamlit, para poder probarla y reutilizarla fuera de la app.
+(datos → resultado), sin Streamlit ni Plotly, para poder probarla y reutilizarla fuera de la app.
+Las dependencias de interfaz van en extras: `[app]` (Streamlit, Plotly) para el visualizador y
+`[mcp]` (SDK de MCP 2.x) para el servidor MCP; `tests/test_extras.py` comprueba que importar los
+servicios no carga Streamlit ni Plotly.
 
 | Módulo | Responsabilidad | Usa |
 |---|---|---|
@@ -10,8 +13,8 @@ AcousticBeamforming (ABF) y presenta sus resultados. Cada módulo del núcleo es
 | `loudspeaker.py` | Impedancia, presión en el eje, excursión y potencia; tubo opcional en la cara delantera y caja cerrada opcional en la trasera (con f_C, Q_TC y rizado) | ASM: `LoudspeakerSystem`, tubos, radiación, `ClosedBox` y `equivalent_alignment` (si la versión instalada los trae) |
 | `tube103.py` | Tubo de 1,03 m con fuente de Thévenin medida, frente a la medición | ASM: validación del tubo de 1,03 m |
 | `array.py` | Banco de fuentes → diseño de filtros → mapa de campo | ASM: `generate_source_bank`; ABF: `load_source_bank`, `design_array`, `baffled_piston` |
-| `plots.py` | Figuras Plotly (datos → figura) | — |
-| `app/` | Páginas Streamlit: solo entradas, caché y llamadas al núcleo | núcleo y `plots` |
+| `plots.py` | Figuras Plotly (datos → figura); extra `[app]` | — |
+| `app/` | Páginas Streamlit: solo entradas, caché y llamadas al núcleo; extra `[app]` | núcleo y `plots` |
 | `animacion/campo.py` | Animación 2D de las nueve etapas del diseño (MP4 y `etapas.json`) | ABF: bancos, `baffled_piston`, diseños, oráculo y FIR publicados |
 | `animacion/pro/` | Animación 3D (PyVista/VTK + matplotlib), ver [`animacion_pro.md`](animacion_pro.md) | `animacion/campo.py`; ASM: ficha del PC68-4 en el catálogo |
 | `animacion/matriz/` | Animación 3D (v2) del problema de dirigir el sonido con la matriz 8 × 8, de punta a punta, en español e inglés; ver [`animacion_matriz.md`](animacion_matriz.md) | ABF: `results/matriz_capitulos/`, `results/matriz_8x8/`, sus configuraciones, banco de 64 unidades, `baffled_piston`; `animacion/pro/escena.py` (geometría del altavoz) |
@@ -28,7 +31,7 @@ SourceBank en rejilla de FFT + geometría ──ABF design_fir──▶ FIRDesig
 El banco pasa por el archivo del contrato aunque el simulador tenga ambos paquetes en memoria: así
 cualquier cambio de formato que rompa la integración falla aquí también.
 
-## Pruebas (99)
+## Pruebas (100)
 
 - `tests/test_core.py`: el preset PC68 coincide con los parámetros nominales del banco publicado; el
   ajuste reproduce la impedancia medida (< 5 %); el tubo de 1,03 m reproduce las cifras de
@@ -38,6 +41,8 @@ cualquier cambio de formato que rompa la integración falla aquí también.
   de su rejilla, queda dentro de la tolerancia; con caja cerrada, el altavoz es `LoudspeakerSystem` con
   `ClosedBox` y reproduce la alineación, el nivel y la excursión de `caja_cerrada.json` de ASM (5, 10 y 20 cm);
   los rótulos de las figuras caen dentro de los ejes logarítmicos (regresión).
+- `tests/test_extras.py`: importar los servicios no carga Streamlit ni Plotly (se ejecuta en un
+  subproceso; en la CI, en el trabajo del extra `[mcp]`, sin esos paquetes instalados).
 - `tests/test_app.py`: cada página se ejecuta sin excepciones (`streamlit.testing.v1.AppTest`); la página
   FIR ecualiza desde 200 Hz por defecto, muestra la tabla de inicios alternativos y la quita al desactivar
   la ecualización; con caja, la página Altavoz dibuja la curva con caja y la de pantalla en las cuatro figuras y

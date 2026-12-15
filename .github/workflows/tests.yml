@@ -4,16 +4,18 @@ on:
   push:
   pull_request:
 
+# Un trabajo por extra: [app] (visualizador) y [mcp] (servidor MCP). Los dos paquetes base se
+# instalan desde sus repositorios (editables): las pruebas leen sus mediciones y bancos publicados,
+# que no forman parte de los paquetes. AcousticBeamforming se fija a la etiqueta v0.2.0, la primera
+# con la API pública acoustic_beamforming.matrix.
 jobs:
-  pytest:
+  app:
     runs-on: ubuntu-latest
     strategy:
       matrix:
         python-version: ["3.10", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
-      # Los dos paquetes base se instalan desde sus repositorios (editables): las pruebas leen
-      # sus mediciones y bancos publicados, que no forman parte de los paquetes.
       - uses: actions/checkout@v4
         with:
           repository: SebastianCarvalhoSalazar/AcousticSourceModeling
@@ -22,11 +24,37 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: SebastianCarvalhoSalazar/AcousticBeamforming
-          ref: master
+          ref: v0.2.0
           path: deps/AcousticBeamforming
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install -e deps/AcousticSourceModeling -e deps/AcousticBeamforming
-      - run: python -m pip install -e ".[dev]"
+      - run: python -m pip install -e ".[app,dev]"
       - run: python -m pytest -q
+
+  mcp:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: SebastianCarvalhoSalazar/AcousticSourceModeling
+          ref: master
+          path: deps/AcousticSourceModeling
+      - uses: actions/checkout@v4
+        with:
+          repository: SebastianCarvalhoSalazar/AcousticBeamforming
+          ref: v0.2.0
+          path: deps/AcousticBeamforming
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e deps/AcousticSourceModeling -e deps/AcousticBeamforming
+      - run: python -m pip install -e ".[mcp,dev]"
+      # Sin el extra [app]: Streamlit y Plotly no deben estar instalados ni hacer falta.
+      - run: python -c "import importlib.util as u, sys; sys.exit(any(u.find_spec(m) for m in ('streamlit', 'plotly')))"
+      - run: python -m pytest -q tests/test_extras.py tests/test_core.py

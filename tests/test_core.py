@@ -206,6 +206,7 @@ def _visible(fig, ann):
 
 def test_annotations_inside_log_axes():
     """Regresión: en ejes log Plotly ubica rótulos en log10; todos deben quedar a la vista."""
+    pytest.importorskip("plotly", reason="las figuras son del extra [app]")
     from electroacoustic_simulator import plots
 
     r = tube103.simulate("zwikker_kosten", 0.03)

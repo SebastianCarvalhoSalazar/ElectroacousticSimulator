@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "electroacoustic-simulator"
-version = "0.1.0"
+version = "0.2.0"
 description = "Herramienta de simulación electroacústica con visualizador: altavoz, tubo y arreglos de altavoces"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -12,12 +12,16 @@ requires-python = ">=3.10"
 authors = [{ name = "Sebastian Carvalho Salazar" }]
 # acoustic-source-modeling y acoustic-beamforming se instalan desde sus repositorios
 # (ver README): sus mediciones y bancos viven en esos repositorios, no en el paquete.
+# El núcleo (servicios de simulación) no depende de ninguna interfaz: el visualizador va en
+# el extra [app] y el servidor MCP en el extra [mcp].
 dependencies = [
-  "numpy>=1.26", "scipy>=1.11", "plotly>=5.18", "streamlit>=1.36",
-  "acoustic-source-modeling", "acoustic-beamforming",
+  "numpy>=1.26", "scipy>=1.11",
+  "acoustic-source-modeling", "acoustic-beamforming>=0.2",
 ]
 
 [project.optional-dependencies]
+app = ["streamlit>=1.36", "plotly>=5.18"]
+mcp = ["mcp>=2.3,<3"]
 dev = ["pytest>=8"]
 animacion = ["matplotlib>=3.8", "pyvista>=0.44", "vtk>=9.3", "colorcet>=3.1", "pillow>=10"]
 
