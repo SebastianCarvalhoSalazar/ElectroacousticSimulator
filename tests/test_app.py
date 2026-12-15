@@ -1,5 +1,6 @@
 """Pruebas de humo de la app: cada página se ejecuta sin excepciones con los valores por defecto."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -21,6 +22,37 @@ def test_speaker_page_with_tube():
     at = AppTest.from_file(str(APP / "pages" / "1_Altavoz.py"), default_timeout=120).run()
     at.sidebar.checkbox[0].check().run()
     assert not at.exception
+    assert len(at.get("plotly_chart")) == 4
+
+
+def test_speaker_page_with_box():
+    """Con caja: cuatro figuras con la curva con caja y la de pantalla, y los datos de la alineación."""
+    from electroacoustic_simulator import loudspeaker
+
+    if not loudspeaker.HAS_ENCLOSURE:
+        pytest.skip("AcousticSourceModeling instalado sin la caja cerrada")
+    at = AppTest.from_file(str(APP / "pages" / "1_Altavoz.py"), default_timeout=120).run()
+    at.checkbox(key="ls_box").check().run()
+    assert not at.exception, [e.value for e in at.exception]
+    charts = at.get("plotly_chart")
+    assert len(charts) == 4
+    for c in charts:
+        names = [t.get("name") for t in json.loads(c.proto.spec)["data"]]
+        assert "Con caja" in names and "Sin caja (pantalla infinita, 2 caras)" in names, names
+    metrics = {m.label: m.value for m in at.metric}
+    assert metrics["f_C"] == "148.8 Hz" and metrics["Q_TC"] == "1.081"  # caja de 89 × 89 × 100 mm con forro
+    at.checkbox(key="ls_box_cmp").uncheck().run()
+    assert all(len(json.loads(c.proto.spec)["data"]) == 1 for c in at.get("plotly_chart"))
+
+
+def test_speaker_page_without_enclosure_module(monkeypatch):
+    """Si AcousticSourceModeling no trae la caja, la opción aparece desactivada y la página funciona igual."""
+    from electroacoustic_simulator import loudspeaker
+
+    monkeypatch.setattr(loudspeaker, "HAS_ENCLOSURE", False)
+    at = AppTest.from_file(str(APP / "pages" / "1_Altavoz.py"), default_timeout=120).run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert at.checkbox(key="ls_box").disabled
     assert len(at.get("plotly_chart")) == 4
 
 

@@ -79,9 +79,13 @@ The app is in Spanish. Every page reads its inputs from the left sidebar and rec
 
 Pick a preset (Dayton PC68-4 fitted to its measured impedance, or the Peerless TA6FD00-04 from its
 datasheet) or enter your own Thiele–Small parameters. Set drive voltage, distance and temperature,
-and optionally load the front of the driver with a tube. The page shows impedance magnitude and
-phase (with the REW measurement overlaid for the PC68-4), on-axis pressure in an infinite baffle and
-peak cone excursion, plus fs, Qts, Qes, Qms and Vas. Warnings appear when an input leaves a model's
+and optionally load the front of the driver with a tube or close its rear in a sealed box (inner width,
+height and depth, with or without the 12.5 mm lining from Beranek and Mellow, ch. 7). The page shows
+impedance magnitude and phase (with the REW measurement overlaid for the PC68-4 in free air), on-axis
+pressure with the front in an infinite baffle and peak cone excursion, plus fs, Qts, Qes, Qms and Vas.
+With a box it overlays the open-baffle curves for comparison and adds the box air volume, f_C, Q_TC,
+response ripple and first axial mode. The box is simulated, not measured, and needs the closed-box
+module of AcousticSourceModeling; without it the option is disabled. Warnings appear when an input leaves a model's
 validity range (ka > 0.5, plane-wave cutoff, near field, Xmax exceeded).
 
 <img src="Assets/app_altavoz.png" width="100%" alt="Loudspeaker page: impedance, phase, on-axis pressure and excursion">
