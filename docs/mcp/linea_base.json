@@ -1,0 +1,142 @@
+{
+  "fecha": "2026-12-15",
+  "entorno": {
+    "python": "3.13.18",
+    "sistema": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+    "cpus": 4,
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "mcp": "2.3.0",
+    "streamlit": "1.68.0",
+    "plotly": "7.2.0"
+  },
+  "commits": {
+    "ASM": "e473bde",
+    "ABF": "117cce5",
+    "ES": "b8d9790"
+  },
+  "paquetes": {
+    "acoustic_source_modeling": "0.1.0",
+    "acoustic_beamforming": "0.1.0",
+    "electroacoustic_simulator": "0.1.0"
+  },
+  "referencias_publicadas": {
+    "caja_cerrada_89mm_forro": {
+      "0.05": {
+        "fc_hz": 173.9904446402314,
+        "qtc": 1.2451123798965555,
+        "rizado_db": 2.6678902636960453,
+        "volumen_aire_l": 0.2970375
+      },
+      "0.1": {
+        "fc_hz": 148.78625568095035,
+        "qtc": 1.080778145367108,
+        "rizado_db": 1.7206502799035792,
+        "volumen_aire_l": 0.6930875
+      },
+      "0.2": {
+        "fc_hz": 132.93699125326356,
+        "qtc": 0.9789825130398767,
+        "rizado_db": 1.128170400290083,
+        "volumen_aire_l": 1.4851874999999999
+      }
+    },
+    "diseno_pc68_AC_p50_dB": {
+      "125": 5.302130317014931,
+      "160": 6.06911012245703,
+      "200": 6.8979527305540245,
+      "250": 7.553677042402933,
+      "315": 8.253514827415959,
+      "400": 9.27284818274764,
+      "500": 10.42597793870817,
+      "630": 12.102155228844811,
+      "800": 13.669549015475194,
+      "1000": 15.504773319827589,
+      "1250": 17.23292626854409,
+      "1600": 18.640725156224555,
+      "2000": 18.85307829959641,
+      "2500": 16.781822641524286,
+      "3150": 9.43392298492097,
+      "4000": 10.347676989961608
+    },
+    "fir_pc68": {
+      "check_summary": {
+        "max_abs_dAC_dB": 0.03321676207701696,
+        "max_abs_dlevel_dB": 0.22993203588966044,
+        "max_abs_derr": 0.05881898752883563
+      },
+      "max_input_pa": 0.6078178464494771,
+      "eq_low_hz": 200
+    },
+    "matriz_8x8": {
+      "n_instantes": 1080,
+      "contraste_p50_dB": {
+        "min": 14.812954942951635,
+        "max": 16.341297404043573
+      },
+      "contraste_p5_min_dB": 14.289852987420003,
+      "dif_deg": {
+        "mediana": 0.9999999999999002,
+        "p95": 2.934719248005944,
+        "max": 4.356496408759444
+      },
+      "banco_sha256": "9a07f2c6a314f7913b0b9245b62acde318697ac5a6fb15326a5c485ae941cde7"
+    },
+    "matriz_capitulos_robusto_1000": {
+      "contraste_dB": {
+        "p5": 15.335094781318421,
+        "p50": 15.632994266162516,
+        "p95": 15.945169777899897
+      },
+      "excursion_p95_mm": 0.0213313874227758,
+      "xmax_mm": 2.0,
+      "pico": {
+        "phi": 39.0,
+        "e": 0.0,
+        "dif_deg": 1.0000000000002647,
+        "nivel_dB": 0.28895362786393425
+      }
+    },
+    "matriz_capitulos_rejilla": {
+      "separacion_m": 0.089,
+      "phi0_deg": 40.0,
+      "f_max_sin_rejilla_Hz": 2347.5579267104904,
+      "f_media_longitud_onda_Hz": 1928.269537510707,
+      "phi_rejilla_deg": {
+        "250": null,
+        "1000": null,
+        "3150": -35.556854099008596
+      }
+    }
+  },
+  "tiempos": {
+    "preset_pc68_s": 0.020863714000029177,
+    "altavoz_400f_s": 0.0028556959999832543,
+    "altavoz_caja_400f_s": 1.6599754910000684,
+    "banco_16x120_tercios_s": 0.47554325800001607,
+    "diseno_robusto_16_s": 0.09801501300000837,
+    "banco_16x120_rejilla_fir_s": 8.06097884399992,
+    "fir_robusto_16_xmax_s": 6.117339457999947,
+    "matriz_carga_s": 0.2897475439999653,
+    "matriz_una_direccion_s": 0.01614019599992389,
+    "matriz_trayectoria_1080_s": 11.287177279000048,
+    "_matriz_origen": "experiments/matriz_direccion.py"
+  },
+  "pruebas": {
+    "AcousticSourceModeling": {
+      "commit": "e473bde",
+      "resultado": "142 passed in 70.19s (0:01:10)",
+      "pared": "71s"
+    },
+    "AcousticBeamforming": {
+      "commit": "117cce5",
+      "resultado": "86 passed in 45.98s",
+      "pared": "47s"
+    },
+    "electroacousticsimulator": {
+      "commit": "b8d9790",
+      "resultado": "99 passed in 218.47s (0:03:38)",
+      "pared": "219s"
+    }
+  }
+}
