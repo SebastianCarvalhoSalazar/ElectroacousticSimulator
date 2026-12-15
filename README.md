@@ -97,7 +97,15 @@ python -m pip install -e ".[mcp]"
 electroacoustic-sim-mcp            # or: python -m electroacoustic_simulator.mcp_server
 ```
 
-Example client configuration (`mcp.json`): `{"mcpServers": {"eas": {"command": "electroacoustic-sim-mcp"}}}`.
+Connecting a client (`eas` is just the local name the client gives the server):
+
+- Claude Code: `claude mcp add eas -- electroacoustic-sim-mcp`, then `claude mcp list` should list
+  `eas` as Connected. Add `-s project` to write a shared `.mcp.json` instead
+  (Claude Code asks each user to approve it).
+- Clients that read an `mcpServers` file, such as Claude Desktop's `claude_desktop_config.json`:
+  `{"mcpServers": {"eas": {"command": "/absolute/path/to/electroacoustic-sim-mcp", "args": []}}}`. Use the
+  absolute path that `which electroacoustic-sim-mcp` prints inside the environment where the package is installed,
+  and fully restart the client after editing the file ([official guide](https://modelcontextprotocol.io/docs/develop/connect-local-servers)).
 
 | Tool | Does |
 |---|---|
