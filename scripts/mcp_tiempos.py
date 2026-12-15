@@ -19,10 +19,10 @@ import warnings
 from pathlib import Path
 
 import numpy as np
-
 from acoustic_beamforming.fir import FIRSpec
 from acoustic_beamforming.matrix import Matriz, escalar, medir, trayectoria
 from acoustic_beamforming.steering import direction
+
 from electroacoustic_simulator import array, loudspeaker, presets
 from electroacoustic_simulator.mcp_server import build_server
 from electroacoustic_simulator.mcp_server import herramientas as h

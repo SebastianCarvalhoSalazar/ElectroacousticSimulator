@@ -72,8 +72,8 @@ and the two base packages. The interface is optional and comes in extras:
 | `[animacion]` | Matplotlib, PyVista, VTK, colorcet, Pillow | the animations |
 | `[dev]` | pytest | the tests |
 
-`python -m pip install -e ".[mcp,dev]"` and `python -m pytest -q tests/test_extras.py tests/test_core.py`
-check the services without any interface; the CI runs one job per extra.
+`python -m pip install -e ".[mcp,dev]"` and `python -m pytest -q tests/test_extras.py tests/test_core.py tests/test_mcp.py`
+check the services and the MCP server without Streamlit or Plotly; the CI runs one job per extra.
 
 The animations need extra packages and `ffmpeg`:
 
@@ -84,6 +84,38 @@ python -m electroacoustic_simulator.animacion.pro.render   # 3D animation, 1080p
 python -m electroacoustic_simulator.animacion.pro.render --idioma en   # the same, English captions
 python -m electroacoustic_simulator.animacion.matriz.render   # steerable-beam animation, Spanish and English
 ```
+
+## MCP server
+
+The same services are also exposed as an [MCP](https://modelcontextprotocol.io) server, for agents. It is a
+second adapter next to the app: it calls `loudspeaker`, `array` and `acoustic_beamforming.matrix`, needs the
+`[mcp]` extra and the two base repositories installed in editable mode (as above, with AcousticBeamforming at
+`v0.2.0` or later), and does not load Streamlit or Plotly. It speaks stdio and logs only to stderr.
+
+```bash
+python -m pip install -e ".[mcp]"
+electroacoustic-sim-mcp            # or: python -m electroacoustic_simulator.mcp_server
+```
+
+Example client configuration (`mcp.json`): `{"mcpServers": {"eas": {"command": "electroacoustic-sim-mcp"}}}`.
+
+| Tool | Does |
+|---|---|
+| `eas_simular_altavoz` | catalog (PC68-4, Peerless) or parametric loudspeaker, in a baffle, with a front tube or a closed back box |
+| `eas_generar_banco` | Monte Carlo bank of units with parameter spread (σ_Bl chosen; other σ from the thesis, unverified) |
+| `eas_disenar_arreglo` | robust (or Tikhonov, pseudo-inverse, ACC) line-array design, evaluated on unused arrays |
+| `eas_disenar_fir` | robust FIR filters, checked against the ideal design, with the Xmax-limited maximum input |
+| `eas_disenar_matriz` | 8 × 8 planar matrix steered to (φ, e): contrast, Xmax and grating lobes |
+| `eas_iniciar_trayectoria`, `eas_consultar_trabajo` | the 1080-instant trajectory as a background job (start, then poll) |
+| `eas_consultar_resultados` | published results and the assumptions, read verbatim |
+
+Inputs are strict JSON Schemas with units, ranges and the app's defaults. Every result carries the assumptions,
+validity range, parameter provenance (for example, σ_Bl = 30.6 % is a design decision, not a measured spread),
+the seed and the warnings; `response_format` is `conciso` (default) or `detallado`, and no tool returns large
+arrays. The Python SDK 2.3 does not implement the Tasks extension, so the trajectory uses a start/poll pair with
+server-issued ids that live in the server's memory for one hour after the job ends. The 3D rendering is not
+exposed. Validation (parity with the published results, schemas, MCP Inspector, timings and an agent
+evaluation) is in [`docs/mcp/`](docs/mcp/).
 
 ## Walkthrough
 
