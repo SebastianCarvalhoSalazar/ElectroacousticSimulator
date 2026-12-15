@@ -6,6 +6,7 @@ import sys
 
 SERVICIOS = ["electroacoustic_simulator", "electroacoustic_simulator.presets", "electroacoustic_simulator.loudspeaker",
              "electroacoustic_simulator.array", "electroacoustic_simulator.tube103"]
+MCP = ["electroacoustic_simulator.mcp_server", "electroacoustic_simulator.mcp_server.herramientas"]
 INTERFAZ = ("streamlit", "plotly")
 
 
@@ -19,3 +20,11 @@ def _cargados(modulos: list[str]) -> list[str]:
 
 def test_services_do_not_import_the_interface():
     assert _cargados(SERVICIOS) == []
+
+
+def test_mcp_server_does_not_import_the_interface():
+    """El servidor MCP es otro adaptador sobre los mismos servicios: tampoco carga Streamlit ni Plotly."""
+    import pytest
+
+    pytest.importorskip("mcp", reason="el servidor MCP es del extra [mcp]")
+    assert _cargados([*MCP, "mcp.server"]) == []
