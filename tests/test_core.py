@@ -62,6 +62,59 @@ def test_voltage_scaling_and_warnings(pc68):
     assert any("ka = 0,5" in n for n in t.notes) and any("modos superiores" in n for n in t.notes)
 
 
+BOX_JSON = ASM_ROOT / "docs" / "resultados" / "caja_cerrada.json"
+needs_box = pytest.mark.skipif(not loudspeaker.HAS_ENCLOSURE,
+                               reason="AcousticSourceModeling instalado sin la caja cerrada (physics/enclosure.py)")
+
+
+@needs_box
+def test_box_delegates_to_closed_box(pc68):
+    """Con caja, el simulador es LoudspeakerSystem con rear=ClosedBox (aire = profundidad − forro); sin caja, nada cambia."""
+    from acoustic_source_modeling.physics.enclosure import ClosedBox, Lining
+
+    f = loudspeaker.log_frequencies(20, 4000, 60)
+    air = AirProperties.from_temperature(20.0)
+    r = loudspeaker.simulate(pc68, f, box=loudspeaker.BoxSpec(0.089, 0.089, 0.10))
+    rear = ClosedBox(0.089, 0.089, 0.10 - 0.0125, lining=Lining(0.0125, 3 * air.z0))
+    ref = LoudspeakerSystem(pc68.ts, pc68.coil, air, rear=rear).solve(f, vg=2.83, r=1.0)
+    assert np.allclose(r.ze, ref.ze) and np.allclose(r.spl_axis, ref.spl_axis())
+    assert np.allclose(r.excursion_peak, ref.excursion_peak)
+    assert r.box.air_volume_l == pytest.approx(1000 * 0.089**2 * 0.0875)
+    assert r.box.first_axial_mode_hz == pytest.approx(air.c / (2 * 0.0875))
+    assert any("modo axial" in n for n in r.notes)
+    plain = loudspeaker.simulate(pc68, f)
+    assert plain.box is None
+    assert np.array_equal(plain.ze, LoudspeakerSystem(pc68.ts, pc68.coil, air).solve(f, vg=2.83, r=1.0).ze)
+
+
+@needs_box
+@pytest.mark.skipif(not BOX_JSON.exists(), reason="AcousticSourceModeling sin docs/resultados/caja_cerrada.json")
+@pytest.mark.parametrize("depth", [0.05, 0.10, 0.20])
+def test_box_matches_published_closed_box_results(pc68, depth):
+    """Alineación y nivel en el eje de la unidad nominal igual que en caja_cerrada.json (89 mm, con forro)."""
+    pub = json.loads(BOX_JSON.read_text(encoding="utf-8"))
+    u = next(x for x in pub["unidad"] if x["lado_m"] == 0.089 and x["forro"] and x["profundidad_m"] == depth)
+    f = np.array(pub["f_denso_hz"])
+    r = loudspeaker.simulate(pc68, f, box=loudspeaker.BoxSpec(0.089, 0.089, depth))
+    assert r.box.fc == pytest.approx(u["fc_hz"], rel=1e-6)
+    assert r.box.qtc == pytest.approx(u["qtc"], rel=1e-6)
+    assert r.box.ripple_db == pytest.approx(u["rizado_db"], rel=1e-6)
+    assert r.box.air_volume_l == pytest.approx(u["volumen_aire_l"], rel=1e-9)
+    assert np.max(np.abs(r.spl_axis - np.array(u["denso"]["spl_1m_db"]))) < 1e-6
+    assert np.max(np.abs(1e3 * r.excursion_peak - np.array(u["denso"]["excursion_pico_mm"]))) < 1e-9
+
+
+@needs_box
+def test_box_validation(pc68):
+    f = np.array([100.0])
+    with pytest.raises(ValueError, match="forro"):
+        loudspeaker.simulate(pc68, f, box=loudspeaker.BoxSpec(0.089, 0.089, 0.010))
+    with pytest.raises(ValueError, match="no cabe"):
+        loudspeaker.simulate(pc68, f, box=loudspeaker.BoxSpec(0.03, 0.089, 0.10))
+    t = loudspeaker.simulate(pc68, f, tube=loudspeaker.TubeSpec(0.2065, 0.0325), box=loudspeaker.BoxSpec(0.089, 0.089, 0.1))
+    assert t.box.fc is None and t.box.qtc is None  # con tubo no se calcula la alineación
+
+
 def test_tube_103_matches_published_validation():
     ref = json.loads((ASM_ROOT / "docs" / "resultados" / "validacion_tubo_103.json").read_text(encoding="utf-8"))
     for model in ("zwikker_kosten", "sin_perdidas"):

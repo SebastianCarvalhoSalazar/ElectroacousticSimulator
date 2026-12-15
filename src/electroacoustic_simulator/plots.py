@@ -89,32 +89,45 @@ def _rgba(hex_color: str, a: float) -> str:
     return f"rgba({int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)},{a})"
 
 
-def impedance(f, ze, f_meas=None, z_meas=None, label="Modelo") -> go.Figure:
+def _ref(fig, ref, transform, hover) -> bool:
+    """Curva de comparación ``ref = (f, valores, rótulo)`` en naranja discontinuo; devuelve si se dibujó."""
+    if ref is None:
+        return False
+    _line(fig, ref[0], transform(np.asarray(ref[1])), ref[2], ORANGE, dash="dash", width=1.5, hover=hover)
+    return True
+
+
+def impedance(f, ze, f_meas=None, z_meas=None, label="Modelo", ref=None) -> go.Figure:
     fig = _base("Impedancia eléctrica |Ze|", "|Ze| [Ω]")
     if f_meas is not None:
         _line(fig, f_meas, np.abs(z_meas), "Medición (REW)", MEAS, width=3, opacity=0.85)
-    _line(fig, f, np.abs(ze), label, BLUE, width=1.5, showlegend=f_meas is not None)
+    has_ref = _ref(fig, ref, np.abs, "%{y:.3g}")
+    _line(fig, f, np.abs(ze), label, BLUE, width=1.5, showlegend=f_meas is not None or has_ref)
     return fig
 
 
-def phase(f, ze, f_meas=None, z_meas=None, label="Modelo") -> go.Figure:
+def phase(f, ze, f_meas=None, z_meas=None, label="Modelo", ref=None) -> go.Figure:
     fig = _base("Fase de Ze", "Fase [°]")
     if f_meas is not None:
         _line(fig, f_meas, np.degrees(np.angle(z_meas)), "Medición (REW)", MEAS, width=3, opacity=0.85)
-    _line(fig, f, np.degrees(np.angle(ze)), label, BLUE, width=1.5, showlegend=f_meas is not None)
+    has_ref = _ref(fig, ref, lambda z: np.degrees(np.angle(z)), "%{y:.3g}")
+    _line(fig, f, np.degrees(np.angle(ze)), label, BLUE, width=1.5, showlegend=f_meas is not None or has_ref)
     return fig
 
 
-def spl(f, level, r, vg) -> go.Figure:
-    fig = _base(f"Presión en el eje a {r:g} m, {vg:g} V RMS (pantalla infinita)", "SPL [dB re 20 µPa]")
-    _line(fig, f, level, "SPL", BLUE, showlegend=False, hover="%{y:.1f} dB")
+def spl(f, level, r, vg, label="SPL", ref=None, baffle="pantalla infinita") -> go.Figure:
+    fig = _base(f"Presión en el eje a {r:g} m, {vg:g} V RMS ({baffle})", "SPL [dB re 20 µPa]")
+    has_ref = _ref(fig, ref, lambda y: y, "%{y:.1f} dB")
+    _line(fig, f, level, label, BLUE, showlegend=has_ref, hover="%{y:.1f} dB")
     return fig
 
 
-def excursion(f, x, xmax=None) -> go.Figure:
+def excursion(f, x, xmax=None, label="Excursión", ref=None) -> go.Figure:
     fig = _base("Excursión pico del diafragma", "Excursión pico [mm]")
-    _line(fig, f, 1000 * x, "Excursión", BLUE, showlegend=False, hover="%{y:.3g} mm")
-    _log_y(fig, 1000 * np.asarray(x), None if not xmax else [1000 * xmax])
+    has_ref = _ref(fig, ref, lambda y: 1000 * y, "%{y:.3g} mm")
+    _line(fig, f, 1000 * x, label, BLUE, showlegend=has_ref, hover="%{y:.3g} mm")
+    _log_y(fig, 1000 * np.asarray(x), None if ref is None else 1000 * np.asarray(ref[1]),
+           None if not xmax else [1000 * xmax])
     if xmax:
         _hline_log(fig, 1000 * xmax, f"Xmax {1000 * xmax:g} mm")
     return fig

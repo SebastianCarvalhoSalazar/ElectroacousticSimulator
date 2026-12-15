@@ -13,6 +13,7 @@ st.markdown(
 | Altavoz de parámetros concentrados (Thiele–Small) | excursión pequeña frente a Xmax; por debajo de la ruptura modal del diafragma | Beranek & Mellow (2012), cap. 6 |
 | Bobina LR2 | modelo empírico ajustado a una medición | Beranek & Mellow (2012), cap. 6 |
 | Radiación de pistón en pantalla infinita | pantalla infinita; campo lejano para la presión en el eje (r ≫ a y r ≫ k·a²/2) | Beranek & Mellow (2012), ec. 13.101 |
+| Caja cerrada en la cara trasera (opcional, página Altavoz) | caja rectangular rígida, una por altavoz, sin fugas; pistón rígido cuadrado equivalente; forro de 12,5 mm con Rf·d = 3ρ0c tomado del libro, no medido; la cara delantera sigue en pantalla infinita; no hay medición del altavoz en caja | Beranek & Mellow (2012), cap. 7, ec. 7.12–7.15; AcousticSourceModeling `docs/caja_cerrada.md` |
 | Tubo Zwikker–Kosten | onda plana (f bajo el corte del primer modo) | Beranek & Mellow (2012), §4.22–4.23 |
 | Terminación sin pestaña de baja ka | ka < 0,5 | aproximación de baja frecuencia (la impedancia exacta de Levine–Schwinger no está implementada) |
 | Arreglo: pistones en pantalla, campo lejano de cada pistón | receptores lejos de cada altavoz; sin acoplamiento mutuo | Beranek & Mellow (2012), ec. 13.101–13.102 |
