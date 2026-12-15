@@ -3,7 +3,8 @@
 El SDK de MCP 2.3 no implementa la extensión ``io.modelcontextprotocol/tasks``; por eso el servidor expone un par
 iniciar/consultar con identificadores opacos que emite él mismo (UUID v4), como recomienda la especificación
 2026-07-28 para el estado entre llamadas ("Stateful Tools"). Los trabajos viven en la memoria del proceso: se pierden
-si el servidor se reinicia, y caducan ``VIDA_S`` segundos después de terminar.
+si el servidor se reinicia, y caducan ``VIDA_S`` segundos después de terminar. La consulta puede esperar hasta que
+el trabajo termine (con un plazo máximo), para que un agente no tenga que sondear muchas veces.
 """
 
 from __future__ import annotations
@@ -30,6 +31,12 @@ class Trabajo:
     fin: float | None = None
     resultado: Any = None
     error: str | None = None
+    listo: threading.Event = field(default_factory=threading.Event, repr=False)
+
+    def esperar(self, segundos: float) -> None:
+        """Bloquea hasta que el trabajo termine o pasen ``segundos`` (lo que ocurra antes)."""
+        if segundos > 0:
+            self.listo.wait(segundos)
 
 
 class Trabajos:
@@ -67,6 +74,7 @@ class Trabajos:
                 t.error, t.estado = f"{type(e).__name__}: {e}", "fallido"
             finally:
                 t.fin = time.time()
+                t.listo.set()
 
         threading.Thread(target=correr, name=f"trabajo-{t.id[:8]}", daemon=True).start()
         return t

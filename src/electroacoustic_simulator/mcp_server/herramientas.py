@@ -803,9 +803,9 @@ def iniciar_trayectoria(
                     Field(description="frecuencia [Hz]; la trayectoria publicada es a 1000")] = 1000,
 ) -> SalidaTrabajo:
     """Inicia en segundo plano el diseño y la evaluación de la matriz 8 × 8 en los 1080 instantes de la trayectoria
-    publicada (barridos horizontal, vertical y diagonal). Devuelve un id_trabajo para eas_consultar_trabajo. Tarda
-    ~15 s. Si ya hay uno en curso con la misma frecuencia, devuelve ese. Los trabajos viven en la memoria del servidor
-    y caducan una hora después de terminar."""
+    publicada (barridos horizontal, vertical y diagonal). Devuelve un id_trabajo para eas_consultar_trabajo, que
+    espera a que termine. Tarda ~15 s. Si ya hay uno en curso con la misma frecuencia, devuelve ese. Los trabajos
+    viven en la memoria del servidor y caducan una hora después de terminar."""
     from acoustic_beamforming.matrix import trayectoria
 
     cfg, base = _cfg_matriz()
@@ -821,15 +821,20 @@ def iniciar_trayectoria(
 def consultar_trabajo(
     id_trabajo: Annotated[str, Field(min_length=32, max_length=32, pattern="^[0-9a-f]{32}$",
                                      description="id devuelto por eas_iniciar_trayectoria")],
+    esperar_s: Annotated[int, Field(ge=0, le=60, description="segundos que la consulta espera a que el trabajo "
+                                                            "termine antes de responder; responde antes si termina. "
+                                                            "0 = responder ya")] = 30,
     response_format: FormatoRespuesta = "conciso",
 ) -> SalidaTrabajo:
     """Consulta un trabajo: estado (en_curso, completado, fallido) y progreso; al completarse, el resumen de la
-    trayectoria (contraste y error de dirección por segmento; con 'detallado', una muestra cada 30 instantes).
-    Si sigue en curso, vuelve a consultar en unos segundos."""
+    trayectoria (contraste y error de dirección por segmento con su nombre; con 'detallado', una muestra cada 30
+    instantes). Por defecto espera hasta 30 s a que termine, así que una o dos consultas bastan: no hace falta
+    sondear seguido."""
     t = TRABAJOS.obtener(id_trabajo)
     if t is None:
         raise _err(f"No existe el trabajo '{id_trabajo}' o ya caducó (se conservan {VIDA_S / 3600:g} h tras terminar; "
                    "se pierden si el servidor se reinicia). Inicia otro con eas_iniciar_trayectoria.")
+    t.esperar(float(esperar_s))
     return _salida_trabajo(t, response_format == "detallado")
 
 

@@ -301,7 +301,8 @@ def test_trajectory_job_parity_with_published_summary():
             assert a["id_trabajo"] == b["id_trabajo"] and a["estado"] in ("en_curso", "completado")
             t0 = time.time()
             while True:
-                r = await c.call_tool("eas_consultar_trabajo", {"id_trabajo": a["id_trabajo"], "response_format": "detallado"})
+                r = await c.call_tool("eas_consultar_trabajo", {"id_trabajo": a["id_trabajo"], "esperar_s": 0,
+                                                                "response_format": "detallado"})
                 if r.structured_content["estado"] != "en_curso" or time.time() - t0 > 300:
                     return r
                 await asyncio.sleep(1.0)
@@ -377,3 +378,25 @@ def test_console_script_reports_missing_sdk_cleanly():
             "from electroacoustic_simulator.mcp_server import main; raise SystemExit(main())")
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
     assert r.returncode == 2 and r.stdout == "" and "[mcp]" in r.stderr
+
+
+def test_job_query_waits_for_completion_instead_of_forcing_polling():
+    """Con la espera por defecto (30 s) una sola consulta basta para un trabajo de ~10–15 s; con esperar_s = 0
+    responde enseguida. Corrige las 23 consultas seguidas que hizo un agente en la evaluación (docs/mcp/)."""
+
+    async def run():
+        async with mcp.Client(SERVIDOR) as c:
+            a = (await c.call_tool("eas_iniciar_trayectoria", {"f_hz": 500})).structured_content
+            t0 = time.time()
+            r0 = (await c.call_tool("eas_consultar_trabajo", {"id_trabajo": a["id_trabajo"], "esperar_s": 0})).structured_content
+            t_inmediato = time.time() - t0
+            llamadas = 1
+            while True:
+                r = (await c.call_tool("eas_consultar_trabajo", {"id_trabajo": a["id_trabajo"]})).structured_content
+                llamadas += 1
+                if r["estado"] != "en_curso" or llamadas > 5:
+                    return r0, t_inmediato, r, llamadas
+
+    r0, t_inmediato, r, llamadas = asyncio.run(run())
+    assert r0["estado"] == "en_curso" and t_inmediato < 2.0
+    assert r["estado"] == "completado" and llamadas == 2
