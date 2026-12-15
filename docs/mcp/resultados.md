@@ -9,10 +9,10 @@ no la física (eso lo validan AcousticSourceModeling y AcousticBeamforming).
 | A0 Línea base | cumplido | [`linea_base.json`](linea_base.json): ASM 142, ABF 86 y ES 99 pruebas en verde antes de cambiar nada |
 | A1 Paridad de la matriz tras moverla | cumplido | ABF `tests/test_matriz_direccion.py::test_full_trajectory_parity` (1080 instantes, tolerancias fijadas antes del cambio) y `tests/test_matrix.py`; diferencia máxima con lo publicado: 0,0 en todas las claves |
 | A2 Sin duplicación | cumplido | `Matriz`, `medir`, `escalar` y compañía se definen solo en `acoustic_beamforming/matrix.py` (prueba en ABF `tests/test_matrix.py`) |
-| A3 Extra `[mcp]` limpio | cumplido | venv nuevo con solo `[mcp,dev]` (sin Streamlit ni Plotly instalados): `test_extras.py`, `test_core.py` y `test_mcp.py`, 58 pasan y 1 se omite (figuras, del extra `[app]`), con Python 3.13 y 3.10 |
+| A3 Extra `[mcp]` limpio | cumplido | venv nuevo con solo `[mcp,dev]` (sin Streamlit ni Plotly instalados): `test_extras.py`, `test_core.py` y `test_mcp.py`: 59 pasan y 1 se omite (figuras, del extra `[app]`) con Python 3.13; 58 y 1 con Python 3.10, antes de añadir la prueba de la espera |
 | A4 CI por extra | cumplido en local | trabajos `app` y `mcp` en `.github/workflows/tests.yml`; la CI remota no ha corrido (ramas sin publicar, y depende de la etiqueta `v0.2.0` de ABF) |
 | A5 Paridad de cada herramienta | cumplido | `tests/test_mcp.py`: caja (rel 1e-6), banco (rel 1e-6), diseño con y sin Xmax (1e-6), FIR (1e-4), matriz a 250, 1000 y 3150 Hz con su lóbulo de rejilla (1e-6) y resumen de la trayectoria (1e-6) |
-| A6 Contrato | cumplido | `tests/test_mcp.py`: 39 pruebas en verde (orden de `tools/list`, esquemas estrictos, valores por defecto, `outputSchema`, errores, stdio) |
+| A6 Contrato | cumplido | `tests/test_mcp.py`: 39 pruebas en verde; suite completa de ES, 140 (orden de `tools/list`, esquemas estrictos, valores por defecto, `outputSchema`, errores, stdio) |
 | A7 Inspector | cumplido | [`inspector.json`](inspector.json): `tools/list --strict` sin hallazgos (código 0); una llamada por herramienta |
 | A8 Tiempos | cumplido | [`tiempos.json`](tiempos.json): sobrecoste entre −0,03 y +0,02 s (límite: 10 % + 50 ms) |
 | A9 Evaluación con agente | hecho | 10 preguntas: 9/10; 3 reservadas: 3/3 (ver abajo) |
