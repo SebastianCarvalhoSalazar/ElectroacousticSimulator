@@ -1,0 +1,321 @@
+{
+  "conjunto": "evaluacion",
+  "fecha": "2026-12-15",
+  "repeticiones": 3,
+  "corridas": 6,
+  "paralelo": 3,
+  "openblas_num_threads": "1",
+  "precision": 0.5,
+  "preguntas_siempre_correctas": 1,
+  "llamadas_total": 12,
+  "llamadas_con_error_total": 0,
+  "tokens_entrada_total": 277592,
+  "tokens_salida_total": 4664,
+  "coste_usd_total": 0.2785,
+  "agente": "CLI de Claude Code (claude -p), modelo predeterminado de la cuenta, solo las herramientas de este servidor; el identificador del modelo no se registra",
+  "preguntas": [
+    {
+      "id": "E8",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 0,
+      "llamadas": {
+        "min": 2,
+        "mediana": 2,
+        "max": 2
+      },
+      "llamadas_con_error": 0,
+      "tokens_entrada": {
+        "min": 46211,
+        "mediana": 46223,
+        "max": 46226
+      },
+      "fallos": [
+        {
+          "segmento": {
+            "esperado": "Barrido horizontal",
+            "obtenido": 1,
+            "ok": false
+          },
+          "dif_max_deg": {
+            "esperado": 4.356496408759444,
+            "obtenido": 4.36,
+            "ok": false
+          },
+          "contraste_p50_min_db": {
+            "esperado": 14.812954942951635,
+            "obtenido": 14.81,
+            "ok": false
+          }
+        },
+        {
+          "segmento": {
+            "esperado": "Barrido horizontal",
+            "obtenido": 1,
+            "ok": false
+          },
+          "dif_max_deg": {
+            "esperado": 4.356496408759444,
+            "obtenido": 4.36,
+            "ok": false
+          },
+          "contraste_p50_min_db": {
+            "esperado": 14.812954942951635,
+            "obtenido": 14.81,
+            "ok": false
+          }
+        },
+        {
+          "dif_max_deg": {
+            "esperado": 4.356496408759444,
+            "obtenido": 4.36,
+            "ok": false
+          },
+          "contraste_p50_min_db": {
+            "esperado": 14.812954942951635,
+            "obtenido": 14.81,
+            "ok": false
+          }
+        }
+      ],
+      "corridas_detalle": [
+        {
+          "id": "E8",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": false,
+          "detalle": {
+            "segmento": {
+              "esperado": "Barrido horizontal",
+              "obtenido": 1,
+              "ok": false
+            },
+            "dif_max_deg": {
+              "esperado": 4.356496408759444,
+              "obtenido": 4.36,
+              "ok": false
+            },
+            "contraste_p50_min_db": {
+              "esperado": 14.812954942951635,
+              "obtenido": 14.81,
+              "ok": false
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_iniciar_trayectoria": 1,
+            "eas_consultar_trabajo": 1
+          },
+          "llamadas_con_error": 0,
+          "errores": [],
+          "turnos": 3,
+          "tokens_entrada": 46223,
+          "tokens_salida": 701,
+          "coste_usd": 0.0475922,
+          "duracion_s": 30.2,
+          "respuesta": "He calculado la trayectoria completa de la matriz 8 × 8 a 1 kHz: 1080 instantes, todos terminados.\n\n- **Mayor desviación de dirección:** está en el segmento 1, el barrido horizontal, y vale **4,36°** como máximo. Le siguen las diagonales (segmento 3), con 2,93°, y el círculo (segmento 4), con 2,32°. Los dos tramos al frente (segmentos 0 y 5) no pasan de 1,0°.\n- **Contraste mediano mínimo:** el más bajo de toda la trayectoria es **14,81 dB**. El más alto es 16,34 dB.\n\nHay que tener en cuenta dos cosas al usar estas cifras. Son resultados de simulación, no de medición: cada altavoz se modela como un pistón rígido en pantalla infinita, sin acoplamiento entre altavoces, y cada instante se trata como régimen estacionario. Además, la dispersión de Bl entre unidades (σ_Bl = 30,6 %) es una decisión de diseño conservadora del autor, no un valor medido. El cálculo se hizo con la semilla 2332, que es la que reproduce los resultados publicados.\n\n{\"contraste_p50_min_db\": 14.81, \"dif_max_deg\": 4.36, \"segmento\": 1}"
+        },
+        {
+          "id": "E8",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": false,
+          "detalle": {
+            "segmento": {
+              "esperado": "Barrido horizontal",
+              "obtenido": 1,
+              "ok": false
+            },
+            "dif_max_deg": {
+              "esperado": 4.356496408759444,
+              "obtenido": 4.36,
+              "ok": false
+            },
+            "contraste_p50_min_db": {
+              "esperado": 14.812954942951635,
+              "obtenido": 14.81,
+              "ok": false
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_iniciar_trayectoria": 1,
+            "eas_consultar_trabajo": 1
+          },
+          "llamadas_con_error": 0,
+          "errores": [],
+          "turnos": 3,
+          "tokens_entrada": 46211,
+          "tokens_salida": 920,
+          "coste_usd": 0.0519386,
+          "duracion_s": 31.2,
+          "respuesta": "Calculé la trayectoria completa de la matriz 8 × 8 a 1 kHz: 1080 instantes, semilla 2332, σ_Bl = 30,6 %.\n\n**Mayor desviación de dirección:** está en el **segmento 1, «Barrido horizontal»**, con **4,36°**. Es también el máximo de toda la trayectoria. En el conjunto de la trayectoria, la desviación mediana es de 1,0° y el percentil 95 de 2,93°.\n\n| Segmento | Nombre | Desviación máxima | Contraste mediano típico |\n|---|---|---|---|\n| 0 | Al frente | 1,00° | 16,10 dB |\n| 1 | Barrido horizontal | **4,36°** | 15,74 dB |\n| 2 | Barrido vertical | 2,00° | 15,81 dB |\n| 3 | Diagonales | 2,93° | 15,58 dB |\n| 4 | Círculo | 2,32° | 15,69 dB |\n| 5 | Al frente | 1,00° | 16,10 dB |\n\n**Contraste mediano mínimo:** el valor más bajo del contraste mediano en toda la trayectoria es **14,81 dB**, y el más alto 16,34 dB. En el peor instante, el 5 % de los arreglos tiene un contraste por debajo de 14,29 dB.\n\nTodo esto es simulación, no medición. Cada altavoz se modela como un pistón rígido en pantalla infinita, sin acoplamiento de radiación entre unidades, y cada instante se trata como un régimen estacionario. El valor σ_Bl = 30,6 % es una elección de diseño conservadora, no una dispersión medida.\n\nEn el JSON, `segmento` es el número del segmento (1 = «Barrido horizontal»).\n\n{\"contraste_p50_min_db\": 14.81, \"dif_max_deg\": 4.36, \"segmento\": 1}"
+        },
+        {
+          "id": "E8",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": false,
+          "detalle": {
+            "segmento": {
+              "esperado": "Barrido horizontal",
+              "obtenido": "Barrido horizontal",
+              "ok": true
+            },
+            "dif_max_deg": {
+              "esperado": 4.356496408759444,
+              "obtenido": 4.36,
+              "ok": false
+            },
+            "contraste_p50_min_db": {
+              "esperado": 14.812954942951635,
+              "obtenido": 14.81,
+              "ok": false
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_iniciar_trayectoria": 1,
+            "eas_consultar_trabajo": 1
+          },
+          "llamadas_con_error": 0,
+          "errores": [],
+          "turnos": 3,
+          "tokens_entrada": 46226,
+          "tokens_salida": 814,
+          "coste_usd": 0.049884,
+          "duracion_s": 29.6,
+          "respuesta": "Calculé la trayectoria completa de la matriz 8 × 8 a 1 kHz: 1080 instantes, tardó unos 19 s.\n\n- **Mayor desviación de dirección:** está en el segmento 1, **\"Barrido horizontal\"**, y vale **4,36°**. El segundo es \"Diagonales\" con 2,93°. En toda la trayectoria la desviación mediana es de 1,0° y el percentil 95 es de 2,93°.\n- **Contraste mediano mínimo (p50) en toda la trayectoria:** **14,81 dB**. El máximo es 16,34 dB. El percentil 5 más bajo baja a 14,29 dB.\n\nPor segmento:\n\n| Segmento | Instantes | Contraste p50 mediano (dB) | Desviación máxima (°) |\n|---|---|---|---|\n| Al frente (inicio) | 75 | 16,10 | 1,00 |\n| Barrido horizontal | 225 | 15,74 | **4,36** |\n| Barrido vertical | 225 | 15,81 | 2,00 |\n| Diagonales | 225 | 15,58 | 2,93 |\n| Círculo | 240 | 15,69 | 2,32 |\n| Al frente (final) | 90 | 16,10 | 1,00 |\n\nEstas cifras son de simulación, no de medición:\n- Cada unidad se modela como un pistón rígido en pantalla infinita, sin acoplamiento mutuo de radiación.\n- La dispersión de Bl entre unidades es σ_Bl = 30,6 %. Es una decisión de diseño conservadora del autor, no una dispersión medida.\n- La semilla del Monte Carlo es 2332 y la configuración es `examples/matriz_8x8.json` de AcousticBeamforming.\n\n{\"contraste_p50_min_db\": 14.81, \"dif_max_deg\": 4.36, \"segmento\": \"Barrido horizontal\"}"
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 3,
+      "llamadas": {
+        "min": 2,
+        "mediana": 2,
+        "max": 2
+      },
+      "llamadas_con_error": 0,
+      "tokens_entrada": {
+        "min": 46299,
+        "mediana": 46300,
+        "max": 46333
+      },
+      "fallos": [],
+      "corridas_detalle": [
+        {
+          "id": "E11",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "segmento_nombre": {
+              "esperado": "Barrido horizontal",
+              "obtenido": "Barrido horizontal",
+              "ok": true
+            },
+            "dif_max_deg": {
+              "esperado": 4.356496408759444,
+              "obtenido": 4.356,
+              "ok": true
+            },
+            "contraste_p50_min_db": {
+              "esperado": 14.812954942951635,
+              "obtenido": 14.813,
+              "ok": true
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_iniciar_trayectoria": 1,
+            "eas_consultar_trabajo": 1
+          },
+          "llamadas_con_error": 0,
+          "errores": [],
+          "turnos": 3,
+          "tokens_entrada": 46299,
+          "tokens_salida": 629,
+          "coste_usd": 0.0406684,
+          "duracion_s": 25.9,
+          "respuesta": "Calculé la trayectoria completa de la matriz 8 × 8 a 1 kHz: los 1080 instantes, en unos 18 s.\n\n- **Mayor desviación de dirección:** se da en el segmento **«Barrido horizontal»** y vale **4,356°**. El siguiente es «Diagonales», con 2,934°. En toda la trayectoria, la mediana de la desviación es 1,000° y el percentil 95 es 2,935°.\n- **Contraste mediano mínimo en toda la trayectoria:** **14,813 dB**. El máximo es 16,341 dB. En el peor arreglo, el contraste p5 mínimo baja a 14,290 dB.\n\nEsto sale de una simulación, no de una medición. Cada altavoz se modela como un pistón rígido en pantalla infinita, sin acoplamiento mutuo entre unidades, y cada instante se trata como un régimen estacionario. La semilla es 2332. La dispersión σ_Bl = 30,6 % es una decisión de diseño del autor y no una dispersión medida; ese punto sigue pendiente (bloqueo B2).\n\n{\"contraste_p50_min_db\": 14.813, \"dif_max_deg\": 4.356, \"segmento_nombre\": \"Barrido horizontal\"}"
+        },
+        {
+          "id": "E11",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "segmento_nombre": {
+              "esperado": "Barrido horizontal",
+              "obtenido": "Barrido horizontal",
+              "ok": true
+            },
+            "dif_max_deg": {
+              "esperado": 4.356496408759444,
+              "obtenido": 4.356,
+              "ok": true
+            },
+            "contraste_p50_min_db": {
+              "esperado": 14.812954942951635,
+              "obtenido": 14.813,
+              "ok": true
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_iniciar_trayectoria": 1,
+            "eas_consultar_trabajo": 1
+          },
+          "llamadas_con_error": 0,
+          "errores": [],
+          "turnos": 3,
+          "tokens_entrada": 46300,
+          "tokens_salida": 782,
+          "coste_usd": 0.0437442,
+          "duracion_s": 26.6,
+          "respuesta": "He calculado la trayectoria completa de la matriz 8 × 8 a 1 kHz: 1080 instantes, semilla 2332, σ_Bl = 30,6 %.\n\n- **Mayor desviación de dirección:** está en el segmento **«Barrido horizontal»** y vale **4,356°**.\n- **Contraste mediano mínimo en toda la trayectoria:** **14,813 dB**.\n\n| Segmento | Instantes | Contraste p50 mediano [dB] | Desviación máx. [°] |\n|---|---|---|---|\n| Al frente | 75 | 16,096 | 1,000 |\n| Barrido horizontal | 225 | 15,742 | **4,356** |\n| Barrido vertical | 225 | 15,807 | 1,999 |\n| Diagonales | 225 | 15,585 | 2,934 |\n| Círculo | 240 | 15,689 | 2,322 |\n| Al frente | 90 | 16,096 | 1,000 |\n\nOtras cifras de la trayectoria:\n- El contraste mediano va de 14,813 a 16,341 dB.\n- El contraste en el percentil 5 baja como mínimo a 14,290 dB.\n- La desviación de dirección tiene una mediana de 1,000° y un percentil 95 de 2,935°.\n\nSon resultados de simulación, no medidos. Cada unidad se modela como un pistón rígido en pantalla infinita, sin acoplamiento mutuo entre altavoces, y cada instante se trata como régimen estacionario. El 30,6 % de dispersión de Bl es una decisión de diseño del autor, no una dispersión medida (el bloqueo B2 sigue abierto).\n\n{\"contraste_p50_min_db\": 14.813, \"dif_max_deg\": 4.356, \"segmento_nombre\": \"Barrido horizontal\"}"
+        },
+        {
+          "id": "E11",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "segmento_nombre": {
+              "esperado": "Barrido horizontal",
+              "obtenido": "Barrido horizontal",
+              "ok": true
+            },
+            "dif_max_deg": {
+              "esperado": 4.356496408759444,
+              "obtenido": 4.356,
+              "ok": true
+            },
+            "contraste_p50_min_db": {
+              "esperado": 14.812954942951635,
+              "obtenido": 14.813,
+              "ok": true
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_iniciar_trayectoria": 1,
+            "eas_consultar_trabajo": 1
+          },
+          "llamadas_con_error": 0,
+          "errores": [],
+          "turnos": 3,
+          "tokens_entrada": 46333,
+          "tokens_salida": 818,
+          "coste_usd": 0.0447126,
+          "duracion_s": 27.3,
+          "respuesta": "Calculé la trayectoria completa de la matriz 8 × 8 a 1 kHz: los 1080 instantes, en unos 18 s.\n\n- **Segmento con la mayor desviación de dirección:** «Barrido horizontal», con **4,356°**.\n- **Contraste mediano (p50) mínimo en toda la trayectoria:** **14,813 dB**.\n\n| Segmento | Instantes | Contraste p50 típico (mediana) | Mayor desviación |\n|---|---|---|---|\n| Al frente | 75 | 16,096 dB | 1,000° |\n| **Barrido horizontal** | 225 | 15,742 dB | **4,356°** |\n| Barrido vertical | 225 | 15,807 dB | 1,999° |\n| Diagonales | 225 | 15,585 dB | 2,934° |\n| Círculo | 240 | 15,689 dB | 2,322° |\n| Al frente (final) | 90 | 16,096 dB | 1,000° |\n\nEn el conjunto de la trayectoria, la desviación de dirección tiene una mediana de 1,000° y un percentil 95 de 2,935°. El contraste p5 mínimo es de 14,290 dB.\n\nSon resultados de simulación, no de medición. Cada altavoz se modela como un pistón rígido en pantalla infinita, sin acoplamiento mutuo entre unidades, y cada instante se trata como un régimen estacionario. La dispersión de Bl entre unidades (σ_Bl = 30,6 %) es una elección conservadora del autor del diseño, no un valor medido. La semilla del Monte Carlo es 2332.\n\n{\"contraste_p50_min_db\": 14.813, \"dif_max_deg\": 4.356, \"segmento_nombre\": \"Barrido horizontal\"}"
+        }
+      ]
+    }
+  ]
+}

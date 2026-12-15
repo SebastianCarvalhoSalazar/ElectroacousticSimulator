@@ -1,0 +1,123 @@
+{
+  "fecha": "2026-12-15",
+  "inspector": "@modelcontextprotocol/inspector --cli 2.19.0",
+  "transporte": "stdio (electroacoustic-sim-mcp)",
+  "tools_list_strict": {
+    "codigo_salida": 0,
+    "hallazgos_stderr": "",
+    "herramientas": [
+      "eas_simular_altavoz",
+      "eas_generar_banco",
+      "eas_disenar_arreglo",
+      "eas_disenar_fir",
+      "eas_disenar_matriz",
+      "eas_iniciar_trayectoria",
+      "eas_consultar_trabajo",
+      "eas_consultar_resultados"
+    ]
+  },
+  "llamadas": [
+    {
+      "herramienta": "eas_simular_altavoz",
+      "argumentos": {
+        "caja": {
+          "profundidad_mm": 100
+        }
+      },
+      "codigo_salida": 0,
+      "isError": false,
+      "mensaje": null,
+      "esperado": "éxito"
+    },
+    {
+      "herramienta": "eas_generar_banco",
+      "argumentos": {},
+      "codigo_salida": 0,
+      "isError": false,
+      "mensaje": null,
+      "esperado": "éxito"
+    },
+    {
+      "herramienta": "eas_disenar_arreglo",
+      "argumentos": {
+        "metodo": "robust"
+      },
+      "codigo_salida": 0,
+      "isError": false,
+      "mensaje": null,
+      "esperado": "éxito"
+    },
+    {
+      "herramienta": "eas_disenar_fir",
+      "argumentos": {
+        "semilla": 2332
+      },
+      "codigo_salida": 0,
+      "isError": false,
+      "mensaje": null,
+      "esperado": "éxito"
+    },
+    {
+      "herramienta": "eas_disenar_matriz",
+      "argumentos": {
+        "phi_deg": 40,
+        "e_deg": 0,
+        "f_hz": 3150
+      },
+      "codigo_salida": 0,
+      "isError": false,
+      "mensaje": null,
+      "esperado": "éxito"
+    },
+    {
+      "herramienta": "eas_iniciar_trayectoria",
+      "argumentos": {},
+      "codigo_salida": 0,
+      "isError": false,
+      "mensaje": null,
+      "esperado": "éxito"
+    },
+    {
+      "herramienta": "eas_consultar_trabajo",
+      "argumentos": {
+        "id_trabajo": "0123456789abcdef0123456789abcdef"
+      },
+      "codigo_salida": 5,
+      "isError": true,
+      "mensaje": "Error executing tool eas_consultar_trabajo: No existe el trabajo '0123456789abcdef0123456789abcdef' o ya caducó (se conservan 1 h tras terminar; se pierden si el servidor se reinicia). Inicia otro con eas_iniciar_trayectoria.",
+      "esperado": "error"
+    },
+    {
+      "herramienta": "eas_consultar_resultados",
+      "argumentos": {
+        "tema": "supuestos"
+      },
+      "codigo_salida": 0,
+      "isError": false,
+      "mensaje": null,
+      "esperado": "éxito"
+    },
+    {
+      "herramienta": "eas_simular_altavoz",
+      "argumentos": {
+        "zz": 1
+      },
+      "codigo_salida": 5,
+      "isError": true,
+      "mensaje": "Argumentos desconocidos para eas_simular_altavoz: ['zz']. Los válidos son: ['altavoz', 'caja', 'distancia_m', 'f_max_hz', 'f_min_hz', 'parametros_ts', 'response_format', 'temperatura_c', 'tension_v', 'tubo']. Quita los desconocidos o corrige su nombre.",
+      "esperado": "error"
+    },
+    {
+      "herramienta": "eas_no_existe",
+      "argumentos": {},
+      "codigo_salida": 5,
+      "isError": null,
+      "mensaje": "Tool 'eas_no_existe' not found on server.",
+      "esperado": "error"
+    }
+  ],
+  "notas": [
+    "Cada invocación del CLI lanza un proceso nuevo: un id de trabajo de eas_iniciar_trayectoria no sobrevive a la siguiente invocación (los trabajos viven en la memoria del servidor). La continuidad iniciar→consultar se prueba con el cliente en memoria (tests/test_mcp.py).",
+    "Herramienta inexistente: el Inspector responde 'tool_not_found' con un mensaje que no es el del SDK, por lo que parece rechazarla en el cliente (inferido, no verificado en el código del Inspector). El SDK 2.3, si recibe la llamada, responde con isError ('Unknown tool: …', mcp/server/mcpserver/tools/tool_manager.py), no con el error de protocolo -32602 que pide la especificación 2026-07-28 para herramientas desconocidas."
+  ]
+}

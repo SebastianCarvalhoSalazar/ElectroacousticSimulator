@@ -31,7 +31,7 @@ Three repositories form one electroacoustic simulation chain. Each can be used o
 flowchart LR
   ASM["<b>AcousticSourceModeling</b><br/>loudspeaker and duct physics,<br/>validated against measurements"]
   ABF["<b>AcousticBeamforming</b><br/>sound-zone filter design,<br/>robust to unit-to-unit variability"]
-  SIM["<b>ElectroacousticSimulator</b><br/>interactive web app"]
+  SIM["<b>ElectroacousticSimulator</b><br/>interactive web app<br/>and MCP server for agents"]
   ASM -- "source bank file (.npz v1)" --> ABF
   ASM -- "Python API" --> SIM
   ABF -- "Python API" --> SIM
@@ -40,8 +40,8 @@ flowchart LR
 | Repository | Role | Depends on |
 |---|---|---|
 | [AcousticSourceModeling](https://github.com/SebastianCarvalhoSalazar/AcousticSourceModeling) | Physics: Thiele–Small loudspeaker with LR2 voice coil, piston radiation, lossy ducts (Zwikker–Kosten), Thévenin sources, Monte Carlo source banks | NumPy, SciPy |
-| [AcousticBeamforming](https://github.com/SebastianCarvalhoSalazar/AcousticBeamforming) | Array processing: pressure matching (robust, Tikhonov, `pinv`), acoustic contrast control, array design tool, implementable FIR filters | NumPy, SciPy; reads source banks written by AcousticSourceModeling (file contract, no import) |
-| [ElectroacousticSimulator](https://github.com/SebastianCarvalhoSalazar/ElectroacousticSimulator) | Visualizer: runs both packages and plots their results next to the measurements | both packages, Streamlit, Plotly |
+| [AcousticBeamforming](https://github.com/SebastianCarvalhoSalazar/AcousticBeamforming) | Array processing: pressure matching (robust, Tikhonov, `pinv`), acoustic contrast control, array design tool, implementable FIR filters, steerable 8 × 8 planar matrix | NumPy, SciPy; reads source banks written by AcousticSourceModeling (file contract, no import) |
+| [ElectroacousticSimulator](https://github.com/SebastianCarvalhoSalazar/ElectroacousticSimulator) | Visualizer and MCP server: runs both packages, plots their results next to the measurements and exposes the same simulations as MCP tools for agents | both packages; optional extras: Streamlit and Plotly (`[app]`), MCP Python SDK (`[mcp]`) |
 
 The source-bank contract is specified in `docs/integracion.md`, identical in AcousticSourceModeling and AcousticBeamforming.
 <!-- ecosystem:end -->
@@ -54,12 +54,26 @@ banks used for validation live there:
 ```bash
 git clone https://github.com/SebastianCarvalhoSalazar/AcousticSourceModeling deps/AcousticSourceModeling
 git clone https://github.com/SebastianCarvalhoSalazar/AcousticBeamforming deps/AcousticBeamforming
+git -C deps/AcousticBeamforming checkout v0.2.1   # public matrix API (since v0.2.0)
 python -m pip install -e deps/AcousticSourceModeling -e deps/AcousticBeamforming
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[app,dev]"
 
 electroacoustic-sim          # opens the app at http://localhost:8501
 python -m pytest -q          # physics consistency + headless app smoke tests
 ```
+
+The simulation services (`presets`, `loudspeaker`, `array`, `tube103`) depend only on NumPy, SciPy
+and the two base packages. The interface is optional and comes in extras:
+
+| Extra | Installs | For |
+|---|---|---|
+| `[app]` | Streamlit, Plotly | the visualizer (`electroacoustic-sim`); without it the command says which extra is missing |
+| `[mcp]` | MCP Python SDK 2.x | the MCP server (see below); it does not install or load Streamlit or Plotly |
+| `[animacion]` | Matplotlib, PyVista, VTK, colorcet, Pillow | the animations |
+| `[dev]` | pytest | the tests |
+
+`python -m pip install -e ".[mcp,dev]"` and `python -m pytest -q tests/test_extras.py tests/test_core.py tests/test_mcp.py`
+check the services and the MCP server without Streamlit or Plotly; the CI runs one job per extra.
 
 The animations need extra packages and `ffmpeg`:
 
@@ -70,6 +84,49 @@ python -m electroacoustic_simulator.animacion.pro.render   # 3D animation, 1080p
 python -m electroacoustic_simulator.animacion.pro.render --idioma en   # the same, English captions
 python -m electroacoustic_simulator.animacion.matriz.render   # steerable-beam animation, Spanish and English
 ```
+
+## MCP server
+
+The same services are also exposed as an [MCP](https://modelcontextprotocol.io) server, for agents. It is a
+second adapter next to the app: it calls `loudspeaker`, `array` and `acoustic_beamforming.matrix`, needs the
+`[mcp]` extra and the two base repositories installed in editable mode (as above, with AcousticBeamforming at
+`v0.2.0` or later; the CI pins `v0.2.1`), and does not load Streamlit or Plotly. It speaks stdio and logs only to stderr.
+
+```bash
+python -m pip install -e ".[mcp]"
+electroacoustic-sim-mcp            # or: python -m electroacoustic_simulator.mcp_server
+```
+
+Connecting a client (`eas` is just the local name the client gives the server):
+
+- Claude Code: `claude mcp add eas -- electroacoustic-sim-mcp`, then `claude mcp list` should list
+  `eas` as Connected. Add `-s project` to write a shared `.mcp.json` instead
+  (Claude Code asks each user to approve it).
+- Clients that read an `mcpServers` file, such as Claude Desktop's `claude_desktop_config.json`:
+  `{"mcpServers": {"eas": {"command": "/absolute/path/to/electroacoustic-sim-mcp", "args": []}}}`. Use the
+  absolute path that `which electroacoustic-sim-mcp` prints inside the environment where the package is installed,
+  and fully restart the client after editing the file ([official guide](https://modelcontextprotocol.io/docs/develop/connect-local-servers)).
+- Several servers on one machine (for example, parallel agents): add `"env": {"OPENBLAS_NUM_THREADS": "1"}` to each
+  server entry. By default each server uses every core in OpenBLAS; with three at once on 4 cores the trajectory went
+  from about 14 s to over 17 min, and with one thread each it took about 20 s ([`docs/mcp/resultados.md`](docs/mcp/resultados.md)).
+
+| Tool | Does |
+|---|---|
+| `eas_simular_altavoz` | catalog (PC68-4, Peerless) or parametric loudspeaker, in a baffle, with a front tube or a closed back box |
+| `eas_generar_banco` | Monte Carlo bank of units with parameter spread (σ_Bl chosen; other σ from the thesis, unverified) |
+| `eas_disenar_arreglo` | robust (or Tikhonov, pseudo-inverse, ACC) line-array design, evaluated on unused arrays |
+| `eas_disenar_fir` | robust FIR filters, checked against the ideal design, with the Xmax-limited maximum input |
+| `eas_disenar_matriz` | 8 × 8 planar matrix steered to (φ, e): contrast, Xmax and grating lobes |
+| `eas_iniciar_trayectoria`, `eas_consultar_trabajo` | the 1080-instant trajectory as a background job (start, then poll) |
+| `eas_consultar_resultados` | published results and the assumptions, read verbatim |
+
+Inputs are strict JSON Schemas with units, ranges and the app's defaults. Every result carries the assumptions,
+validity range, parameter provenance (for example, σ_Bl = 30.6 % is a design decision, not a measured spread),
+the seed and the warnings; `response_format` is `conciso` (default) or `detallado`, and no tool returns large
+arrays. The Python SDK 2.3 does not implement the Tasks extension, so the trajectory uses a start/poll pair with
+server-issued ids that live in the server's memory for one hour after the job ends. The 3D rendering is not
+exposed. Validation (parity with the published results, schemas, MCP Inspector, timings and an agent
+evaluation) is in [`docs/mcp/`](docs/mcp/).
 
 ## Walkthrough
 

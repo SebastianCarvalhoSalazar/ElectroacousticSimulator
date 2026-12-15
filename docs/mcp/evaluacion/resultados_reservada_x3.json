@@ -1,0 +1,382 @@
+{
+  "conjunto": "reservada",
+  "fecha": "2026-12-15",
+  "repeticiones": 3,
+  "corridas": 9,
+  "precision": 1.0,
+  "preguntas_siempre_correctas": 3,
+  "llamadas_total": 9,
+  "llamadas_con_error_total": 0,
+  "tokens_entrada_total": 286327,
+  "tokens_salida_total": 10690,
+  "coste_usd_total": 0.5251,
+  "agente": "CLI de Claude Code (claude -p), modelo predeterminado de la cuenta, solo las herramientas de este servidor; el identificador del modelo no se registra",
+  "preguntas": [
+    {
+      "id": "R1",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 3,
+      "llamadas": {
+        "min": 1,
+        "mediana": 1,
+        "max": 1
+      },
+      "llamadas_con_error": 0,
+      "tokens_entrada": {
+        "min": 30271,
+        "mediana": 30277,
+        "max": 30277
+      },
+      "fallos": [],
+      "corridas_detalle": [
+        {
+          "id": "R1",
+          "conjunto": "reservada",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "supera_xmax": {
+              "esperado": true,
+              "obtenido": true,
+              "ok": true
+            },
+            "excursion_max_mm": {
+              "esperado": 2.135158308788345,
+              "obtenido": 2.135,
+              "ok": true
+            },
+            "f_excursion_max_hz": {
+              "esperado": 71.14519726028738,
+              "obtenido": 71.1,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_simular_altavoz": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 30271,
+          "tokens_salida": 1132,
+          "coste_usd": 0.047484,
+          "duracion_s": 13.6,
+          "respuesta": "rless TA6FD00-04 en pantalla infinita a 2,83 V llega a una excursión máxima de unos **2,14 mm a unos 71 Hz**. Su Xmax es de 1,0 mm, así que la duplica de sobra.\n\n| Magnitud | Valor |\n|---|---|\n| Excursión máxima | 2,14 mm a 71,1 Hz |\n| Xmax (datasheet) | 1,0 mm |\n| fs / Qts | 139,7 Hz / 0,82 |\n| Impedancia máxima | 12,0 Ω a 138,6 Hz |\n| SPL a 1 m | 84,6 dB máx. (275 Hz); 84,4 dB a 1 kHz |\n\nLa excursión máxima cae por debajo de fs. A esas frecuencias manda la suspensión, así que la excursión tiende al valor de baja frecuencia Bl·V·√2·Cms/Re ≈ 2,06 mm. Con Qts = 0,82 hay un pequeño pico por encima de ese valor, y por eso sale 2,14 mm a 71 Hz. Ese valor de 2,06 mm me sale tomando la excursión como valor de pico.\n\n**Cómo leer estas cifras:**\n- **Es una simulación, no una medida.** Usa un modelo de parámetros concentrados (Thiele–Small) con un pistón de dos caras en pantalla infinita. Los parámetros vienen del datasheet de Tymphany transcrito en la tesis, y Rms sale del código de 2020. No hay medición del altavoz.\n- **El 2,14 mm sale de extrapolar el modelo lineal.** El modelo solo es válido con excursiones pequeñas frente a Xmax. Por encima de 1 mm, Bl y Cms dejan de ser constantes, y el altavoz real distorsionaría y comprimiría antes de llegar a ese valor.\n- **Cómo evitarlo:** habría que reducir la tensión aproximadamente a la mitad (unos 1,3 V) o usar un filtro paso alto por encima de unos 150–200 Hz.\n\n{\"excursion_max_mm\": 2.135, \"f_excursion_max_hz\": 71.1, \"supera_xmax\": true}"
+        },
+        {
+          "id": "R1",
+          "conjunto": "reservada",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "supera_xmax": {
+              "esperado": true,
+              "obtenido": true,
+              "ok": true
+            },
+            "excursion_max_mm": {
+              "esperado": 2.135158308788345,
+              "obtenido": 2.135,
+              "ok": true
+            },
+            "f_excursion_max_hz": {
+              "esperado": 71.14519726028738,
+              "obtenido": 71.1,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_simular_altavoz": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 30277,
+          "tokens_salida": 812,
+          "coste_usd": 0.0411086,
+          "duracion_s": 10.8,
+          "respuesta": "Sí, supera su Xmax. La excursión máxima es de unos **2,14 mm** (pico) a unos **71 Hz**, aproximadamente el doble del Xmax de 1,0 mm del datasheet.\n\nCondiciones de la simulación: pantalla infinita con las dos caras radiando, 2,83 V, sin caja ni tubo, de 10 Hz a 20 kHz y a 20 °C.\n\n| Magnitud | Valor |\n|---|---|\n| Excursión máxima | 2,14 mm a 71 Hz |\n| Xmax | 1,0 mm |\n| Impedancia máxima | 12,0 Ω a 139 Hz |\n| SPL máximo a 1 m | 84,6 dB a 275 Hz |\n| SPL a 1 kHz | 84,4 dB |\n\nParámetros derivados: fs ≈ 140 Hz, Qts ≈ 0,82, Qes ≈ 1,15, Qms ≈ 2,93 y Vas ≈ 0,30 L.\n\n**Límites del resultado:**\n- Es una simulación con un modelo lineal de parámetros concentrados (Thiele–Small) y un pistón rígido. No es una medición.\n- Los parámetros salen del datasheet de Tymphany transcrito en la tesis, y Rms del código de 2020.\n- El propio simulador advierte que, como la excursión pasa de Xmax, el modelo lineal deja de valer ahí. El valor de 2,14 mm indica que el altavoz se sale de su zona lineal, pero no es la excursión exacta que tendría el altavoz real.\n- Para no pasar de Xmax a 2,83 V habría que filtrar con un paso alto por debajo de fs, más o menos, o bajar la tensión.\n\n{\"excursion_max_mm\": 2.135, \"f_excursion_max_hz\": 71.1, \"supera_xmax\": true}"
+        },
+        {
+          "id": "R1",
+          "conjunto": "reservada",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "supera_xmax": {
+              "esperado": true,
+              "obtenido": true,
+              "ok": true
+            },
+            "excursion_max_mm": {
+              "esperado": 2.135158308788345,
+              "obtenido": 2.135,
+              "ok": true
+            },
+            "f_excursion_max_hz": {
+              "esperado": 71.14519726028738,
+              "obtenido": 71.1,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_simular_altavoz": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 30277,
+          "tokens_salida": 1109,
+          "coste_usd": 0.047048599999999996,
+          "duracion_s": 13.5,
+          "respuesta": "Sí, **supera su Xmax**. Hice una sola simulación: el Peerless TA6FD00-04 con sus parámetros de datasheet, a 2,83 V, en pantalla infinita y sin caja ni tubo.\n\n- **Excursión máxima: 2,14 mm a unos 71 Hz**, que es más del doble de su Xmax de 1,0 mm.\n- Ese pico está por debajo de su resonancia (fs ≈ 140 Hz), donde la impedancia alcanza su máximo de 12,0 Ω. Ocurre porque la amortiguación es baja (Qts ≈ 0,82).\n\nEsta cifra hay que tomarla con cautela:\n- **Es una simulación, no una medición.** El modelo usa los parámetros del datasheet tal como están transcritos en la tesis, y Rms sale del código de 2020. Ninguno se ha medido.\n- **El valor exacto de 2,14 mm no es fiable.** El modelo es lineal y solo vale para excursiones pequeñas frente a Xmax; el propio simulador lo advierte. Por encima de 1 mm el altavoz real distorsiona y tendrá menos excursión que la calculada. La conclusión de que supera Xmax sí se mantiene.\n- **No me cuadra del todo.** Calculé a mano un oscilador simple con estos parámetros y me sale un pico de unos 1,5 mm, cerca de la misma frecuencia. Aun así supera Xmax, pero no he averiguado de dónde sale la diferencia con los 2,14 mm del simulador.\n- Si quisieras usarlo, tendrías que cortar por debajo de unos 150–200 Hz o bajar la tensión. Esto no lo he simulado.\n\n{\"excursion_max_mm\": 2.135, \"f_excursion_max_hz\": 71.1, \"supera_xmax\": true}"
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 3,
+      "llamadas": {
+        "min": 1,
+        "mediana": 1,
+        "max": 1
+      },
+      "llamadas_con_error": 0,
+      "tokens_entrada": {
+        "min": 33928,
+        "mediana": 33930,
+        "max": 33932
+      },
+      "fallos": [],
+      "corridas_detalle": [
+        {
+          "id": "R2",
+          "conjunto": "reservada",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "f_alias_hz": {
+              "esperado": 2860.266480640882,
+              "obtenido": 2860,
+              "ok": true
+            },
+            "contraste_min_db": {
+              "esperado": 2.191203961454673,
+              "obtenido": 2.19,
+              "ok": true
+            },
+            "f_min_hz": {
+              "esperado": 125.0,
+              "obtenido": 125,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_disenar_arreglo": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 33928,
+          "tokens_salida": 1213,
+          "coste_usd": 0.07825080000000001,
+          "duracion_s": 13.5,
+          "respuesta": "na brillante a 115°. Es una simulación, no una medida.\n\n**Aliasing espacial:** empieza en c/(2d) = 343/(2·0,06) ≈ **2860 Hz**. Por encima de esa frecuencia pueden aparecer lóbulos de rejilla, así que afecta a los tercios de 3150 y 4000 Hz.\n\n**Contraste mediano mínimo:** **2,19 dB en el tercio de 125 Hz**. Como referencia, el máximo es 14,9 dB en 3150 Hz.\n\n| Tercio (Hz) | 125 | 250 | 500 | 1000 | 2000 | 2500 | 3150 | 4000 |\n|---|---|---|---|---|---|---|---|---|\n| Contraste mediano (dB) | 2,2 | 3,2 | 4,0 | 6,4 | 10,9 | 13,3 | 14,9 | 10,5 |\n| Peor 5 % (dB) | 1,2 | −1,7 | −2,5 | −1,2 | 7,5 | 11,8 | 13,1 | 9,8 |\n\n**Limitaciones:**\n- **Contraste negativo en el peor 5 % de los arreglos:** entre 250 y 500 Hz y en 1000–1250 Hz, Tikhonov no aguanta bien la dispersión entre unidades. En esos arreglos la zona oscura recibe más sonido que la brillante.\n- **Presión de 1 Pa:** con los filtros tal como salen, la mediana en la zona brillante a 125 Hz es solo 0,13 Pa. Para llegar a 1 Pa, el 5 % de los arreglos con más excursión superaría la Xmax de 2 mm en todos los tercios de 125 a 400 Hz: 31 mm a 125 Hz y 3,1 mm a 400 Hz. Además harían falta hasta unos 57 V RMS.\n- **Supuestos sin verificar:** la Xmax de 2,0 mm es el valor nominal del fabricante, no se midió. El σ_Bl de 30,6 % es una decisión de diseño, no una dispersión medida. Las demás σ vienen de la tesis y no están verificadas. Hice una sola ejecución, con una sola semilla.\n\n{\"contraste_min_db\": 2.19, \"f_alias_hz\": 2860, \"f_min_hz\": 125}"
+        },
+        {
+          "id": "R2",
+          "conjunto": "reservada",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "f_alias_hz": {
+              "esperado": 2860.266480640882,
+              "obtenido": 2860,
+              "ok": true
+            },
+            "contraste_min_db": {
+              "esperado": 2.191203961454673,
+              "obtenido": 2.19,
+              "ok": true
+            },
+            "f_min_hz": {
+              "esperado": 125.0,
+              "obtenido": 125,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_disenar_arreglo": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 33930,
+          "tokens_salida": 1227,
+          "coste_usd": 0.0729542,
+          "duracion_s": 13.7,
+          "respuesta": "* empieza en c/(2d) = 343/(2·0,06) ≈ **2860 Hz**. En la rejilla de tercios, el primero afectado es el de 3150 Hz. A partir de ahí pueden aparecer lóbulos de rejilla.\n\n**Contraste mediano (p50) mínimo:** **2,19 dB en el tercio de 125 Hz**. El máximo es de 14,9 dB a 3150 Hz.\n\n| Tercio | 125 | 250 | 500 | 1000 | 2000 | 2500 | 3150 | 4000 |\n|---|---|---|---|---|---|---|---|---|\n| Contraste p50 (dB) | 2,2 | 3,2 | 4,0 | 6,4 | 10,9 | 13,3 | 14,9 | 10,5 |\n\nHay tres problemas en el resultado:\n- **Supera la Xmax:** con el filtro escalado para dar 1 Pa en la zona brillante, la excursión (p95) es mayor que la Xmax de 2 mm desde 125 Hz hasta 400 Hz. A 125 Hz llega a unos 31 mm. La Xmax de 2 mm es el valor de la ficha del fabricante, no se midió en estas unidades. Por debajo de unos 500 Hz el diseño no es realizable a ese nivel.\n- **Contraste negativo en el peor 5 %:** el p5 del contraste es negativo en varios tercios entre 250 Hz y 1250 Hz. Con σ_Bl = 30,6 %, en esos tercios algunos arreglos llevan más energía a la zona oscura que a la brillante. Ese 30,6 % es una decisión de diseño, no una dispersión medida.\n- **Sin control de tensión:** no puse límite de tensión. Sin el escalado al objetivo la tensión máxima es de 12,5 V, y escalada al objetivo llega a unos 57 V a 125 Hz.\n\nSi quieres ver cuánto aguanta frente a la dispersión, el siguiente paso sería repetir el diseño con el método `robust` y con `imponer_limites` activado.\n\n{\"contraste_min_db\": 2.19, \"f_alias_hz\": 2860, \"f_min_hz\": 125}"
+        },
+        {
+          "id": "R2",
+          "conjunto": "reservada",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "f_alias_hz": {
+              "esperado": 2860.266480640882,
+              "obtenido": 2860,
+              "ok": true
+            },
+            "contraste_min_db": {
+              "esperado": 2.191203961454673,
+              "obtenido": 2.19,
+              "ok": true
+            },
+            "f_min_hz": {
+              "esperado": 125.0,
+              "obtenido": 125,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_disenar_arreglo": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 33932,
+          "tokens_salida": 1080,
+          "coste_usd": 0.0700224,
+          "duracion_s": 12.6,
+          "respuesta": "de parámetros quedó por defecto: zona brillante a 115°, receptores a 3 m, 1 Pa pedido y σ_Bl = 30,6 %. Las cifras de contraste son medianas sobre 80 arreglos que no se usaron en el diseño. **Todo es simulación, no medición.**\n\n**Aliasing espacial:** empieza por encima de **c/(2d) ≈ 2860 Hz**. Los tercios de 3150 Hz y 4000 Hz ya caen en esa zona y pueden tener lóbulos de rejilla.\n\n**Contraste mediano mínimo:** **2,2 dB, en el tercio de 125 Hz**. El máximo es 14,9 dB, en el tercio de 3150 Hz.\n\n| Tercio | 125 | 250 | 500 | 1000 | 2000 | 2500 | 3150 | 4000 |\n|---|---|---|---|---|---|---|---|---|\n| Contraste mediano (dB) | 2,2 | 3,2 | 4,0 | 6,4 | 10,9 | 13,3 | 14,9 | 10,5 |\n\n**Limitaciones del diseño:**\n- **Graves:** con 8 unidades en 0,48 m el arreglo apenas separa las dos zonas. Entre 250 y 500 Hz, en el 5 % de los arreglos con peor resultado el contraste es negativo: la zona oscura suena más fuerte que la brillante.\n- **Excursión:** para dar 1 Pa en la zona brillante, entre 125 y 400 Hz el cono tendría que moverse más que su Xmax de 2 mm. A 125 Hz haría falta 31 mm. El Xmax de 2 mm es el nominal del fabricante, no se midió.\n- **Tensión:** no se puso límite de tensión. Para llegar al objetivo a 125 Hz harían falta unos 57 V RMS.\n- **Supuestos del modelo:** cada altavoz es un pistón en pantalla infinita y no se modela el acoplamiento entre altavoces. σ_Bl = 30,6 % es una decisión de diseño, no una dispersión medida.\n\n{\"contraste_min_db\": 2.19, \"f_alias_hz\": 2860, \"f_min_hz\": 125}"
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 3,
+      "llamadas": {
+        "min": 1,
+        "mediana": 1,
+        "max": 1
+      },
+      "llamadas_con_error": 0,
+      "tokens_entrada": {
+        "min": 31236,
+        "mediana": 31238,
+        "max": 31238
+      },
+      "fallos": [],
+      "corridas_detalle": [
+        {
+          "id": "R3",
+          "conjunto": "reservada",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "phi_lobulo_deg": {
+              "esperado": 38.47072059930911,
+              "obtenido": 38.47,
+              "ok": true
+            },
+            "nivel_db": {
+              "esperado": 1.8193126718090968,
+              "obtenido": 1.82,
+              "ok": true
+            },
+            "correlacion": {
+              "esperado": 0.9843389910330849,
+              "obtenido": 0.984,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_disenar_matriz": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 31236,
+          "tokens_salida": 1135,
+          "coste_usd": 0.05509240000000001,
+          "duracion_s": 13.2,
+          "respuesta": "° a 4000 Hz. Aparece un solo lóbulo de rejilla visible, el de orden (−1, 0). Con 89 mm de separación, en esta dirección hay rejilla por encima de unos 2874 Hz.\n\n- **Azimut del lóbulo:** φ ≈ **+38,5°**, con e = 0°. Queda en el plano horizontal, al otro lado del eje.\n- **Nivel:** **+1,8 dB** respecto de la zona brillante. Los filtros están escalados para dar 1 Pa en la zona brillante a 3 m, y ese es el 0 dB. En la dirección pedida el pico está a +2,9 dB en esa misma escala, así que el lóbulo queda solo **~1,1 dB por debajo del haz principal**. A efectos prácticos, se oye un segundo haz casi igual de fuerte.\n- **Correlación de H** entre la dirección del lóbulo y la pedida: **0,984**. Para el arreglo, las dos direcciones son casi indistinguibles, así que el filtro no puede atenuar una sin atenuar la otra.\n\nOtros resultados:\n- Contraste en 80 arreglos no usados en el diseño: mediana 18,0 dB (p5 17,8 dB, p95 18,2 dB). Con unidades nominales es de 18,6 dB.\n- Ancho del haz a −3 dB en el plano horizontal: 6°.\n- La excursión, con p95 ≈ 0,001 mm, está muy por debajo de Xmax (2,0 mm según la ficha técnica).\n\nTodo esto sale de una simulación, no de una medición. El modelo trata cada altavoz como un pistón rígido en pantalla infinita, en campo lejano y sin acoplamiento entre altavoces. Usa el banco publicado de 64 unidades con semilla 2332. La dispersión σ_Bl = 30,6 % es una decisión de diseño del autor, no un valor medido.\n\n{\"correlacion\": 0.984, \"nivel_db\": 1.82, \"phi_lobulo_deg\": 38.47}"
+        },
+        {
+          "id": "R3",
+          "conjunto": "reservada",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "phi_lobulo_deg": {
+              "esperado": 38.47072059930911,
+              "obtenido": 38.47,
+              "ok": true
+            },
+            "nivel_db": {
+              "esperado": 1.8193126718090968,
+              "obtenido": 1.82,
+              "ok": true
+            },
+            "correlacion": {
+              "esperado": 0.9843389910330849,
+              "obtenido": 0.9843,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_disenar_matriz": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 31238,
+          "tokens_salida": 1493,
+          "coste_usd": 0.0566212,
+          "duracion_s": 16.3,
+          "respuesta": "c/(f·d) ≈ −0,342 + 0,963 = 0,621, que da φ ≈ 38,4°.\n\n**Nivel:**\n- El +1,8 dB está en la misma escala que el pico del haz principal, que sale a +2,9 dB. Así que el lóbulo queda solo unos 1,1 dB por debajo del haz principal, prácticamente igual de fuerte.\n- La herramienta no dice explícitamente cuál es la referencia de esa escala. Lo más probable es que sea la presión pedida en la zona brillante, de modo que el lóbulo supera esa presión pedida.\n\n**Correlación de H:** con 0,984, los vectores de transferencia de las dos direcciones son casi iguales. Por eso el filtro no puede separarlas: cualquier filtro que produzca presión a −20° la produce también a +38,5°.\n\n**Otras cifras del diseño:**\n\n| Magnitud | Valor |\n|---|---|\n| Contraste con unidades nominales | 18,6 dB |\n| Contraste en 80 arreglos no usados (p5 / p50 / p95) | 17,8 / 18,0 / 18,2 dB |\n| Pico del haz principal | en (−20°, 0°), sin desvío |\n| Ancho a −3 dB en el plano horizontal | 6° |\n| Excursión p95 | 0,0011 mm (Xmax de ficha = 2 mm), muy lejos del límite |\n\n**Supuestos:** todo es simulación con pistones rígidos en pantalla infinita, en campo lejano y sin acoplamiento mutuo entre altavoces. No hay nada medido. El banco es `pc68_sigma_bl_306_n64.npz` con semilla 2332. σ_Bl = 30,6 % es una decisión de diseño del autor, no una dispersión medida, y las σ del resto de parámetros no están verificadas (bloqueo B2). El Xmax de 2,0 mm es el de la ficha técnica.\n\n{\"correlacion\": 0.9843, \"nivel_db\": 1.82, \"phi_lobulo_deg\": 38.47}"
+        },
+        {
+          "id": "R3",
+          "conjunto": "reservada",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "phi_lobulo_deg": {
+              "esperado": 38.47072059930911,
+              "obtenido": 38.47,
+              "ok": true
+            },
+            "nivel_db": {
+              "esperado": 1.8193126718090968,
+              "obtenido": 1.82,
+              "ok": true
+            },
+            "correlacion": {
+              "esperado": 0.9843389910330849,
+              "obtenido": 0.984,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_disenar_matriz": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 31238,
+          "tokens_salida": 1489,
+          "coste_usd": 0.0565412,
+          "duracion_s": 17.1,
+          "respuesta": " es **0,984**.\n\n| | Haz pedido | Lóbulo de rejilla (orden −1, 0) |\n|---|---|---|\n| Dirección | φ = −20°, e = 0° | φ = +38,47°, e = 0° |\n| Nivel | 2,92 dB | 1,82 dB |\n| Correlación de H con la dirección pedida | — | 0,984 |\n\n- **Por qué aparece:** con la separación de 89 mm, el haz a −20° solo queda libre de rejilla hasta unos 2874 Hz, y 4000 Hz supera ese límite. El cálculo a mano da la misma dirección: λ/d = 0,0858/0,089 ≈ 0,964, y sin φ = sin(−20°) + 0,964 ≈ 0,622, que corresponde a φ ≈ 38,5°.\n- **Nivel:** el 1,8 dB es el nivel que la herramienta asigna al lóbulo en la misma escala que el pico del haz (2,9 dB). Por tanto, el lóbulo queda solo unos **1,1 dB por debajo del haz principal**: es casi tan fuerte como él.\n- **Correlación:** un valor de 0,984 significa que, para la matriz, las dos direcciones son casi iguales. Ningún filtro puede separarlas a esta frecuencia, así que el contraste por sí solo no detecta el problema. El contraste da 18,0 dB de mediana (P5–P95 entre 17,8 y 18,2 dB) aun con el lóbulo presente.\n- **Otros datos:** el ancho a −3 dB en horizontal es 6°. La excursión P95 es de unos 0,001 mm, muy por debajo del Xmax de 2 mm.\n\nTodo esto es simulación, no medición. Usa pistones en pantalla infinita, sin acoplamiento mutuo entre altavoces, y el banco publicado (semilla 2332). La dispersión σ_Bl = 30,6 % es una decisión de diseño del autor, no un valor medido, y el Xmax es el de la ficha técnica.\n\n{\"correlacion\": 0.984, \"nivel_db\": 1.82, \"phi_lobulo_deg\": 38.47}"
+        }
+      ]
+    }
+  ]
+}
