@@ -1,0 +1,72 @@
+{
+  "fecha": "2026-12-15",
+  "repeticiones": 3,
+  "herramientas": {
+    "eas_simular_altavoz": {
+      "servicio_s": 0.003099972999734746,
+      "mcp_s": 0.005389572999774828,
+      "sobrecoste_s": 0.002289600000040082,
+      "limite_s": 0.05030999729997348,
+      "cumple": true
+    },
+    "eas_simular_altavoz+caja": {
+      "servicio_s": 1.888917247000336,
+      "mcp_s": 1.8688414339999326,
+      "sobrecoste_s": -0.020075813000403286,
+      "limite_s": 0.23889172470003361,
+      "cumple": true
+    },
+    "eas_generar_banco": {
+      "servicio_s": 0.4816518919997179,
+      "mcp_s": 0.4978621280001789,
+      "sobrecoste_s": 0.01621023600046101,
+      "limite_s": 0.0981651891999718,
+      "cumple": true
+    },
+    "eas_disenar_arreglo": {
+      "servicio_s": 0.6117655550001473,
+      "mcp_s": 0.5864813039997898,
+      "sobrecoste_s": -0.02528425100035747,
+      "limite_s": 0.11117655550001473,
+      "cumple": true
+    },
+    "eas_disenar_fir": {
+      "servicio_s": 14.667058687999997,
+      "mcp_s": 14.647055004000322,
+      "sobrecoste_s": -0.02000368399967556,
+      "limite_s": 1.5167058688,
+      "cumple": true
+    },
+    "eas_disenar_matriz": {
+      "servicio_s": 0.2531860379999671,
+      "mcp_s": 0.27538028099979783,
+      "sobrecoste_s": 0.02219424299983075,
+      "limite_s": 0.07531860379999672,
+      "cumple": true
+    }
+  },
+  "trayectoria": {
+    "iniciar_s": 0.009635221999815258,
+    "total_s": 10.406986813999993,
+    "estado": "completado",
+    "servicio_s": 11.263107492000017,
+    "sobrecoste_s": -0.8561206780000248,
+    "limite_s": 1.1763107492000018,
+    "cumple": true,
+    "nota": "el total incluye la espera de sondeo (consulta cada 0,2 s); un sobrecoste negativo es ruido de medición (una sola repetición), no una aceleración"
+  },
+  "linea_base_s": {
+    "preset_pc68_s": 0.020863714000029177,
+    "altavoz_400f_s": 0.0028556959999832543,
+    "altavoz_caja_400f_s": 1.6599754910000684,
+    "banco_16x120_tercios_s": 0.47554325800001607,
+    "diseno_robusto_16_s": 0.09801501300000837,
+    "banco_16x120_rejilla_fir_s": 8.06097884399992,
+    "fir_robusto_16_xmax_s": 6.117339457999947,
+    "matriz_carga_s": 0.2897475439999653,
+    "matriz_una_direccion_s": 0.01614019599992389,
+    "matriz_trayectoria_1080_s": 11.287177279000048,
+    "_matriz_origen": "experiments/matriz_direccion.py"
+  },
+  "criterio": "sobrecoste del MCP ≤ 10 % del servicio + 50 ms (A8)"
+}
