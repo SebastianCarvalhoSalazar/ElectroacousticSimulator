@@ -27,8 +27,9 @@ no la física (eso lo validan AcousticSourceModeling y AcousticBeamforming).
 - **Herramienta inexistente.** El SDK responde con `isError` («Unknown tool»), no con el error de protocolo −32602
   de la especificación 2026-07-28. No se corrige en el servidor: es del SDK. Se reprodujo con un servidor mínimo de
   `mcp` 2.3.0 (`ToolManager.call_tool` lanza `ToolError`); la especificación pone «Unknown tool» entre los errores de
-  protocolo y da −32602 como ejemplo, sin MUST. El agente recibe igualmente un mensaje claro. **Decisión del autor
-  (2026-12-15): se reporta al SDK** con una reproducción mínima.
+  protocolo y da −32602 como ejemplo, sin MUST. El agente recibe igualmente un mensaje claro. Ya estaba reportado en
+  el SDK: [issue #3659](https://github.com/modelcontextprotocol/python-sdk/issues/3659), abierto, con la misma
+  reproducción y una corrección propuesta; el autor añadió allí este caso (2026-12-15) en lugar de abrir un duplicado.
 - **Hilos de OpenBLAS con varios servidores.** Cada servidor usa por defecto todos los núcleos en OpenBLAS. Con tres
   servidores a la vez en una máquina de 4 núcleos, una trayectoria pasó de ~14 s a más de 17 min (se detuvo la
   prueba); con `OPENBLAS_NUM_THREADS=1` en cada servidor, las tres terminan en ~20 s cada una, y una sola en 19,4 s en
@@ -97,8 +98,9 @@ llamadas y tokens.
 
 ## Pendiente
 
-- **Issue del SDK por la herramienta inexistente.** Borrador listo; lo publica el autor en el repositorio del SDK de
-  Python tras comprobar que no exista uno igual. Prioridad baja.
+- **Herramienta inexistente en el SDK.** Seguir el [issue #3659](https://github.com/modelcontextprotocol/python-sdk/issues/3659);
+  cuando salga una versión del SDK con la corrección, actualizar `mcp` y comprobar con el Inspector que la respuesta
+  es el error −32602.
 - **Extensión Tasks.** La trayectoria sigue con el par iniciar/consultar hasta que el SDK de Python la implemente.
 - **Causa de las 6 llamadas con error** de la primera tanda de repeticiones: sin verificar (no se guardó su texto).
 - **Validación contra mediciones.** Pendiente, no planificada: hoy no se pueden hacer mediciones nuevas.
