@@ -3,6 +3,7 @@
 Uso:
   python scripts/mcp_evaluacion.py referencias        # calcula las respuestas esperadas → docs/mcp/evaluacion/
   python scripts/mcp_evaluacion.py correr [--reservadas] [--paralelo N] [--solo E1,E2] [--repeticiones N]
+                                     [--hilos-blas N]
 
 Preguntas realistas de varios pasos con respuesta verificable (Anthropic, «Writing effective tools for agents»,
 2025): 10 de evaluación y 3 reservadas, que no se usan para ajustar descripciones. Las respuestas esperadas se
@@ -194,6 +195,7 @@ def _ultima_json(texto: str) -> dict | None:
     return None
 
 
+HILOS_BLAS: str | None = None  # OPENBLAS_NUM_THREADS de cada servidor; None = el valor por defecto de la máquina
 LIMITE = re.compile(r"hit your .*limit|usage limit|rate limit", re.IGNORECASE)
 
 
@@ -206,7 +208,7 @@ def correr_una(q, ref: dict, cfg_path: Path) -> dict:
     with tempfile.TemporaryDirectory() as d:
         r = subprocess.run(cmd, capture_output=True, text=True, cwd=d, timeout=1800, check=False)
     dur = time.time() - t0
-    llamadas, errores, por_herr, final = 0, 0, {}, None
+    llamadas, errores, por_herr, final, usos, textos_error = 0, 0, {}, None, {}, []
     for ln in r.stdout.splitlines():
         try:
             ev = json.loads(ln)
@@ -216,10 +218,15 @@ def correr_una(q, ref: dict, cfg_path: Path) -> dict:
         for c in msg.get("content") or [] if isinstance(msg.get("content"), list) else []:
             if c.get("type") == "tool_use":
                 llamadas += 1
+                usos[c.get("id")] = (c.get("name", "").split("__")[-1], c.get("input"))
                 n = c.get("name", "").split("__")[-1]
                 por_herr[n] = por_herr.get(n, 0) + 1
             elif c.get("type") == "tool_result" and c.get("is_error"):
                 errores += 1
+                cont = c.get("content")
+                txt = cont if isinstance(cont, str) else " ".join(x.get("text", "") for x in cont or [])
+                herr, args = usos.get(c.get("tool_use_id"), (None, None))
+                textos_error.append({"herramienta": herr, "argumentos": args, "texto": txt[:400]})
         if ev.get("type") == "result":
             final = ev
     texto_final = (final or {}).get("result", "") or ""
@@ -232,7 +239,7 @@ def correr_una(q, ref: dict, cfg_path: Path) -> dict:
     entrada = u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0) + u.get("cache_read_input_tokens", 0)
     nota = calificar(ref[qid], claves, _ultima_json(final.get("result", "")))
     return {"id": qid, "conjunto": conj, "estado": "ejecutada", **nota, "llamadas": llamadas, "llamadas_por_herramienta": por_herr,
-            "llamadas_con_error": errores, "turnos": final.get("num_turns"), "tokens_entrada": entrada,
+            "llamadas_con_error": errores, "errores": textos_error, "turnos": final.get("num_turns"), "tokens_entrada": entrada,
             "tokens_salida": u.get("output_tokens", 0), "coste_usd": final.get("total_cost_usd"),
             "duracion_s": round(dur, 1), "respuesta": final.get("result", "")[-1500:]}
 
@@ -258,6 +265,8 @@ def _repeticiones(conj: str, reps: int, qs: list, todas: list) -> None:
                       "corridas_detalle": rs})
     n = sum(f["corridas"] for f in filas)
     resumen = {"conjunto": conj, "fecha": time.strftime("%Y-%m-%d"), "repeticiones": reps, "corridas": n,
+               "paralelo": int(sys.argv[sys.argv.index("--paralelo") + 1]) if "--paralelo" in sys.argv else 3,
+               "openblas_num_threads": HILOS_BLAS,
                "precision": sum(f["aciertos"] for f in filas) / n if n else None,
                "preguntas_siempre_correctas": sum(f["aciertos"] == f["corridas"] > 0 for f in filas),
                "llamadas_total": sum(r["llamadas"] for r in todas if r.get("estado") == "ejecutada"),
@@ -268,7 +277,7 @@ def _repeticiones(conj: str, reps: int, qs: list, todas: list) -> None:
                "agente": "CLI de Claude Code (claude -p), modelo predeterminado de la cuenta, solo las herramientas "
                          "de este servidor; el identificador del modelo no se registra",
                "preguntas": filas}
-    (DIR / f"resultados_{conj}_x{reps}.json").write_text(json.dumps(resumen, indent=2, ensure_ascii=False) + "\n",
+    (DIR / f"resultados_{conj}_x{reps}{'_blas' + HILOS_BLAS if HILOS_BLAS else ''}.json").write_text(json.dumps(resumen, indent=2, ensure_ascii=False) + "\n",
                                                         encoding="utf-8")
     for f in filas:
         print(f"{f['id']:4s} {f['aciertos']}/{f['corridas']} llamadas {f['llamadas']} tokens {f['tokens_entrada']}"
@@ -291,10 +300,14 @@ def main() -> None:
     ref = json.loads((DIR / "referencias.json").read_text(encoding="utf-8"))
     conj = "reservada" if "--reservadas" in sys.argv else "evaluacion"
     par = int(sys.argv[sys.argv.index("--paralelo") + 1]) if "--paralelo" in sys.argv else 3
+    global HILOS_BLAS
+    HILOS_BLAS = sys.argv[sys.argv.index("--hilos-blas") + 1] if "--hilos-blas" in sys.argv else None
     with tempfile.TemporaryDirectory() as d:
         cfg = Path(d) / "mcp.json"
-        cfg.write_text(json.dumps({"mcpServers": {"eas": {"type": "stdio", "command": "electroacoustic-sim-mcp",
-                                                          "args": []}}}), encoding="utf-8")
+        servidor = {"type": "stdio", "command": "electroacoustic-sim-mcp", "args": []}
+        if HILOS_BLAS:  # varios servidores a la vez en una máquina: sin esto OpenBLAS sobresuscribe los núcleos
+            servidor["env"] = {"OPENBLAS_NUM_THREADS": HILOS_BLAS}
+        cfg.write_text(json.dumps({"mcpServers": {"eas": servidor}}), encoding="utf-8")
         qs = [q for q in PREGUNTAS if q[1] == conj]
         previo = {}
         if "--solo" in sys.argv:  # repetir solo estas preguntas y conservar las demás del archivo anterior

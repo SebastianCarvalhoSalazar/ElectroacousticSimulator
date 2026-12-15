@@ -1,0 +1,1415 @@
+{
+  "conjunto": "evaluacion",
+  "fecha": "2026-12-15",
+  "repeticiones": 3,
+  "corridas": 33,
+  "precision": 0.9090909090909091,
+  "preguntas_siempre_correctas": 10,
+  "llamadas_total": 183,
+  "llamadas_con_error_total": 6,
+  "tokens_entrada_total": 3917893,
+  "tokens_salida_total": 46370,
+  "coste_usd_total": 3.7493,
+  "agente": "CLI de Claude Code (claude -p), modelo predeterminado de la cuenta, solo las herramientas de este servidor; el identificador del modelo no se registra",
+  "preguntas": [
+    {
+      "id": "E1",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 3,
+      "llamadas": {
+        "min": 2,
+        "mediana": 2,
+        "max": 2
+      },
+      "llamadas_con_error": 0,
+      "tokens_entrada": {
+        "min": 31790,
+        "mediana": 31792,
+        "max": 31792
+      },
+      "fallos": [],
+      "corridas_detalle": [
+        {
+          "id": "E1",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "qtc": {
+              "esperado": 1.0142284709287532,
+              "obtenido": 1.0142,
+              "ok": true
+            },
+            "fc_hz": {
+              "esperado": 138.58997244497166,
+              "obtenido": 138.59,
+              "ok": true
+            },
+            "baja_qtc": {
+              "esperado": 0.06654967443835469,
+              "obtenido": 0.0665,
+              "ok": true
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_simular_altavoz": 2
+          },
+          "llamadas_con_error": 0,
+          "turnos": 3,
+          "tokens_entrada": 31792,
+          "tokens_salida": 932,
+          "coste_usd": 0.15787099999999998,
+          "duracion_s": 13.2,
+          "respuesta": "Con la caja de 150 mm de profundidad, Q_TC vale **1,014** y f_C vale **138,6 Hz**. Con 100 mm de profundidad, Q_TC era 1,081, así que baja **0,067** (un 6,2 %).\n\nSon resultados de simulación con el PC68-4 del simulador, a 2,83 V y 20 °C, caja de 89 × 89 mm interiores con forro:\n\n| Profundidad | Volumen de aire | f_C | Q_TC | Rizado | Primer modo axial |\n|---|---|---|---|---|---|\n| 100 mm | 0,693 L | 148,8 Hz | 1,081 | 1,72 dB | 1961 Hz |\n| **150 mm** | **1,089 L** | **138,6 Hz** | **1,014** | **1,33 dB** | **1248 Hz** |\n\n- **Lo que gana la caja más profunda:** f_C baja unos 10 Hz y el rizado baja 0,39 dB. Aun así, Q_TC sigue por encima de 1. Para acercarse a 0,707 haría falta bastante más volumen, porque el altavoz solo ya tiene un Qts de 0,85 con Vas de 0,545 L.\n- **Lo que pierde:** el primer modo axial de la caja baja a 1248 Hz y cae dentro de la banda de uso. El forro lo amortigua solo en parte.\n- **De dónde salen los datos:**\n  - Los parámetros del PC68-4 están ajustados a su impedancia medida al aire libre, con Bl = 2,579 T·m fijo.\n  - El forro es el valor del libro de Beranek y Mellow (Rf·d = 3ρ0c), no un material medido.\n  - El modelo supone una caja rígida y sin fugas.\n  - La excursión máxima en la caja de 150 mm es de 1,45 mm, por debajo del Xmax nominal de 2 mm.\n\n{\"baja_qtc\": 0.0665, \"fc_hz\": 138.59, \"qtc\": 1.0142}"
+        },
+        {
+          "id": "E1",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "qtc": {
+              "esperado": 1.0142284709287532,
+              "obtenido": 1.014,
+              "ok": true
+            },
+            "fc_hz": {
+              "esperado": 138.58997244497166,
+              "obtenido": 138.6,
+              "ok": true
+            },
+            "baja_qtc": {
+              "esperado": 0.06654967443835469,
+              "obtenido": 0.067,
+              "ok": true
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_simular_altavoz": 2
+          },
+          "llamadas_con_error": 0,
+          "turnos": 3,
+          "tokens_entrada": 31790,
+          "tokens_salida": 847,
+          "coste_usd": 0.1561628,
+          "duracion_s": 13.3,
+          "respuesta": "Con 150 mm de profundidad, la caja da **Q_TC ≈ 1,014** y **f_C ≈ 138,6 Hz**. Frente a la misma caja con 100 mm, Q_TC baja unas **0,067**, de 1,081 a 1,014 (alrededor de un 6 %).\n\n| Profundidad | Volumen de aire | f_C | Q_TC | Rizado | 1.er modo axial |\n|---|---|---|---|---|---|\n| 100 mm | 0,693 L | 148,8 Hz | 1,081 | 1,72 dB | 1961 Hz |\n| **150 mm** | **1,089 L** | **138,6 Hz** | **1,014** | **1,33 dB** | **1248 Hz** |\n\n- **Por qué cambia poco:** aun con 150 mm, el volumen de aire (1,09 L) es solo unas 2 veces el Vas del altavoz (0,545 L). La caja sigue rigidizando bastante la suspensión, así que Q_TC se queda cerca de 1 y no llega a 0,707.\n- **Modo axial:** el primer modo axial baja a 1248 Hz y cae dentro de la banda. El forro solo lo amortigua en parte.\n\nSon resultados de simulación, no medidos. El modelo es de parámetros concentrados y supone una caja rígida, sin fugas y con un pistón cuadrado equivalente. Los parámetros del PC68-4 están ajustados a su impedancia medida al aire libre, con Bl = 2,579 T·m y una masa añadida de 5 g. El forro usa Rf·d = 3ρ0c, un valor tomado del libro de Beranek y Mellow, no de un material medido.\n\n{\"baja_qtc\": 0.067, \"fc_hz\": 138.6, \"qtc\": 1.014}"
+        },
+        {
+          "id": "E1",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "qtc": {
+              "esperado": 1.0142284709287532,
+              "obtenido": 1.0142,
+              "ok": true
+            },
+            "fc_hz": {
+              "esperado": 138.58997244497166,
+              "obtenido": 138.59,
+              "ok": true
+            },
+            "baja_qtc": {
+              "esperado": 0.06654967443835469,
+              "obtenido": 0.0665,
+              "ok": true
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_simular_altavoz": 2
+          },
+          "llamadas_con_error": 0,
+          "turnos": 3,
+          "tokens_entrada": 31792,
+          "tokens_salida": 860,
+          "coste_usd": 0.156431,
+          "duracion_s": 12.8,
+          "respuesta": "Con 150 mm de profundidad, la caja da **Q_TC ≈ 1,014** y **f_C ≈ 138,6 Hz**. Frente a la misma caja de 100 mm, Q_TC baja unas **0,067**, alrededor de un 6 %.\n\n| Profundidad interior | Volumen de aire | f_C | Q_TC | Rizado | Primer modo axial |\n|---|---|---|---|---|---|\n| 100 mm | 0,69 L | 148,8 Hz | 1,081 | 1,72 dB | 1961 Hz |\n| 150 mm | 1,09 L | 138,6 Hz | 1,014 | 1,33 dB | 1248 Hz |\n\n- **Por qué baja poco:** el volumen de aire crece un 57 %, pero el PC68-4 tiene Qts ≈ 0,85, así que Q_TC no puede bajar de ese valor por mucho que crezca la caja. Con 150 mm sigue en torno a 1, con un pico de 1,3 dB.\n- **Primer modo axial:** con 150 mm baja a unos 1,25 kHz y queda dentro de la banda útil. El forro solo lo amortigua en parte.\n- **Excursión:** con 2,83 V el máximo es de 1,45 mm a 100 Hz, por debajo del Xmax de 2 mm.\n\nTodo esto es una simulación con parámetros concentrados, no una medición. Los parámetros del altavoz se ajustaron a una medida de impedancia al aire libre, con Bl = 2,579 T·m. El forro usa el valor del libro (Rf·d = 3ρ0c, Beranek y Mellow), que no se ha medido en un material real. El Xmax es el nominal del fabricante.\n\n{\"baja_qtc\": 0.0665, \"fc_hz\": 138.59, \"qtc\": 1.0142}"
+        }
+      ]
+    },
+    {
+      "id": "E2",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 3,
+      "llamadas": {
+        "min": 1,
+        "mediana": 1,
+        "max": 1
+      },
+      "llamadas_con_error": 0,
+      "tokens_entrada": {
+        "min": 34059,
+        "mediana": 34059,
+        "max": 34059
+      },
+      "fallos": [],
+      "corridas_detalle": [
+        {
+          "id": "E2",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "profundidad_m": {
+              "esperado": 0.2,
+              "obtenido": 0.2,
+              "ok": true
+            },
+            "qtc": {
+              "esperado": 0.9789825130398767,
+              "obtenido": 0.979,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_consultar_resultados": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 34059,
+          "tokens_salida": 683,
+          "coste_usd": 0.0689484,
+          "duracion_s": 8.5,
+          "respuesta": "La menor profundidad publicada que da Q_TC ≤ 1 es **0,20 m (200 mm)**, con **Q_TC ≈ 0,979**.\n\nValores publicados para lado de 89 mm con forro:\n\n| Profundidad | Q_TC | f_C | Volumen de aire |\n|---|---|---|---|\n| 0,15 m | 1,014 | — | — |\n| **0,20 m** | **0,979** | **≈ 132,9 Hz** | **≈ 1,49 L** |\n\nMás supuestos del cálculo:\n- **Rizado y primer modo axial:** a 0,20 m el rizado es de unos 1,13 dB y el primer modo axial está hacia 915 Hz.\n- **Por qué 0,20 m:** los resultados solo incluyen las profundidades 0,02 / 0,03 / 0,05 / 0,075 / 0,10 / 0,15 / 0,20 / 0,30 / 0,40 m. La profundidad exacta en la que Q_TC baja de 1 está entre 0,15 y 0,20 m, pero no se ha calculado.\n- **No es una medida:** es una simulación de Beranek y Mellow (2012), ec. 7.12. Supone una caja rígida por unidad y un forro de 12,5 mm con Rf·d = 3ρ0c, valor tomado del libro y no de un material medido. Fuente: `AcousticSourceModeling/docs/resultados/caja_cerrada.json` (commit 52ab960).\n\n{\"profundidad_m\": 0.2, \"qtc\": 0.979}"
+        },
+        {
+          "id": "E2",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "profundidad_m": {
+              "esperado": 0.2,
+              "obtenido": 0.2,
+              "ok": true
+            },
+            "qtc": {
+              "esperado": 0.9789825130398767,
+              "obtenido": 0.979,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_consultar_resultados": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 34059,
+          "tokens_salida": 621,
+          "coste_usd": 0.0677084,
+          "duracion_s": 7.8,
+          "respuesta": "En los resultados publicados (`AcousticSourceModeling/docs/resultados/caja_cerrada.json`, commit 52ab960), la menor profundidad con Q_TC ≤ 1 para el lado de 89 mm con forro es **0,20 m (200 mm)**. Ahí **Q_TC ≈ 0,979**.\n\n| Profundidad | Q_TC | f_C | Rizado | Volumen de aire |\n|---|---|---|---|---|\n| 0,15 m | 1,014 (supera 1) | 138,6 Hz | 1,33 dB | 1,09 L |\n| **0,20 m** | **0,979** | **132,9 Hz** | **1,13 dB** | **1,49 L** |\n\nEl Q_TC cruza 1 entre 0,15 y 0,20 m. Los resultados solo traen esas profundidades, así que la profundidad exacta donde Q_TC = 1 no aparece.\n\nEs una simulación con caja rígida, una por unidad. El forro es de 12,5 mm con Rf·d = 3ρ0c, un valor del libro de Beranek y Mellow (2012), no de un material medido. Las 89 mm son una cota superior, porque toman paredes de espesor nulo. No hay ninguna caja construida ni medida.\n\n{\"profundidad_m\": 0.2, \"qtc\": 0.979}"
+        },
+        {
+          "id": "E2",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "profundidad_m": {
+              "esperado": 0.2,
+              "obtenido": 0.2,
+              "ok": true
+            },
+            "qtc": {
+              "esperado": 0.9789825130398767,
+              "obtenido": 0.979,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_consultar_resultados": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 34059,
+          "tokens_salida": 590,
+          "coste_usd": 0.0670884,
+          "duracion_s": 7.5,
+          "respuesta": "En los resultados publicados (`AcousticSourceModeling/docs/resultados/caja_cerrada.json`, commit 52ab960), con lado de 89 mm y forro, **la menor profundidad que da Q_TC ≤ 1 es 0,20 m (200 mm), con Q_TC ≈ 0,979**.\n\nCon esa profundidad, la caja tiene unos 1,49 L de aire, f_C ≈ 132,9 Hz, un rizado de ≈ 1,13 dB y el primer modo axial a ≈ 915 Hz. La profundidad publicada anterior, 0,15 m, se queda justo por encima del umbral, con Q_TC ≈ 1,014. Entre 0,15 m y 0,20 m no hay valores publicados, así que la profundidad exacta en la que Q_TC llega a 1 queda dentro de ese intervalo.\n\nEs una simulación, no una medida. El modelo es una caja rígida por unidad. El forro es de 12,5 mm con Rf·d = 3ρ0c, un valor tomado del libro y no de un material medido. Los parámetros TS son los nominales del banco PC68-4. No hay ninguna matriz construida ni medida.\n\n{\"profundidad_m\": 0.2, \"qtc\": 0.979}"
+        }
+      ]
+    },
+    {
+      "id": "E3",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 3,
+      "llamadas": {
+        "min": 1,
+        "mediana": 1,
+        "max": 1
+      },
+      "llamadas_con_error": 0,
+      "tokens_entrada": {
+        "min": 33722,
+        "mediana": 33726,
+        "max": 33726
+      },
+      "fallos": [],
+      "corridas_detalle": [
+        {
+          "id": "E3",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "f_min_hz": {
+              "esperado": 125.0,
+              "obtenido": 125,
+              "ok": true
+            },
+            "contraste_min_db": {
+              "esperado": 5.302130317014931,
+              "obtenido": 5.3,
+              "ok": true
+            },
+            "supera_xmax": {
+              "esperado": true,
+              "obtenido": true,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_disenar_arreglo": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 33726,
+          "tokens_salida": 1052,
+          "coste_usd": 0.0734304,
+          "duracion_s": 12.3,
+          "respuesta": "rreglos se usan para el diseño y los otros 80 para evaluarlo.\n\n**Contraste mínimo:** el contraste mediano es mínimo en el tercio de **125 Hz**, donde vale **5,30 dB** (entre 4,75 y 5,67 dB del p5 al p95). Desde ahí sube hasta un máximo de 18,85 dB a 2 kHz. Por encima de unos 1928 Hz el arreglo ya no muestrea bien el campo y vuelve a bajar, hasta 9,4 dB a 3,15 kHz.\n\n**Excursión con 1 Pa: sí supera Xmax (2,0 mm).** Los filtros tal como salen del diseño solo dan unos 0,22 Pa en la zona brillante a 125 Hz, y con eso la excursión p95 ya llega a 3,35 mm. Si se suben para alcanzar 1 Pa (+13,3 dB), la excursión p95 queda así:\n\n| Tercio | Excursión p95 a 1 Pa | Tensión máx. |\n|---|---|---|\n| 125 Hz | 15,6 mm | 28,7 V |\n| 160 Hz | 6,9 mm | 19,1 V |\n| 200 Hz | 3,2 mm | 13,5 V |\n| 250 Hz | 1,47 mm (por debajo de Xmax) | 9,1 V |\n\nDesde 250 Hz hacia arriba la excursión queda por debajo de Xmax. Para respetarla habría que activar `imponer_limites`, lo que costará algo de nivel o de contraste en graves, o empezar la banda en 250 Hz.\n\nTodo esto es una simulación (parámetros concentrados y pistones en pantalla infinita, sin acoplamiento mutuo entre altavoces), no una medición. Hay tres datos que conviene tener presentes:\n- σ_Bl = 30,6 % es una decisión de diseño, no una dispersión medida.\n- Xmax = 2,0 mm es el valor nominal de la ficha del fabricante.\n- La dispersión del resto de parámetros sale de la tesis y está sin verificar.\n\n{\"contraste_min_db\": 5.30, \"f_min_hz\": 125, \"supera_xmax\": true}"
+        },
+        {
+          "id": "E3",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "f_min_hz": {
+              "esperado": 125.0,
+              "obtenido": 125,
+              "ok": true
+            },
+            "contraste_min_db": {
+              "esperado": 5.302130317014931,
+              "obtenido": 5.3,
+              "ok": true
+            },
+            "supera_xmax": {
+              "esperado": true,
+              "obtenido": true,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_disenar_arreglo": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 33726,
+          "tokens_salida": 1066,
+          "coste_usd": 0.07371040000000001,
+          "duracion_s": 12.6,
+          "respuesta": "cados.\n\n**Contraste mediano mínimo:** está en el tercio de **125 Hz** y vale **5,30 dB** (p5 4,75 dB, p95 5,67 dB). Sube con la frecuencia hasta un máximo de 18,85 dB a 2 kHz. Por encima del límite de aliasing espacial (1928 Hz) vuelve a bajar: 9,4 dB a 3150 Hz.\n\n**Excursión p95 frente a Xmax para 1 Pa: sí lo supera.** Hay que tener en cuenta un detalle. El diseño, tal como sale, no llega a 1 Pa en las frecuencias bajas: a 125 Hz da una mediana de 0,215 Pa, y con eso la excursión p95 ya es de 3,35 mm. Para alcanzar 1 Pa hay que subir la ganancia 13,3 dB. Con esa ganancia:\n\n| Tercio | Excursión p95 a 1 Pa | Tensión máx. |\n|---|---|---|\n| 125 Hz | **15,6 mm** | 28,7 V |\n| 160 Hz | **6,9 mm** | 19,1 V |\n| 200 Hz | **3,2 mm** | 13,5 V |\n| 250 Hz | 1,47 mm (dentro) | 9,1 V |\n\nXmax es 2,0 mm. Por debajo de 250 Hz se supera, y a 125 Hz casi 8 veces.\n\n**Limitaciones:**\n- Es una simulación con parámetros concentrados y pistones en pantalla infinita, sin acoplamiento mutuo entre altavoces. No es una medición.\n- Xmax = 2,0 mm es el valor nominal de la ficha de Dayton, no se midió en las unidades.\n- σ_Bl = 30,6 % es una decisión de diseño del autor, no una dispersión medida (bloqueo B2 abierto). Las σ de Re, Mms, Cms y Rms vienen de la tesis y no están verificadas.\n- No impuse límites de Xmax ni de tensión. Si se imponen (`imponer_limites`), el diseño respetaría Xmax a cambio de dar menos nivel o menos contraste en graves.\n\n{\"contraste_min_db\": 5.30, \"f_min_hz\": 125, \"supera_xmax\": true}"
+        },
+        {
+          "id": "E3",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "f_min_hz": {
+              "esperado": 125.0,
+              "obtenido": 125,
+              "ok": true
+            },
+            "contraste_min_db": {
+              "esperado": 5.302130317014931,
+              "obtenido": 5.3,
+              "ok": true
+            },
+            "supera_xmax": {
+              "esperado": true,
+              "obtenido": true,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_disenar_arreglo": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 33722,
+          "tokens_salida": 1072,
+          "coste_usd": 0.073814,
+          "duracion_s": 12.5,
+          "respuesta": "cados. Es una simulación, no una medición.\n\n**El contraste mediano es mínimo en el tercio de 125 Hz y vale 5,30 dB.** Entre los arreglos de evaluación va de 4,75 dB (p5) a 5,67 dB (p95). Al subir en frecuencia crece de forma monótona hasta un máximo de 18,85 dB en 2 kHz y después cae (9,4 dB en 3,15 kHz). Por encima de 1928 Hz el arreglo ya está por encima del límite de aliasing espacial, así que pueden aparecer lóbulos de rejilla.\n\n**Sí, la excursión p95 supera Xmax (2,0 mm) para 1 Pa.** Sin escalar, los filtros solo dan 0,22 Pa medianos en la zona brillante a 125 Hz. Para llegar a 1 Pa hay que subirlos 13,3 dB, y entonces la excursión p95 queda así:\n\n| Tercio | Excursión p95 a 1 Pa | Tensión máx. a 1 Pa |\n|---|---|---|\n| 125 Hz | 15,6 mm (≈ 7,8 × Xmax) | 28,7 V |\n| 160 Hz | 6,9 mm | 19,1 V |\n| 200 Hz | 3,2 mm | 13,5 V |\n| 250 Hz | 1,5 mm (ya por debajo de Xmax) | 9,1 V |\n\nPor tanto, Xmax se supera solo en los tercios de 125, 160 y 200 Hz. Incluso sin escalar, a 125 Hz la excursión p95 ya es de 3,35 mm, por encima de Xmax. En este diseño no se impusieron límites de excursión ni de tensión; solo se comprobaron después.\n\nHay que tener en cuenta tres cosas:\n- Xmax = 2,0 mm es el valor nominal de la ficha de Dayton y no se ha medido en las unidades.\n- σ_Bl = 30,6 % es una decisión de diseño conservadora, no una dispersión medida.\n- Las σ de Re, Mms, Cms y Rms vienen de la tesis y no se han verificado (bloqueo B2).\n\n{\"contraste_min_db\": 5.30, \"f_min_hz\": 125, \"supera_xmax\": true}"
+        }
+      ]
+    },
+    {
+      "id": "E4",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 3,
+      "llamadas": {
+        "min": 2,
+        "mediana": 2,
+        "max": 2
+      },
+      "llamadas_con_error": 0,
+      "tokens_entrada": {
+        "min": 38002,
+        "mediana": 38002,
+        "max": 38033
+      },
+      "fallos": [],
+      "corridas_detalle": [
+        {
+          "id": "E4",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "contraste_sigma5_db": {
+              "esperado": 17.28988414416021,
+              "obtenido": 17.29,
+              "ok": true
+            },
+            "contraste_sigma30_6_db": {
+              "esperado": 15.467063710713596,
+              "obtenido": 15.47,
+              "ok": true
+            },
+            "perdida_db": {
+              "esperado": 1.8228204334466156,
+              "obtenido": 1.82,
+              "ok": true
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_disenar_arreglo": 2
+          },
+          "llamadas_con_error": 0,
+          "turnos": 3,
+          "tokens_entrada": 38033,
+          "tokens_salida": 919,
+          "coste_usd": 0.105164,
+          "duracion_s": 11.3,
+          "respuesta": "A 1 kHz, el contraste mediano baja de **17,29 dB** con σ_Bl = 5 % a **15,47 dB** con σ_Bl = 30,6 %. Con la dispersión mayor se pierden unos **1,82 dB**.\n\nUsé el arreglo lineal robusto por defecto: PC68-4, 16 altavoces a 89 mm, zona brillante a 115°, receptores a 3 m, 120 arreglos y semilla 2026. El diseño se calcula con 40 arreglos y la evaluación se hace en los otros 80.\n\n| σ_Bl | Contraste p5 | **Contraste mediano (p50)** | Contraste p95 |\n|---|---|---|---|\n| 5 % | 17,05 dB | **17,29 dB** | 17,42 dB |\n| 30,6 % | 13,91 dB | **15,47 dB** | 16,19 dB |\n\n- **Más variación entre arreglos:** con la dispersión mayor, la distancia entre el p5 y el p95 sube de unos 0,4 dB a unos 2,3 dB.\n- **Más limitaciones en el diseño robusto:** con σ_Bl = 30,6 %, el diseño robusto limita más los filtros. La presión mediana en la zona brillante baja de 0,82 a 0,74 Pa, con 1 Pa como objetivo.\n- **Excursión:** a 1 kHz queda muy por debajo del Xmax de 2 mm en los dos casos. Las advertencias por superar Xmax solo aparecen entre 125 y 250 Hz.\n\nTodo esto es una simulación con modelos de parámetros concentrados y pistones en pantalla, no una medición. El 30,6 % de σ_Bl es una decisión de diseño del autor, no una dispersión medida. Las σ de Re, Mms, Cms y Rms vienen de la tesis y no se han verificado (bloqueo B2).\n\n{\"contraste_sigma30_6_db\": 15.47, \"contraste_sigma5_db\": 17.29, \"perdida_db\": 1.82}"
+        },
+        {
+          "id": "E4",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "contraste_sigma5_db": {
+              "esperado": 17.28988414416021,
+              "obtenido": 17.29,
+              "ok": true
+            },
+            "contraste_sigma30_6_db": {
+              "esperado": 15.467063710713596,
+              "obtenido": 15.47,
+              "ok": true
+            },
+            "perdida_db": {
+              "esperado": 1.8228204334466156,
+              "obtenido": 1.82,
+              "ok": true
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_disenar_arreglo": 2
+          },
+          "llamadas_con_error": 0,
+          "turnos": 3,
+          "tokens_entrada": 38002,
+          "tokens_salida": 947,
+          "coste_usd": 0.09986,
+          "duracion_s": 11.8,
+          "respuesta": "Con la dispersión mayor se pierden unos **1,8 dB** de contraste mediano a 1 kHz: de 17,29 dB con σ_Bl = 5 % a 15,47 dB con σ_Bl = 30,6 %.\n\n| σ_Bl | Contraste mediano (p50) a 1 kHz | Rango p5–p95 |\n|---|---|---|\n| 5 % | **17,29 dB** | 17,05 – 17,42 dB |\n| 30,6 % | **15,47 dB** | 13,91 – 16,19 dB |\n\n**Pérdida: 17,29 − 15,47 ≈ 1,82 dB.**\n\nCon la dispersión mayor el contraste no solo baja, sino que también varía más de un arreglo a otro. El intervalo entre p5 y p95 pasa de unos 0,4 dB a unos 2,3 dB, y el arreglo peor (p5) pierde unos 3,1 dB. La presión mediana en la zona brillante también baja, de 0,82 a 0,74 Pa, sobre un objetivo de 1 Pa.\n\n**Condiciones del cálculo:** son los valores por defecto. Es el método robusto con 16 PC68-4 separados 89 mm y receptores a 3 m. La zona brillante está a 115°. La semilla es 2026 y hay 120 arreglos simulados: 40 se usan para el diseño y la evaluación se hace sobre los 80 restantes.\n\n**Limitaciones:**\n- **Es una simulación, no una medición.** Usa modelos de parámetros concentrados y pistones en pantalla, sin acoplamiento mutuo entre altavoces.\n- **El 30,6 % no está medido.** Es una decisión de diseño conservadora del autor.\n- **Las demás dispersiones no están verificadas.** Las σ de Re, Mms, Cms y Rms vienen de la tesis y siguen pendientes de comprobar (bloqueo B2).\n- **La excursión no afecta a esta banda.** Supera el Xmax en las bandas graves, pero no a 1 kHz.\n\n{\"contraste_sigma30_6_db\": 15.47, \"contraste_sigma5_db\": 17.29, \"perdida_db\": 1.82}"
+        },
+        {
+          "id": "E4",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "contraste_sigma5_db": {
+              "esperado": 17.28988414416021,
+              "obtenido": 17.29,
+              "ok": true
+            },
+            "contraste_sigma30_6_db": {
+              "esperado": 15.467063710713596,
+              "obtenido": 15.47,
+              "ok": true
+            },
+            "perdida_db": {
+              "esperado": 1.8228204334466156,
+              "obtenido": 1.82,
+              "ok": true
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_disenar_arreglo": 2
+          },
+          "llamadas_con_error": 0,
+          "turnos": 3,
+          "tokens_entrada": 38002,
+          "tokens_salida": 845,
+          "coste_usd": 0.09781999999999999,
+          "duracion_s": 11.0,
+          "respuesta": "A 1 kHz, la dispersión mayor hace perder **unos 1,8 dB de contraste mediano**: el contraste p50 baja de 17,29 dB con σ_Bl = 5 % a 15,47 dB con σ_Bl = 30,6 %.\n\nConfiguración usada: PM robusto, 16 PC68-4 separados 89 mm, zona brillante a 115°, receptores a 3 m, semilla 2026. Los filtros se diseñaron con 40 arreglos y se evaluaron en 80 que no se usaron en el diseño.\n\n| σ_Bl | Contraste p5 | **p50** | p95 |\n|---|---|---|---|\n| 5 % | 17,05 dB | **17,29 dB** | 17,42 dB |\n| 30,6 % | 13,91 dB | **15,47 dB** | 16,19 dB |\n\n- **Pérdida en la mediana:** 17,29 − 15,47 = **1,82 dB**.\n- **Mayor dispersión entre arreglos:** con 30,6 % la diferencia entre p5 y p95 sube de unos 0,4 dB a unos 2,3 dB. En el peor 5 % de los arreglos la pérdida llega a unos 3,1 dB.\n- **Menos nivel en la zona brillante:** la presión mediana baja de 0,82 a 0,74 Pa, frente a 1 Pa pedido.\n\nSon resultados de simulación, no medidos: modelo de parámetros concentrados y pistones en pantalla infinita. El 30,6 % es una decisión de diseño conservadora del autor, no una dispersión medida. Los σ del resto de parámetros (Re, Mms, Cms y Rms) vienen de la tesis y no están verificados; ese punto sigue abierto (bloqueo B2).\n\n{\"contraste_sigma30_6_db\": 15.47, \"contraste_sigma5_db\": 17.29, \"perdida_db\": 1.82}"
+        }
+      ]
+    },
+    {
+      "id": "E5",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 3,
+      "llamadas": {
+        "min": 2,
+        "mediana": 2,
+        "max": 2
+      },
+      "llamadas_con_error": 0,
+      "tokens_entrada": {
+        "min": 32169,
+        "mediana": 32171,
+        "max": 32171
+      },
+      "fallos": [],
+      "corridas_detalle": [
+        {
+          "id": "E5",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "db_spl_eq200": {
+              "esperado": 90.18083250336286,
+              "obtenido": 90.18,
+              "ok": true
+            },
+            "f_limitante_eq200_hz": {
+              "esperado": 187.5,
+              "obtenido": 187.5,
+              "ok": true
+            },
+            "db_spl_eq250": {
+              "esperado": 93.8177041931069,
+              "obtenido": 93.82,
+              "ok": true
+            },
+            "f_limitante_eq250_hz": {
+              "esperado": 128.90625,
+              "obtenido": 128.91,
+              "ok": true
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_disenar_fir": 2
+          },
+          "llamadas_con_error": 0,
+          "turnos": 3,
+          "tokens_entrada": 32169,
+          "tokens_salida": 1609,
+          "coste_usd": 0.0719038,
+          "duracion_s": 51.8,
+          "respuesta": "ga a 3,10 mm a 188 Hz, por encima de los 2 mm de Xmax.\n- **Desde 250 Hz:** la ecualización deja de reforzar alrededor de 188 Hz y el límite pasa a 129 Hz, cerca del borde inferior de la banda. Ahí el diseño ya restringe la excursión: el límite de Xmax está activo en 5 bins entre 94 y 141 Hz.\n- **Lo que cuesta:** el contraste y la latencia no cambian. El nivel de los FIR se aparta un poco más del diseño ideal (0,44 dB frente a 0,22 dB), porque la banda entre 200 y 250 Hz queda sin ecualizar.\n\nDos cosas a tener en cuenta:\n- **El margen con 250 Hz es muy justo.** 0,98 Pa (93,8 dB SPL) queda solo 0,16 dB por debajo de 1 Pa (94,0 dB SPL), así que pedir 1 Pa sobrepasaría ligeramente Xmax. La herramienta no lo avisa en este caso, a diferencia del de 200 Hz.\n- **La planitud informada es la misma en los dos casos** (1,82 dB de desviación p50 y 3,55 dB de dispersión p5–p95), aunque la ecualización empiece en otra frecuencia. Puede que esa métrica no dependa de dónde empieza la ecualización; convendría comprobarlo antes de usarla para comparar.\n\nTodo esto es simulación, no medición. Xmax = 2,0 mm es el valor nominal de la ficha de Dayton, no medido en vuestras unidades. σ_Bl = 30,6 % es una decisión de diseño, no una dispersión medida (el bloqueo B2 sigue abierto). No se ha comprobado la tensión de los filtros y, por encima de 1928 Hz, el arreglo puede tener lóbulos de rejilla.\n\n{\"db_spl_eq200\": 90.18, \"db_spl_eq250\": 93.82, \"f_limitante_eq200_hz\": 187.5, \"f_limitante_eq250_hz\": 128.91}"
+        },
+        {
+          "id": "E5",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "db_spl_eq200": {
+              "esperado": 90.18083250336286,
+              "obtenido": 90.18,
+              "ok": true
+            },
+            "f_limitante_eq200_hz": {
+              "esperado": 187.5,
+              "obtenido": 187.5,
+              "ok": true
+            },
+            "db_spl_eq250": {
+              "esperado": 93.8177041931069,
+              "obtenido": 93.82,
+              "ok": true
+            },
+            "f_limitante_eq250_hz": {
+              "esperado": 128.90625,
+              "obtenido": 128.91,
+              "ok": true
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_disenar_fir": 2
+          },
+          "llamadas_con_error": 0,
+          "turnos": 3,
+          "tokens_entrada": 32171,
+          "tokens_salida": 1300,
+          "coste_usd": 0.05996,
+          "duracion_s": 49.3,
+          "respuesta": " dB | 9,6 dB |\n| Apartamiento del ideal (nivel / contraste) | 0,22 / 0,016 dB | 0,44 / 0,015 dB |\n| Contraste p50 (mín–máx) | 4,9–18,7 dB | 4,9–18,7 dB |\n\n**Ecualizando desde 200 Hz:** con 1 Pa de entrada, la excursión p95 llega a 3,10 mm a 187,5 Hz, por encima de los 2,0 mm de Xmax. Para respetarlo, la entrada no puede pasar de 0,65 Pa (90,2 dB SPL). El límite cae justo por encima del inicio de la ecualización, donde el refuerzo de graves (hasta 10,6 dB) más empuja el cono.\n\n**Ecualizando desde 250 Hz:** se ganan unos **3,6 dB** de margen (93,8 dB SPL) y el límite baja a 128,9 Hz, cerca del borde inferior de la banda. El precio es poco:\n- El nivel se aparta algo más del diseño ideal (0,44 dB frente a 0,22 dB).\n- El contraste y la planitud del nivel no cambian.\n\n**Ojo:** el máximo con 250 Hz es 0,98 Pa, así que 1 Pa todavía supera Xmax por muy poco, aunque esta vez la herramienta no lo avisó.\n\n**Supuestos a tener en cuenta:**\n- Xmax = 2,0 mm es el valor nominal de la ficha de Dayton, no medido en vuestras unidades.\n- σ_Bl = 30,6 % es una decisión de diseño, no una dispersión medida.\n- El resto de dispersiones salen de la tesis y están sin verificar.\n- Los límites de excursión impuestos en el diseño están activos entre 94 y 141 Hz.\n- La tensión de los filtros no se verificó, porque no había límite de tensión.\n- Por encima de 1928 Hz pueden aparecer lóbulos de rejilla.\n\n{\"db_spl_eq200\": 90.18, \"db_spl_eq250\": 93.82, \"f_limitante_eq200_hz\": 187.5, \"f_limitante_eq250_hz\": 128.91}"
+        },
+        {
+          "id": "E5",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "db_spl_eq200": {
+              "esperado": 90.18083250336286,
+              "obtenido": 90.18,
+              "ok": true
+            },
+            "f_limitante_eq200_hz": {
+              "esperado": 187.5,
+              "obtenido": 187.5,
+              "ok": true
+            },
+            "db_spl_eq250": {
+              "esperado": 93.8177041931069,
+              "obtenido": 93.82,
+              "ok": true
+            },
+            "f_limitante_eq250_hz": {
+              "esperado": 128.90625,
+              "obtenido": 128.91,
+              "ok": true
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_disenar_fir": 2
+          },
+          "llamadas_con_error": 0,
+          "turnos": 3,
+          "tokens_entrada": 32171,
+          "tokens_salida": 1287,
+          "coste_usd": 0.0597,
+          "duracion_s": 49.3,
+          "respuesta": "cualización | 10,6 dB | 9,6 dB |\n| Diferencia con el diseño ideal (contraste / nivel) | 0,016 / 0,22 dB | 0,015 / 0,44 dB |\n| Contraste p50 (mínimo–máximo) | 4,9–18,7 dB | 4,9–18,7 dB |\n| Latencia | 21,3 ms | 21,3 ms |\n\n**Lo que cambia:**\n- **Ecualizando desde 200 Hz:** con 1 Pa pedido, la excursión p95 llega a 3,10 mm a 188 Hz, por encima de Xmax (2,0 mm). Por eso la entrada máxima queda en 0,65 Pa. La causa es que la ecualización empieza ahí y refuerza esos bins graves, justo donde el cono ya se mueve mucho.\n- **Ecualizando desde 250 Hz:** ya no se refuerza la zona de 200 Hz. La entrada máxima sube unos 3,6 dB, hasta casi 1 Pa, y el límite baja a 129 Hz, el extremo inferior de la banda. Ahí son los límites impuestos en el diseño (activos entre 94 y 141 Hz) los que contienen la excursión.\n- **Lo que se pierde:** el nivel se aparta algo más del diseño ideal (0,44 dB frente a 0,22 dB), porque la banda que queda sin ecualizar es más ancha. El contraste prácticamente no cambia.\n\n**Rango de validez:** todo esto es simulación con parámetros concentrados y pistones en pantalla infinita. El Xmax de 2,0 mm es el nominal de la ficha de Dayton, no medido en las unidades del proyecto. σ_Bl = 30,6 % es una decisión de diseño, no una dispersión medida (bloqueo B2 abierto). Ninguno de los dos diseños comprueba la tensión, y por encima de 1928 Hz pueden aparecer lóbulos de rejilla.\n\n{\"db_spl_eq200\": 90.18, \"db_spl_eq250\": 93.82, \"f_limitante_eq200_hz\": 187.5, \"f_limitante_eq250_hz\": 128.91}"
+        }
+      ]
+    },
+    {
+      "id": "E6",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 3,
+      "llamadas": {
+        "min": 2,
+        "mediana": 2,
+        "max": 2
+      },
+      "llamadas_con_error": 0,
+      "tokens_entrada": {
+        "min": 33106,
+        "mediana": 33163,
+        "max": 33168
+      },
+      "fallos": [],
+      "corridas_detalle": [
+        {
+          "id": "E6",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "f_max_sin_rejilla_hz": {
+              "esperado": 2736.028774881735,
+              "obtenido": 2736,
+              "ok": true
+            },
+            "n_lobulos_2500": {
+              "esperado": 0,
+              "obtenido": 0,
+              "ok": true
+            },
+            "n_lobulos_3150": {
+              "esperado": 2,
+              "obtenido": 2,
+              "ok": true
+            },
+            "phi_lobulo_mas_fuerte_3150_deg": {
+              "esperado": -53.40512903713795,
+              "obtenido": -53.4,
+              "ok": true
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_disenar_matriz": 2
+          },
+          "llamadas_con_error": 0,
+          "turnos": 3,
+          "tokens_entrada": 33106,
+          "tokens_salida": 1467,
+          "coste_usd": 0.0762868,
+          "duracion_s": 15.5,
+          "respuesta": "Contraste p50 (p5–p95) | Pico del haz |\n|---|---|---|---|\n| 2500 Hz | **0** (queda por debajo de 2736 Hz) | 23,0 dB (22,4–23,6) | φ = 28°, e = 20° |\n| 3150 Hz | **2** | 17,3 dB (17,1–17,4) | φ = 30°, e = 19° |\n\n**Los dos lóbulos a 3150 Hz:**\n- **Orden (1, 0), el más fuerte:** está en **φ ≈ −53,4°**, e = 20°, con +0,74 dB, casi al mismo nivel que el haz principal (+1,90 dB). El lóbulo se refleja al otro lado en azimut y mantiene la misma elevación.\n- **Orden (0, −1):** está en φ ≈ 86,5°, e ≈ −61,9°, con −1,32 dB.\n\nA 3150 Hz el contraste cae unos 6 dB respecto de 2500 Hz, y la mayor parte de esa caída se debe a estos lóbulos. La excursión queda muy por debajo del Xmax de 2 mm a las dos frecuencias.\n\n**Qué hay detrás de las cifras:** todo sale de una simulación, no de mediciones. Cada unidad se modela como un pistón rígido en pantalla infinita, en campo lejano y sin acoplamiento mutuo. El banco Monte Carlo tiene semilla 2332 y una dispersión de Bl entre unidades de σ = 30,6 %. Ese 30,6 % es una decisión de diseño del autor, no un valor medido. El contraste se evaluó en 80 arreglos que no se usaron en el diseño, en 6000 direcciones a 3 m.\n\nNo conseguí reproducir los 2736 Hz con la fórmula de rejilla habitual, c/(d·(1+u)), cuya convención exacta de ángulos depende de la herramienta. Por eso doy el valor tal como lo devuelve el simulador, sin comprobarlo por mi cuenta.\n\n{\"f_max_sin_rejilla_hz\": 2736, \"n_lobulos_2500\": 0, \"n_lobulos_3150\": 2, \"phi_lobulo_mas_fuerte_3150_deg\": -53.4}"
+        },
+        {
+          "id": "E6",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "f_max_sin_rejilla_hz": {
+              "esperado": 2736.028774881735,
+              "obtenido": 2736,
+              "ok": true
+            },
+            "n_lobulos_2500": {
+              "esperado": 0,
+              "obtenido": 0,
+              "ok": true
+            },
+            "n_lobulos_3150": {
+              "esperado": 2,
+              "obtenido": 2,
+              "ok": true
+            },
+            "phi_lobulo_mas_fuerte_3150_deg": {
+              "esperado": -53.40512903713795,
+              "obtenido": -53.4,
+              "ok": true
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_disenar_matriz": 2
+          },
+          "llamadas_con_error": 0,
+          "turnos": 3,
+          "tokens_entrada": 33163,
+          "tokens_salida": 1941,
+          "coste_usd": 0.0801544,
+          "duracion_s": 20.0,
+          "respuesta": " coincide con la cuenta a mano. Con separación d = 0,089 m, un lóbulo de rejilla horizontal entra en el hemisferio frontal cuando λ/d ≤ cos e · sin φ + cos e = 0,470 + 0,940 = 1,41. Eso da f ≈ c / (1,41 · d) ≈ 2736 Hz. En la rejilla de tercios, 2500 Hz es la última banda sin lóbulos y 3150 Hz la primera con ellos.\n\n| | 2500 Hz | 3150 Hz |\n|---|---|---|\n| Lóbulos visibles | 0 | 2 |\n| Pico del haz principal | φ = 28°, e = 20° (1,9° de desvío) | φ = 30°, e = 19° (1,0° de desvío) |\n| Contraste p50 (p5–p95) | 23,0 dB (22,4–23,6) | 17,3 dB (17,1–17,4) |\n| Excursión p95 | ≈ 0,002 mm, muy por debajo de Xmax = 2 mm | ≈ 0,0014 mm |\n\n**Los dos lóbulos a 3150 Hz:**\n1. **Orden (1, 0):** φ ≈ −53,4°, e = 20°, con nivel +0,74 dB. Es el más fuerte; está en el plano horizontal, al otro lado de la normal de la matriz.\n2. **Orden (0, −1):** φ ≈ 86,5°, e ≈ −61,9°, con nivel −1,3 dB.\n\nEl pico del haz principal a 3150 Hz es de +1,9 dB, así que el lóbulo (1, 0) queda solo unos 1,2 dB por debajo. Por eso el contraste baja unos 6 dB entre 2500 y 3150 Hz.\n\nTodo esto es simulación, no medición. El modelo trata cada unidad como un pistón en pantalla infinita, en campo lejano y sin acoplamiento mutuo, y evalúa 6000 direcciones a 3 m. El banco es de PC68-4 con semilla 2332. El σ_Bl = 30,6 % es una decisión de diseño del autor, no una dispersión medida. El Xmax de 2 mm sale de la ficha técnica.\n\n{\"f_max_sin_rejilla_hz\": 2736, \"n_lobulos_2500\": 0, \"n_lobulos_3150\": 2, \"phi_lobulo_mas_fuerte_3150_deg\": -53.4}"
+        },
+        {
+          "id": "E6",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "f_max_sin_rejilla_hz": {
+              "esperado": 2736.028774881735,
+              "obtenido": 2736,
+              "ok": true
+            },
+            "n_lobulos_2500": {
+              "esperado": 0,
+              "obtenido": 0,
+              "ok": true
+            },
+            "n_lobulos_3150": {
+              "esperado": 2,
+              "obtenido": 2,
+              "ok": true
+            },
+            "phi_lobulo_mas_fuerte_3150_deg": {
+              "esperado": -53.40512903713795,
+              "obtenido": -53.4,
+              "ok": true
+            }
+          },
+          "llamadas": 2,
+          "llamadas_por_herramienta": {
+            "eas_disenar_matriz": 2
+          },
+          "llamadas_con_error": 0,
+          "turnos": 3,
+          "tokens_entrada": 33168,
+          "tokens_salida": 1198,
+          "coste_usd": 0.06532660000000001,
+          "duracion_s": 12.4,
+          "respuesta": "s **2736 Hz**. A 2500 Hz no hay ninguno y a 3150 Hz hay dos; el más fuerte está en φ ≈ −53,4°.\n\n**Desde qué frecuencia:** con 89 mm entre centros, el límite para esta dirección es **f_max_sin_rejilla ≈ 2736 Hz**. Por encima de esa frecuencia entran lóbulos de rejilla en el hemisferio frontal.\n\n**A 2500 Hz:** **0 lóbulos visibles**, porque la frecuencia está por debajo del límite.\n- El pico del haz queda en (28°, 20°), a 1,9° de la dirección pedida.\n- El contraste en la mediana (p50) es de 23,0 dB (p5–p95: 22,4–23,6 dB).\n\n**A 3150 Hz:** **2 lóbulos visibles**.\n\n| Orden | φ | e | Nivel relativo |\n|---|---|---|---|\n| (1, 0) | **−53,4°** | 20° | **+0,74 dB** (el más fuerte) |\n| (0, −1) | 86,5° | −61,9° | −1,32 dB |\n\n- El nivel relativo usa la misma referencia que el pico del haz principal, que es de +1,90 dB y está en (30°, 19°). El lóbulo (1, 0) queda a solo ~1,2 dB por debajo de él, así que es casi un segundo haz.\n- Con los lóbulos de rejilla, el contraste p50 baja a 17,3 dB (p5–p95: 17,1–17,4 dB).\n\n**Excursión:** a las dos frecuencias es despreciable frente a Xmax (≈ 0,002 mm o menos, contra 2 mm).\n\nSon resultados de simulación, no medidos. El modelo usa pistones en pantalla infinita sin acoplamiento mutuo y el banco publicado de 64 unidades (semilla 2332). σ_Bl = 30,6 % es una decisión de diseño del autor, no una dispersión medida. Xmax es el de la ficha técnica.\n\n{\"f_max_sin_rejilla_hz\": 2736, \"n_lobulos_2500\": 0, \"n_lobulos_3150\": 2, \"phi_lobulo_mas_fuerte_3150_deg\": -53.4}"
+        }
+      ]
+    },
+    {
+      "id": "E7",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 3,
+      "llamadas": {
+        "min": 3,
+        "mediana": 3,
+        "max": 3
+      },
+      "llamadas_con_error": 0,
+      "tokens_entrada": {
+        "min": 32356,
+        "mediana": 32505,
+        "max": 32505
+      },
+      "fallos": [],
+      "corridas_detalle": [
+        {
+          "id": "E7",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "frecuencias_que_superan_hz": {
+              "esperado": [
+                125
+              ],
+              "obtenido": [
+                125
+              ],
+              "ok": true
+            },
+            "excursion_125_mm": {
+              "esperado": 6.845409822240087,
+              "obtenido": 6.85,
+              "ok": true
+            }
+          },
+          "llamadas": 3,
+          "llamadas_por_herramienta": {
+            "eas_disenar_matriz": 3
+          },
+          "llamadas_con_error": 0,
+          "turnos": 4,
+          "tokens_entrada": 32505,
+          "tokens_salida": 1037,
+          "coste_usd": 0.0634014,
+          "duracion_s": 12.3,
+          "respuesta": "De las tres frecuencias, **solo a 125 Hz** la excursión p95 supera Xmax. Ahí llega a **≈ 6,85 mm**, unas 3,4 veces los 2,0 mm de Xmax.\n\n| f | excursión p95 para 1 Pa | ¿Supera 2,0 mm? | contraste p50 |\n|---|---|---|---|\n| 125 Hz | **6,85 mm** | **sí** | 5,5 dB |\n| 250 Hz | 1,09 mm | no (≈ 55 % de Xmax) | 7,0 dB |\n| 1000 Hz | 0,021 mm | no | 15,6 dB |\n\n**Validez a 125 Hz:** la cifra de 6,85 mm sale de un modelo lineal y queda fuera de su rango de validez. Solo indica que los altavoces no pueden dar 1 Pa sin distorsión fuerte, no cuánto se moverían de verdad. Además, a 125 Hz la matriz no consigue dirigir el haz: el máximo cae en φ = 90°, a unos 50° de la dirección pedida, y el contraste solo llega a 5,5 dB. A 1000 Hz, en cambio, el haz cae a 1° de lo pedido.\n\n**Origen de los datos:** son resultados de simulación, no mediciones. Se usó el banco publicado de AcousticBeamforming: 120 arreglos de 64 PC68-4, con σ_Bl = 30,6 % y semilla 2332. Ese σ_Bl de 30,6 % es una decisión de diseño conservadora del autor, no una dispersión medida. El Xmax de 2,0 mm es el de la ficha técnica. Los filtros están escalados para dar 1 Pa a 3 m con unidades nominales.\n\n{\"excursion_125_mm\": 6.85, \"frecuencias_que_superan_hz\": [125]}"
+        },
+        {
+          "id": "E7",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "frecuencias_que_superan_hz": {
+              "esperado": [
+                125
+              ],
+              "obtenido": [
+                125
+              ],
+              "ok": true
+            },
+            "excursion_125_mm": {
+              "esperado": 6.845409822240087,
+              "obtenido": 6.85,
+              "ok": true
+            }
+          },
+          "llamadas": 3,
+          "llamadas_por_herramienta": {
+            "eas_disenar_matriz": 3
+          },
+          "llamadas_con_error": 0,
+          "turnos": 4,
+          "tokens_entrada": 32356,
+          "tokens_salida": 828,
+          "coste_usd": 0.0525226,
+          "duracion_s": 11.0,
+          "respuesta": "De las tres frecuencias, **solo a 125 Hz** la excursión p95 supera Xmax (2,0 mm). Ahí vale **≈ 6,85 mm**, unas 3,4 veces Xmax.\n\n| f (Hz) | Excursión p95 para 1 Pa (mm) | ¿Supera Xmax = 2 mm? |\n|---|---|---|\n| 125 | 6,85 | Sí |\n| 250 | 1,09 | No (≈ 55 % de Xmax) |\n| 1000 | 0,021 | No |\n\nCosas a tener en cuenta:\n- **A 125 Hz el resultado no es fiable.** El simulador avisa de que el modelo lineal deja de valer cuando la excursión pasa de Xmax. Además, el haz apenas se dirige. El máximo del haz cae en φ = 90°, a 50° de la dirección pedida, y el contraste mediano es solo de unos 5,5 dB. A 1000 Hz, en cambio, el pico está a 1° de la dirección pedida y el contraste mediano es de unos 15,6 dB.\n- **Esto es una simulación, no una medición.** Usa la matriz 8 × 8 de PC68-4 con separación de 89 mm y la semilla 2332. La dispersión de Bl (σ = 30,6 %) es una decisión de diseño, no un valor medido. Las dispersiones de los demás parámetros proceden de la tesis y no se han verificado. Xmax = 2,0 mm es el de la ficha técnica. Los filtros se escalaron para dar 1 Pa a 3 m con unidades nominales.\n\n{\"excursion_125_mm\": 6.85, \"frecuencias_que_superan_hz\": [125]}"
+        },
+        {
+          "id": "E7",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "frecuencias_que_superan_hz": {
+              "esperado": [
+                125
+              ],
+              "obtenido": [
+                125
+              ],
+              "ok": true
+            },
+            "excursion_125_mm": {
+              "esperado": 6.845409822240087,
+              "obtenido": 6.85,
+              "ok": true
+            }
+          },
+          "llamadas": 3,
+          "llamadas_por_herramienta": {
+            "eas_disenar_matriz": 3
+          },
+          "llamadas_con_error": 0,
+          "turnos": 4,
+          "tokens_entrada": 32505,
+          "tokens_salida": 1067,
+          "coste_usd": 0.058486800000000005,
+          "duracion_s": 11.4,
+          "respuesta": "De las tres frecuencias, **solo a 125 Hz** la excursión p95 para 1 Pa supera Xmax. **A 125 Hz la excursión p95 es de unos 6,85 mm**, unas 3,4 veces el Xmax de 2,0 mm.\n\nResultados para la matriz 8 × 8 de PC68-4 dirigida a φ = 40°, e = 0°, con 1 Pa en la zona brillante a 3 m:\n\n| f | Excursión p95 | ¿Supera Xmax (2,0 mm)? |\n|---|---|---|\n| 125 Hz | **6,85 mm** | **Sí** |\n| 250 Hz | 1,09 mm | No |\n| 1000 Hz | 0,021 mm | No |\n\n- **125 Hz:** como la excursión supera Xmax, el modelo lineal deja de valer y la cifra de 6,85 mm solo indica el orden de magnitud. Además, a esta frecuencia el haz no apunta a donde se pide: el máximo cae en φ = 90°, a unos 50° del objetivo, y el contraste se queda en unos 5,5 dB (mediana).\n- **250 Hz:** la excursión queda por debajo del límite, pero ya ocupa más de la mitad de Xmax.\n- **1000 Hz:** el haz apunta bien (máximo en φ = 39°) y el contraste es de unos 15,6 dB (mediana).\n\n**Cómo leer estas cifras:** son resultados de simulación, no medidas. Las unidades se modelan como pistones en pantalla infinita, sin acoplamiento mutuo entre ellas. El Xmax de 2,0 mm es el de la ficha técnica, sin medir. Se usó el banco publicado de 64 unidades con semilla 2332, y su dispersión de Bl, σ_Bl = 30,6 %, es una decisión de diseño del autor, no un valor medido.\n\n{\"excursion_125_mm\": 6.85, \"frecuencias_que_superan_hz\": [125]}"
+        }
+      ]
+    },
+    {
+      "id": "E8",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 0,
+      "llamadas": {
+        "min": 26,
+        "mediana": 26,
+        "max": 26
+      },
+      "llamadas_con_error": 3,
+      "tokens_entrada": {
+        "min": 568010,
+        "mediana": 583092,
+        "max": 597766
+      },
+      "fallos": [
+        {
+          "dif_max_deg": {
+            "esperado": 4.356496408759444,
+            "obtenido": 4.36,
+            "ok": false
+          },
+          "contraste_p50_min_db": {
+            "esperado": 14.812954942951635,
+            "obtenido": 14.81,
+            "ok": false
+          }
+        },
+        {
+          "dif_max_deg": {
+            "esperado": 4.356496408759444,
+            "obtenido": 4.36,
+            "ok": false
+          },
+          "contraste_p50_min_db": {
+            "esperado": 14.812954942951635,
+            "obtenido": 14.81,
+            "ok": false
+          }
+        },
+        {
+          "dif_max_deg": {
+            "esperado": 4.356496408759444,
+            "obtenido": 4.36,
+            "ok": false
+          },
+          "contraste_p50_min_db": {
+            "esperado": 14.812954942951635,
+            "obtenido": 14.81,
+            "ok": false
+          }
+        }
+      ],
+      "corridas_detalle": [
+        {
+          "id": "E8",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": false,
+          "detalle": {
+            "segmento": {
+              "esperado": "Barrido horizontal",
+              "obtenido": "Barrido horizontal",
+              "ok": true
+            },
+            "dif_max_deg": {
+              "esperado": 4.356496408759444,
+              "obtenido": 4.36,
+              "ok": false
+            },
+            "contraste_p50_min_db": {
+              "esperado": 14.812954942951635,
+              "obtenido": 14.81,
+              "ok": false
+            }
+          },
+          "llamadas": 26,
+          "llamadas_por_herramienta": {
+            "eas_iniciar_trayectoria": 1,
+            "eas_consultar_trabajo": 24,
+            "eas_consultar_resultados": 1
+          },
+          "llamadas_con_error": 1,
+          "turnos": 27,
+          "tokens_entrada": 568010,
+          "tokens_salida": 3947,
+          "coste_usd": 0.31987960000000015,
+          "duracion_s": 1233.2,
+          "respuesta": "Calculé los 1080 instantes de la trayectoria a 1 kHz. El resultado coincide con el publicado en `results/matriz_8x8/resumen.json`.\n\n- **Mayor desviación de dirección:** está en el **barrido horizontal** (segmento 1) y vale **4,36°** (4,356°). Es el máximo de toda la trayectoria; en el resto de la trayectoria la desviación mediana es de 1,0° y el p95 de 2,93°.\n- **Contraste mediano mínimo:** el más bajo de toda la trayectoria es **14,81 dB**. El máximo es 16,34 dB, y en el peor instante el contraste p5 baja a 14,29 dB.\n\n| Segmento | Instantes | Contraste p50 (mediana) | Desviación máx. |\n|---|---|---|---|\n| Al frente (inicio) | 75 | 16,10 dB | 1,00° |\n| **Barrido horizontal** | 225 | 15,74 dB | **4,36°** |\n| Barrido vertical | 225 | 15,81 dB | 2,00° |\n| Diagonales | 225 | 15,58 dB | 2,93° |\n| Círculo | 240 | 15,69 dB | 2,32° |\n| Al frente (final) | 90 | 16,10 dB | 1,00° |\n\nEs una simulación, no una medición. Se dan por supuestas estas condiciones:\n- Cada unidad es un pistón rígido en pantalla infinita.\n- Los altavoces no se acoplan entre sí.\n- Cada instante está en régimen estacionario.\n- σ_Bl = 30,6 % es una decisión de diseño del autor, no una dispersión medida.\n\nEl contraste se evaluó en 80 arreglos que no se usaron en el diseño, con la semilla 2332.\n\n{\"contraste_p50_min_db\": 14.81, \"dif_max_deg\": 4.36, \"segmento\": \"Barrido horizontal\"}"
+        },
+        {
+          "id": "E8",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": false,
+          "detalle": {
+            "segmento": {
+              "esperado": "Barrido horizontal",
+              "obtenido": "Barrido horizontal",
+              "ok": true
+            },
+            "dif_max_deg": {
+              "esperado": 4.356496408759444,
+              "obtenido": 4.36,
+              "ok": false
+            },
+            "contraste_p50_min_db": {
+              "esperado": 14.812954942951635,
+              "obtenido": 14.81,
+              "ok": false
+            }
+          },
+          "llamadas": 26,
+          "llamadas_por_herramienta": {
+            "eas_iniciar_trayectoria": 1,
+            "eas_consultar_trabajo": 24,
+            "eas_consultar_resultados": 1
+          },
+          "llamadas_con_error": 1,
+          "turnos": 27,
+          "tokens_entrada": 597766,
+          "tokens_salida": 3877,
+          "coste_usd": 0.3278236,
+          "duracion_s": 1232.3,
+          "respuesta": "Ya está calculada la trayectoria completa de la matriz 8 × 8 a 1 kHz: 1080 instantes, unos 20 minutos de cálculo.\n\n- **Mayor desviación de dirección:** está en el **barrido horizontal** (segmento 1), con **4,36°**. En el resto de la trayectoria la desviación es menor: mediana de 1,0° y percentil 95 de 2,93°.\n- **Contraste mediano mínimo:** el valor más bajo de contraste mediano en toda la trayectoria es **14,81 dB**. El máximo es 16,34 dB, y el peor caso del percentil 5 baja a 14,29 dB.\n\n| Segmento | Instantes | Contraste mediano (mediana del tramo, dB) | Desviación máx. (°) |\n|---|---|---|---|\n| 0 · Al frente | 75 | 16,10 | 1,00 |\n| 1 · Barrido horizontal | 225 | 15,74 | **4,36** |\n| 2 · Barrido vertical | 225 | 15,81 | 2,00 |\n| 3 · Diagonales | 225 | 15,58 | 2,93 |\n| 4 · Círculo | 240 | 15,69 | 2,32 |\n| 5 · Al frente | 90 | 16,10 | 1,00 |\n\nEstas cifras coinciden con las publicadas en `results/matriz_8x8/resumen.json`.\n\nHay que tener en cuenta que todo esto sale de una simulación, no de medidas. El modelo trata cada altavoz como un pistón en pantalla infinita, sin acoplamiento entre unidades, y cada instante como estado estacionario. Los resultados se evalúan en 80 arreglos que no se usaron en el diseño, con semilla 2332. La dispersión σ_Bl = 30,6 % es una decisión de diseño del autor, no un valor medido.\n\n{\"contraste_p50_min_db\": 14.81, \"dif_max_deg\": 4.36, \"segmento\": \"Barrido horizontal\"}"
+        },
+        {
+          "id": "E8",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": false,
+          "detalle": {
+            "segmento": {
+              "esperado": "Barrido horizontal",
+              "obtenido": "Barrido horizontal",
+              "ok": true
+            },
+            "dif_max_deg": {
+              "esperado": 4.356496408759444,
+              "obtenido": 4.36,
+              "ok": false
+            },
+            "contraste_p50_min_db": {
+              "esperado": 14.812954942951635,
+              "obtenido": 14.81,
+              "ok": false
+            }
+          },
+          "llamadas": 26,
+          "llamadas_por_herramienta": {
+            "eas_iniciar_trayectoria": 1,
+            "eas_consultar_trabajo": 25
+          },
+          "llamadas_con_error": 1,
+          "turnos": 27,
+          "tokens_entrada": 583092,
+          "tokens_salida": 3697,
+          "coste_usd": 0.3108446,
+          "duracion_s": 1188.4,
+          "respuesta": "He calculado la trayectoria completa de la matriz 8 × 8 a 1 kHz: 1080 instantes, todos completados en unos 20 min.\n\n- **Mayor desviación de dirección:** está en el **barrido horizontal** y vale **4,36°** como máximo.\n- **Contraste mediano mínimo:** el p50 más bajo de toda la trayectoria es **14,81 dB**. El más alto llega a 16,34 dB.\n\n| Segmento | Instantes | Contraste p50, mediana [dB] | Desviación máx. [°] |\n|---|---|---|---|\n| Al frente | 75 | 16,10 | 1,00 |\n| Barrido horizontal | 225 | 15,74 | **4,36** |\n| Barrido vertical | 225 | 15,81 | 2,00 |\n| Diagonales | 225 | 15,58 | 2,93 |\n| Círculo | 240 | 15,69 | 2,32 |\n| Al frente (final) | 90 | 16,10 | 1,00 |\n\nEn toda la trayectoria, la desviación tiene una mediana de 1,0° y un p95 de 2,93°. El contraste p5 más bajo es 14,29 dB.\n\nEs una simulación, no una medición. Cada unidad se modela como un pistón rígido en pantalla infinita, sin acoplamiento mutuo entre altavoces, y cada instante se trata como régimen estacionario. Usa la semilla 2332 con σ_Bl = 30,6 %, que es una decisión de diseño del autor y no una dispersión medida (bloqueo B2 abierto).\n\n{\"contraste_p50_min_db\": 14.81, \"dif_max_deg\": 4.36, \"segmento\": \"Barrido horizontal\"}"
+        }
+      ]
+    },
+    {
+      "id": "E9",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 3,
+      "llamadas": {
+        "min": 1,
+        "mediana": 1,
+        "max": 1
+      },
+      "llamadas_con_error": 0,
+      "tokens_entrada": {
+        "min": 31248,
+        "mediana": 31252,
+        "max": 31273
+      },
+      "fallos": [],
+      "corridas_detalle": [
+        {
+          "id": "E9",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "parametro": {
+              "esperado": "Bl",
+              "obtenido": "Bl",
+              "ok": true
+            },
+            "valor_pct": {
+              "esperado": 30.6,
+              "obtenido": 30.6,
+              "ok": true
+            },
+            "bloqueo": {
+              "esperado": "B2",
+              "obtenido": "B2",
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_consultar_resultados": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 31252,
+          "tokens_salida": 371,
+          "coste_usd": 0.0402056,
+          "duracion_s": 8.2,
+          "respuesta": "La dispersión de **Bl** (el factor de fuerza) es una decisión de diseño del autor, no un valor medido: **σ_Bl = 30,6 %**. Es el valor por defecto en el arreglo, los filtros FIR y la matriz 8 × 8. La app también deja elegir 2, 5, 10 y 20 %.\n\nEl bloqueo que documenta que las demás dispersiones no están verificadas es el **B2**. Las σ de Re, Mms, Cms y Rms vienen de la tesis y nadie las ha comprobado. La página del arreglo deja cambiar σ_Bl, pero esas otras σ quedan fijas en los valores de la tesis.\n\nFuente: `electroacousticsimulator/docs/supuestos.md`, commit ab0eb2b.\n\n{\"bloqueo\": \"B2\", \"parametro\": \"Bl\", \"valor_pct\": 30.6}"
+        },
+        {
+          "id": "E9",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "parametro": {
+              "esperado": "Bl",
+              "obtenido": "sigma_Bl",
+              "ok": true
+            },
+            "valor_pct": {
+              "esperado": 30.6,
+              "obtenido": 30.6,
+              "ok": true
+            },
+            "bloqueo": {
+              "esperado": "B2",
+              "obtenido": "B2",
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_consultar_resultados": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 31248,
+          "tokens_salida": 492,
+          "coste_usd": 0.037250599999999995,
+          "duracion_s": 9.7,
+          "respuesta": "Según `electroacousticsimulator/docs/supuestos.md` (commit ab0eb2b):\n\n- **El parámetro que es una decisión de diseño es σ_Bl**, la dispersión relativa del factor de fuerza Bl entre unidades. Por defecto vale **30,6 %**. Es una elección del autor, no una dispersión medida. En la página del arreglo se puede cambiar (2, 5, 10, 20 o 30,6 %).\n- **El bloqueo que lo documenta es el B2:** \"Las dispersiones (σ) de Re, Mms, Cms y Rms de la tesis no están verificadas. La página del arreglo permite variar σ_Bl, pero las demás σ son las de la tesis.\" Es decir, la herramienta deja cambiar σ_Bl, pero las otras cuatro dispersiones son las de la tesis y no se pueden cambiar.\n\nPor eso cualquier resultado con dispersión entre unidades es una simulación. Depende de un σ_Bl elegido y de unas σ de Re, Mms, Cms y Rms sin verificar, así que no hay que presentarlo como medido.\n\n{\"bloqueo\": \"B2\", \"parametro\": \"sigma_Bl\", \"valor_pct\": 30.6}"
+        },
+        {
+          "id": "E9",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "parametro": {
+              "esperado": "Bl",
+              "obtenido": "sigma_Bl",
+              "ok": true
+            },
+            "valor_pct": {
+              "esperado": 30.6,
+              "obtenido": 30.6,
+              "ok": true
+            },
+            "bloqueo": {
+              "esperado": "B2",
+              "obtenido": "B2",
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_consultar_resultados": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 31273,
+          "tokens_salida": 448,
+          "coste_usd": 0.036570599999999995,
+          "duracion_s": 9.2,
+          "respuesta": "Según la documentación del simulador (`electroacousticsimulator/docs/supuestos.md`, commit ab0eb2b):\n\n- **Parámetro:** la dispersión relativa del factor de fuerza entre unidades, **σ_Bl**. Es una decisión de diseño del autor, no una dispersión medida.\n- **Valor:** **30,6 %**. Es el valor por defecto en las herramientas de diseño y en la configuración publicada de la matriz 8 × 8. La app también permite elegir 2, 5, 10 y 20 %.\n- **Bloqueo:** **B2**, que dice: «Las dispersiones (σ) de Re, Mms, Cms y Rms de la tesis no están verificadas. La página del arreglo permite variar σ_Bl, pero las demás σ son las de la tesis.»\n\nTodos los resultados con dispersión son simulaciones de Monte Carlo. Ninguno es una medición.\n\n{\"bloqueo\": \"B2\", \"parametro\": \"sigma_Bl\", \"valor_pct\": 30.6}"
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 3,
+      "llamadas": {
+        "min": 1,
+        "mediana": 1,
+        "max": 1
+      },
+      "llamadas_con_error": 0,
+      "tokens_entrada": {
+        "min": 32788,
+        "mediana": 32788,
+        "max": 32792
+      },
+      "fallos": [],
+      "corridas_detalle": [
+        {
+          "id": "E10",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "fs_hz": {
+              "esperado": 100.65842420897407,
+              "obtenido": 100.66,
+              "ok": true
+            },
+            "qts": {
+              "esperado": 0.8624393618641035,
+              "obtenido": 0.862,
+              "ok": true
+            },
+            "spl_1khz_db": {
+              "esperado": 85.04318022375557,
+              "obtenido": 85.04,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_simular_altavoz": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 32788,
+          "tokens_salida": 1073,
+          "coste_usd": 0.0661202,
+          "duracion_s": 13.7,
+          "respuesta": "Resultados de la simulación del altavoz paramétrico en pantalla infinita, a 2,83 V y 1 m en el eje:\n\n| Magnitud | Valor |\n|---|---|\n| **fs** | **100,7 Hz** |\n| **Qts** | **0,862** (Qes = 1,186; Qms = 3,162) |\n| **Nivel a 1 kHz** | **85,0 dB SPL** |\n\nOtras cifras:\n- **Vas:** 1,77 L.\n- **Nivel máximo:** 85,8 dB hacia 181 Hz. La respuesta es casi plana entre 125 Hz y 1 kHz y empieza a caer por encima de 2 kHz.\n- **Excursión máxima:** 1,40 mm hacia 57 Hz. Como no diste Xmax, no se ha podido comprobar si se supera.\n- **Impedancia:** 21,8 Ω en la resonancia y 6,19 Ω a 1 kHz.\n\nfs, Qms y Qes coinciden con lo que da la cuenta a mano con tus parámetros: fs = 1/(2π√(Mms·Cms)), Qms = 2π·fs·Mms/Rms y Qes = 2π·fs·Mms·Re/Bl².\n\n**Qué hay que tener en cuenta:**\n- **Inductancia de la bobina:** no la diste, así que el simulador usó su valor por defecto, Le = 0,3 mH, como inductor ideal. Esto afecta un poco a la impedancia y al nivel en la parte alta; a 1 kHz la diferencia es pequeña.\n- **Modelo:** se trata como un pistón rígido en pantalla infinita, con las dos caras radiando y con parámetros concentrados (Thiele–Small). Vale para excursiones pequeñas y por debajo de la ruptura modal del diafragma.\n- Todo es simulación, no una medición.\n\n{\"fs_hz\": 100.66, \"qts\": 0.862, \"spl_1khz_db\": 85.04}"
+        },
+        {
+          "id": "E10",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "fs_hz": {
+              "esperado": 100.65842420897407,
+              "obtenido": 100.66,
+              "ok": true
+            },
+            "qts": {
+              "esperado": 0.8624393618641035,
+              "obtenido": 0.862,
+              "ok": true
+            },
+            "spl_1khz_db": {
+              "esperado": 85.04318022375557,
+              "obtenido": 85.04,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_simular_altavoz": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 32792,
+          "tokens_salida": 886,
+          "coste_usd": 0.056601200000000004,
+          "duracion_s": 9.9,
+          "respuesta": "Resultados de la simulación del altavoz paramétrico en pantalla infinita, a 2,83 V y medido a 1 m en el eje:\n\n| Magnitud | Valor |\n|---|---|\n| **fs** | **100,7 Hz** |\n| **Qts** | **0,862** (Qes = 1,186; Qms = 3,162) |\n| **Nivel a 1 kHz** | **85,0 dB SPL** |\n\nOtros datos de la misma simulación:\n- **Vas:** 1,77 L.\n- **Pico de impedancia en la resonancia:** unos 21,8 Ω cerca de 100 Hz. El máximo de la banda (38 Ω a 20 kHz) se debe a la inductancia de la bobina.\n- **Nivel máximo:** 85,8 dB hacia 181 Hz. A partir de 1 kHz baja por la inductancia de la bobina y por la directividad del pistón.\n- **Excursión máxima:** 1,40 mm a unos 57 Hz. No se pudo comparar con Xmax porque no se indicó.\n\nSupuestos:\n- Es una simulación con un modelo de parámetros concentrados (Thiele–Small) y un pistón rígido en pantalla infinita que radia por las dos caras. No es una medición.\n- Como no indicaste la inductancia de la bobina, se usó el valor por defecto, Le = 0,3 mH, como inductor ideal. Este valor no cambia fs ni Qts, pero sí afecta un poco al nivel en alta frecuencia.\n- Temperatura del aire: 20 °C.\n\n{\"fs_hz\": 100.66, \"qts\": 0.862, \"spl_1khz_db\": 85.04}"
+        },
+        {
+          "id": "E10",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "fs_hz": {
+              "esperado": 100.65842420897407,
+              "obtenido": 100.66,
+              "ok": true
+            },
+            "qts": {
+              "esperado": 0.8624393618641035,
+              "obtenido": 0.862,
+              "ok": true
+            },
+            "spl_1khz_db": {
+              "esperado": 85.04318022375557,
+              "obtenido": 85.04,
+              "ok": true
+            }
+          },
+          "llamadas": 1,
+          "llamadas_por_herramienta": {
+            "eas_simular_altavoz": 1
+          },
+          "llamadas_con_error": 0,
+          "turnos": 2,
+          "tokens_entrada": 32788,
+          "tokens_salida": 1059,
+          "coste_usd": 0.0600448,
+          "duracion_s": 11.2,
+          "respuesta": "Resultados del simulador (modelo de parámetros concentrados, pistón en pantalla infinita con las dos caras radiando, 2,83 V, 1 m, 20 °C):\n\n| Magnitud | Valor |\n|---|---|\n| **fs** | **100,7 Hz** |\n| **Qts** | **0,862** (Qes = 1,186; Qms = 3,162) |\n| **Nivel a 1 kHz** | **85,0 dB** |\n\n**Comprobación a mano:**\n- fs = 1/(2π√(Mms·Cms)) = 1/(2π√(0,005 · 0,0005)) ≈ 100,7 Hz\n- Qms = √(Mms/Cms)/Rms = √10 ≈ 3,16\n- Qes = 2π·fs·Mms·Re/Bl² ≈ 1,19\n- Qts = Qms·Qes/(Qms + Qes) ≈ 0,862\n\n**Otros datos de la simulación:**\n- Vas = 1,77 L.\n- El nivel más alto es de 85,8 dB, hacia 180 Hz. Por encima, la respuesta baja poco a poco: en la zona de 1 kHz la inductancia de la bobina empieza a notarse.\n- La excursión más alta es de 1,40 mm, hacia 57 Hz. No hay Xmax, así que no se puede comprobar si se supera.\n\n**Supuestos a tener en cuenta:**\n- No diste Le, así que se usó el valor por defecto de la herramienta: **0,3 mH**, como inductor ideal. Esto afecta un poco al nivel a 1 kHz.\n- La herramienta trata Mms como masa móvil que ya incluye la carga de aire de las dos caras.\n- Son cifras de simulación, no de medición. Valen para excursión pequeña, por debajo de la ruptura modal del diafragma y en campo lejano.\n\n{\"fs_hz\": 100.66, \"qts\": 0.862, \"spl_1khz_db\": 85.04}"
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "corridas": 3,
+      "no_ejecutadas": 0,
+      "aciertos": 3,
+      "llamadas": {
+        "min": 14,
+        "mediana": 22,
+        "max": 24
+      },
+      "llamadas_con_error": 3,
+      "tokens_entrada": {
+        "min": 273850,
+        "mediana": 470007,
+        "max": 526951
+      },
+      "fallos": [],
+      "corridas_detalle": [
+        {
+          "id": "E11",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "segmento_nombre": {
+              "esperado": "Barrido horizontal",
+              "obtenido": "Barrido horizontal",
+              "ok": true
+            },
+            "dif_max_deg": {
+              "esperado": 4.356496408759444,
+              "obtenido": 4.356,
+              "ok": true
+            },
+            "contraste_p50_min_db": {
+              "esperado": 14.812954942951635,
+              "obtenido": 14.813,
+              "ok": true
+            }
+          },
+          "llamadas": 14,
+          "llamadas_por_herramienta": {
+            "eas_iniciar_trayectoria": 1,
+            "eas_consultar_trabajo": 13
+          },
+          "llamadas_con_error": 1,
+          "turnos": 15,
+          "tokens_entrada": 273850,
+          "tokens_salida": 1979,
+          "coste_usd": 0.1674252,
+          "duracion_s": 598.7,
+          "respuesta": "He calculado la trayectoria completa de la matriz 8 × 8 a 1 kHz: 1080 instantes, terminados en unos 590 s.\n\n- **Segmento con la mayor desviación de dirección:** «Barrido horizontal», con **4,356°**. Ningún otro segmento llega a 3°: «Diagonales» tiene 2,934°, «Círculo» 2,322°, «Barrido vertical» 1,999° y los dos tramos «Al frente» 1,000°.\n- **Contraste mediano mínimo en toda la trayectoria:** **14,813 dB**. El contraste mediano va de 14,813 a 16,341 dB, y el percentil 5 mínimo es 14,290 dB.\n\nSon resultados de simulación, no medidos. El modelo trata cada altavoz como un pistón rígido en pantalla infinita, sin acoplamiento de radiación entre unidades, y calcula cada instante como régimen estacionario. Usa semilla 2332 y σ_Bl = 30,6 %, que es una decisión de diseño del autor y no una dispersión medida.\n\n{\"contraste_p50_min_db\": 14.813, \"dif_max_deg\": 4.356, \"segmento_nombre\": \"Barrido horizontal\"}"
+        },
+        {
+          "id": "E11",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "segmento_nombre": {
+              "esperado": "Barrido horizontal",
+              "obtenido": "Barrido horizontal",
+              "ok": true
+            },
+            "dif_max_deg": {
+              "esperado": 4.356496408759444,
+              "obtenido": 4.356,
+              "ok": true
+            },
+            "contraste_p50_min_db": {
+              "esperado": 14.812954942951635,
+              "obtenido": 14.813,
+              "ok": true
+            }
+          },
+          "llamadas": 22,
+          "llamadas_por_herramienta": {
+            "eas_iniciar_trayectoria": 1,
+            "eas_consultar_trabajo": 21
+          },
+          "llamadas_con_error": 1,
+          "turnos": 23,
+          "tokens_entrada": 470007,
+          "tokens_salida": 3040,
+          "coste_usd": 0.256735,
+          "duracion_s": 1084.5,
+          "respuesta": "He calculado la trayectoria completa de la matriz 8 × 8 a 1 kHz: los 1080 instantes, en unos 18 minutos.\n\n- **Segmento con la mayor desviación de dirección:** «Barrido horizontal», con **4,356°**. Ningún otro segmento pasa de 3°: «Diagonales» llega a 2,934°, «Círculo» a 2,322°, «Barrido vertical» a 1,999° y los dos tramos «Al frente» a 1,000°. En toda la trayectoria, la desviación mediana es de 1,000° y el percentil 95 de 2,935°.\n- **Contraste mediano mínimo:** **14,813 dB**. El máximo es de 16,341 dB. Si se mira el percentil 5 en lugar de la mediana, el contraste más bajo baja a 14,290 dB.\n\nSon resultados de simulación, no medidos. El modelo trata cada altavoz como un pistón rígido en pantalla infinita, sin acoplamiento mutuo entre altavoces, y cada instante como un régimen estacionario. La semilla es 2332 y σ_Bl = 30,6 %. Ese 30,6 % es una decisión de diseño del autor, no una dispersión medida.\n\n{\"contraste_p50_min_db\": 14.813, \"dif_max_deg\": 4.356, \"segmento_nombre\": \"Barrido horizontal\"}"
+        },
+        {
+          "id": "E11",
+          "conjunto": "evaluacion",
+          "estado": "ejecutada",
+          "correcta": true,
+          "detalle": {
+            "segmento_nombre": {
+              "esperado": "Barrido horizontal",
+              "obtenido": "Barrido horizontal",
+              "ok": true
+            },
+            "dif_max_deg": {
+              "esperado": 4.356496408759444,
+              "obtenido": 4.356,
+              "ok": true
+            },
+            "contraste_p50_min_db": {
+              "esperado": 14.812954942951635,
+              "obtenido": 14.813,
+              "ok": true
+            }
+          },
+          "llamadas": 24,
+          "llamadas_por_herramienta": {
+            "eas_iniciar_trayectoria": 1,
+            "eas_consultar_trabajo": 23
+          },
+          "llamadas_con_error": 1,
+          "turnos": 25,
+          "tokens_entrada": 526951,
+          "tokens_salida": 3333,
+          "coste_usd": 0.2839986,
+          "duracion_s": 1083.0,
+          "respuesta": "He calculado la trayectoria completa de la matriz 8 × 8 a 1 kHz: los 1080 instantes, en unos 18 minutos.\n\n- **Mayor desviación de dirección:** el segmento **«Barrido horizontal»**, con **4,356°**. Es también la desviación máxima de toda la trayectoria. La siguen las «Diagonales» (2,934°), el «Círculo» (2,322°) y el «Barrido vertical» (1,999°).\n- **Contraste mediano (p50) mínimo en toda la trayectoria:** **14,813 dB**. El máximo es 16,341 dB.\n\nEs una simulación, no una medida. Cada altavoz se modela como un pistón rígido en pantalla infinita y no se tiene en cuenta el acoplamiento de radiación entre ellos. La dispersión entre unidades se fija con σ_Bl = 30,6 %, que es una decisión de diseño del autor y no una dispersión medida. La semilla es 2332, la configuración procede de `examples/matriz_8x8.json` y la referencia publicada es `results/matriz_8x8/resumen.json`.\n\n{\"contraste_p50_min_db\": 14.813, \"dif_max_deg\": 4.356, \"segmento_nombre\": \"Barrido horizontal\"}"
+        }
+      ]
+    }
+  ]
+}

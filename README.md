@@ -106,6 +106,9 @@ Connecting a client (`eas` is just the local name the client gives the server):
   `{"mcpServers": {"eas": {"command": "/absolute/path/to/electroacoustic-sim-mcp", "args": []}}}`. Use the
   absolute path that `which electroacoustic-sim-mcp` prints inside the environment where the package is installed,
   and fully restart the client after editing the file ([official guide](https://modelcontextprotocol.io/docs/develop/connect-local-servers)).
+- Several servers on one machine (for example, parallel agents): add `"env": {"OPENBLAS_NUM_THREADS": "1"}` to each
+  server entry. By default each server uses every core in OpenBLAS; with three at once on 4 cores the trajectory went
+  from about 14 s to over 17 min, and with one thread each it took about 20 s ([`docs/mcp/resultados.md`](docs/mcp/resultados.md)).
 
 | Tool | Does |
 |---|---|
