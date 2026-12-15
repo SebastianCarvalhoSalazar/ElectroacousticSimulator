@@ -1,0 +1,69 @@
+{
+  "E1": {
+    "qtc": 1.0142284709287532,
+    "fc_hz": 138.58997244497166,
+    "baja_qtc": 0.06654967443835469
+  },
+  "E2": {
+    "profundidad_m": 0.2,
+    "qtc": 0.9789825130398767
+  },
+  "E3": {
+    "f_min_hz": 125.0,
+    "contraste_min_db": 5.302130317014931,
+    "supera_xmax": true
+  },
+  "E4": {
+    "contraste_sigma5_db": 17.28988414416021,
+    "contraste_sigma30_6_db": 15.467063710713596,
+    "perdida_db": 1.8228204334466156
+  },
+  "E5": {
+    "db_spl_eq200": 90.18083250336286,
+    "f_limitante_eq200_hz": 187.5,
+    "db_spl_eq250": 93.8177041931069,
+    "f_limitante_eq250_hz": 128.90625
+  },
+  "E6": {
+    "f_max_sin_rejilla_hz": 2736.028774881735,
+    "n_lobulos_2500": 0,
+    "n_lobulos_3150": 2,
+    "phi_lobulo_mas_fuerte_3150_deg": -53.40512903713795
+  },
+  "E7": {
+    "frecuencias_que_superan_hz": [
+      125
+    ],
+    "excursion_125_mm": 6.845409822240087
+  },
+  "E8": {
+    "segmento": "Barrido horizontal",
+    "dif_max_deg": 4.356496408759444,
+    "contraste_p50_min_db": 14.812954942951635
+  },
+  "E9": {
+    "parametro": "Bl",
+    "valor_pct": 30.6,
+    "bloqueo": "B2"
+  },
+  "E10": {
+    "fs_hz": 100.65842420897407,
+    "qts": 0.8624393618641035,
+    "spl_1khz_db": 85.04318022375557
+  },
+  "R1": {
+    "supera_xmax": true,
+    "excursion_max_mm": 2.135158308788345,
+    "f_excursion_max_hz": 71.14519726028738
+  },
+  "R2": {
+    "f_alias_hz": 2860.266480640882,
+    "contraste_min_db": 2.191203961454673,
+    "f_min_hz": 125.0
+  },
+  "R3": {
+    "phi_lobulo_deg": 38.47072059930911,
+    "nivel_db": 1.8193126718090968,
+    "correlacion": 0.9843389910330849
+  }
+}

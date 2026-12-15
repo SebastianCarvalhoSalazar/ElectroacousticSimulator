@@ -1,0 +1,132 @@
+[
+  {
+    "id": "E1",
+    "conjunto": "evaluacion",
+    "pregunta": "Simula el Dayton PC68-4 en una caja cerrada trasera de 89 × 89 mm interiores, con forro, de 150 mm de profundidad. ¿Cuánto valen Q_TC y f_C? ¿Cuánto baja Q_TC frente a la misma caja con 100 mm de profundidad?",
+    "claves_y_tolerancias": {
+      "qtc": "rel:1e-3",
+      "fc_hz": "rel:1e-3",
+      "baja_qtc": "abs:2e-3"
+    }
+  },
+  {
+    "id": "E2",
+    "conjunto": "evaluacion",
+    "pregunta": "En los resultados publicados de la caja cerrada (lado de 89 mm, con forro), ¿cuál es la menor profundidad publicada que da Q_TC ≤ 1 y cuánto vale ese Q_TC?",
+    "claves_y_tolerancias": {
+      "profundidad_m": "abs:1e-6",
+      "qtc": "rel:1e-3"
+    }
+  },
+  {
+    "id": "E3",
+    "conjunto": "evaluacion",
+    "pregunta": "Diseña el arreglo lineal robusto con los valores por defecto, pero con la semilla de los bancos publicados. ¿En qué tercio de octava es mínimo el contraste mediano, cuánto vale, y la excursión p95 supera Xmax para 1 Pa?",
+    "claves_y_tolerancias": {
+      "f_min_hz": "abs:0.01",
+      "contraste_min_db": "abs:0.01",
+      "supera_xmax": "eq"
+    }
+  },
+  {
+    "id": "E4",
+    "conjunto": "evaluacion",
+    "pregunta": "Con el arreglo lineal robusto por defecto (semilla por defecto), compara el contraste mediano a 1 kHz con σ_Bl = 5 % y con σ_Bl = 30,6 %. ¿Cuántos dB se pierden con la dispersión mayor?",
+    "claves_y_tolerancias": {
+      "contraste_sigma5_db": "abs:0.01",
+      "contraste_sigma30_6_db": "abs:0.01",
+      "perdida_db": "abs:0.02"
+    }
+  },
+  {
+    "id": "E5",
+    "conjunto": "evaluacion",
+    "pregunta": "Diseña los FIR robustos con los valores por defecto. ¿Cuál es la entrada máxima en dB SPL que mantiene la excursión p95 bajo Xmax y qué frecuencia la limita? Repite ecualizando desde 250 Hz: ¿cómo quedan?",
+    "claves_y_tolerancias": {
+      "db_spl_eq200": "abs:0.05",
+      "f_limitante_eq200_hz": "abs:0.01",
+      "db_spl_eq250": "abs:0.05",
+      "f_limitante_eq250_hz": "abs:0.01"
+    }
+  },
+  {
+    "id": "E6",
+    "conjunto": "evaluacion",
+    "pregunta": "Dirige la matriz 8 × 8 a φ = 30°, e = 20°. ¿Desde qué frecuencia aparecen lóbulos de rejilla para esa dirección? ¿Cuántos lóbulos visibles hay a 2500 Hz y a 3150 Hz, y en qué azimut está el más fuerte a 3150 Hz?",
+    "claves_y_tolerancias": {
+      "f_max_sin_rejilla_hz": "rel:1e-3",
+      "n_lobulos_2500": "eq",
+      "n_lobulos_3150": "eq",
+      "phi_lobulo_mas_fuerte_3150_deg": "abs:0.1"
+    }
+  },
+  {
+    "id": "E7",
+    "conjunto": "evaluacion",
+    "pregunta": "Con la matriz dirigida a φ = 40°, e = 0°, ¿a cuáles de 125, 250 y 1000 Hz la excursión p95 para 1 Pa supera Xmax? Da también la excursión p95 a 125 Hz en mm.",
+    "claves_y_tolerancias": {
+      "frecuencias_que_superan_hz": "eq",
+      "excursion_125_mm": "rel:1e-3"
+    }
+  },
+  {
+    "id": "E8",
+    "conjunto": "evaluacion",
+    "pregunta": "Calcula la trayectoria completa de la matriz a 1 kHz. ¿Qué segmento tiene la mayor desviación de dirección y cuántos grados vale? ¿Cuál es el contraste mediano mínimo en toda la trayectoria?",
+    "claves_y_tolerancias": {
+      "segmento": "txt",
+      "dif_max_deg": "abs:1e-3",
+      "contraste_p50_min_db": "abs:1e-3"
+    }
+  },
+  {
+    "id": "E9",
+    "conjunto": "evaluacion",
+    "pregunta": "En los diseños con dispersión entre unidades, ¿qué parámetro es una decisión de diseño y no una medición, con qué valor en %, y qué bloqueo documenta que las otras dispersiones no están verificadas?",
+    "claves_y_tolerancias": {
+      "parametro": "txt",
+      "valor_pct": "abs:1e-6",
+      "bloqueo": "txt"
+    }
+  },
+  {
+    "id": "E10",
+    "conjunto": "evaluacion",
+    "pregunta": "Simula un altavoz paramétrico con Re = 6 Ω, Bl = 4 T·m, Mms = 5 g, Cms = 0,5 mm/N, Rms = 1 N·s/m y Sd = 50 cm², en pantalla, a 2,83 V y 1 m. ¿Cuánto valen fs, Qts y el nivel a 1 kHz?",
+    "claves_y_tolerancias": {
+      "fs_hz": "rel:1e-3",
+      "qts": "rel:1e-3",
+      "spl_1khz_db": "abs:0.05"
+    }
+  },
+  {
+    "id": "R1",
+    "conjunto": "reservada",
+    "pregunta": "Simula el Peerless TA6FD00-04 en pantalla a 2,83 V sin caja ni tubo. ¿Supera su Xmax? ¿Cuál es la excursión máxima en mm y a qué frecuencia?",
+    "claves_y_tolerancias": {
+      "supera_xmax": "eq",
+      "excursion_max_mm": "rel:1e-3",
+      "f_excursion_max_hz": "rel:1e-3"
+    }
+  },
+  {
+    "id": "R2",
+    "conjunto": "reservada",
+    "pregunta": "Diseña un arreglo lineal de 8 altavoces separados 60 mm con el método de Tikhonov y la semilla de los bancos publicados. ¿Desde qué frecuencia hay aliasing espacial y cuál es el contraste mediano mínimo y en qué tercio?",
+    "claves_y_tolerancias": {
+      "f_alias_hz": "rel:1e-3",
+      "contraste_min_db": "abs:0.01",
+      "f_min_hz": "abs:0.01"
+    }
+  },
+  {
+    "id": "R3",
+    "conjunto": "reservada",
+    "pregunta": "Dirige la matriz 8 × 8 a φ = −20°, e = 0° a 4000 Hz. ¿En qué azimut aparece el lóbulo de rejilla más fuerte, con qué nivel respecto de la zona brillante y qué correlación tiene H entre esa dirección y la pedida?",
+    "claves_y_tolerancias": {
+      "phi_lobulo_deg": "abs:0.1",
+      "nivel_db": "abs:0.05",
+      "correlacion": "abs:1e-3"
+    }
+  }
+]
