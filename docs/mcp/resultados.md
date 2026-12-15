@@ -32,8 +32,11 @@ no la física (eso lo validan AcousticSourceModeling y AcousticBeamforming).
 - **Hilos de OpenBLAS con varios servidores.** Cada servidor usa por defecto todos los núcleos en OpenBLAS. Con tres
   servidores a la vez en una máquina de 4 núcleos, una trayectoria pasó de ~14 s a más de 17 min (se detuvo la
   prueba); con `OPENBLAS_NUM_THREADS=1` en cada servidor, las tres terminan en ~20 s cada una, y una sola en 19,4 s en
-  lugar de 13,8 s. Las pruebas de paridad de la matriz y la trayectoria pasan igual con un hilo. El servidor no fija
-  ese valor (con un solo servidor sería más lento); el cliente puede pasarlo en `env`.
+  lugar de 13,8 s. Las pruebas de paridad de la matriz y la trayectoria pasan igual con un hilo.
+  **Decisión del autor (2026-12-15): el servidor no fija ese valor.** Fijarlo haría un 40 % más lenta la trayectoria
+  en el caso habitual de un solo servidor y dejaría sin validez los tiempos de A8, medidos con el valor por defecto.
+  Quien corra varios servidores en una máquina lo pasa en el `env` de cada servidor en la configuración del cliente
+  (README, sección «MCP server»). Si algún día se fija, hay que repetir y publicar de nuevo `tiempos.json`.
 - **Lóbulos de rejilla.** `steering.grating_lobe_deg` vale en el plano del barrido (e = 0). El servidor los calcula
   en cosenos directores para la red cuadrada 8 × 8 (u = u0 + m·λ/d, visibles si u_x² + u_z² ≤ 1), que se reduce a esa
   fórmula en cada plano (prueba `test_grating_lobes_reduce_to_library_formulas_in_each_plane`) y reproduce el caso
@@ -91,3 +94,11 @@ llamadas y tokens.
   el nombre ni los decimales; el agente da el índice o redondea a 2 decimales). E8 no se modificó ni se aflojó su
   tolerancia.
 - Las preguntas que no usan la trayectoria no dependen de los hilos (cálculos de menos de 15 s); no se repitieron.
+
+## Pendiente
+
+- **Issue del SDK por la herramienta inexistente.** Borrador listo; falta buscar si ya existe uno igual en el
+  repositorio del SDK de Python y publicarlo. Prioridad baja: el agente recibe un mensaje claro igualmente.
+- **Extensión Tasks.** La trayectoria sigue con el par iniciar/consultar hasta que el SDK de Python la implemente.
+- **Causa de las 6 llamadas con error** de la primera tanda de repeticiones: sin verificar (no se guardó su texto).
+- **Validación contra mediciones.** Pendiente, no planificada: hoy no se pueden hacer mediciones nuevas.
