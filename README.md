@@ -31,7 +31,7 @@ Three repositories form one electroacoustic simulation chain. Each can be used o
 flowchart LR
   ASM["<b>AcousticSourceModeling</b><br/>loudspeaker and duct physics,<br/>validated against measurements"]
   ABF["<b>AcousticBeamforming</b><br/>sound-zone filter design,<br/>robust to unit-to-unit variability"]
-  SIM["<b>ElectroacousticSimulator</b><br/>interactive web app"]
+  SIM["<b>ElectroacousticSimulator</b><br/>interactive web app<br/>and MCP server for agents"]
   ASM -- "source bank file (.npz v1)" --> ABF
   ASM -- "Python API" --> SIM
   ABF -- "Python API" --> SIM
@@ -40,8 +40,8 @@ flowchart LR
 | Repository | Role | Depends on |
 |---|---|---|
 | [AcousticSourceModeling](https://github.com/SebastianCarvalhoSalazar/AcousticSourceModeling) | Physics: Thiele–Small loudspeaker with LR2 voice coil, piston radiation, lossy ducts (Zwikker–Kosten), Thévenin sources, Monte Carlo source banks | NumPy, SciPy |
-| [AcousticBeamforming](https://github.com/SebastianCarvalhoSalazar/AcousticBeamforming) | Array processing: pressure matching (robust, Tikhonov, `pinv`), acoustic contrast control, array design tool, implementable FIR filters | NumPy, SciPy; reads source banks written by AcousticSourceModeling (file contract, no import) |
-| [ElectroacousticSimulator](https://github.com/SebastianCarvalhoSalazar/ElectroacousticSimulator) | Visualizer: runs both packages and plots their results next to the measurements | both packages, Streamlit, Plotly |
+| [AcousticBeamforming](https://github.com/SebastianCarvalhoSalazar/AcousticBeamforming) | Array processing: pressure matching (robust, Tikhonov, `pinv`), acoustic contrast control, array design tool, implementable FIR filters, steerable 8 × 8 planar matrix | NumPy, SciPy; reads source banks written by AcousticSourceModeling (file contract, no import) |
+| [ElectroacousticSimulator](https://github.com/SebastianCarvalhoSalazar/ElectroacousticSimulator) | Visualizer and MCP server: runs both packages, plots their results next to the measurements and exposes the same simulations as MCP tools for agents | both packages; optional extras: Streamlit and Plotly (`[app]`), MCP Python SDK (`[mcp]`) |
 
 The source-bank contract is specified in `docs/integracion.md`, identical in AcousticSourceModeling and AcousticBeamforming.
 <!-- ecosystem:end -->
@@ -54,7 +54,7 @@ banks used for validation live there:
 ```bash
 git clone https://github.com/SebastianCarvalhoSalazar/AcousticSourceModeling deps/AcousticSourceModeling
 git clone https://github.com/SebastianCarvalhoSalazar/AcousticBeamforming deps/AcousticBeamforming
-git -C deps/AcousticBeamforming checkout v0.2.0   # first release with the public matrix API
+git -C deps/AcousticBeamforming checkout v0.2.1   # public matrix API (since v0.2.0)
 python -m pip install -e deps/AcousticSourceModeling -e deps/AcousticBeamforming
 python -m pip install -e ".[app,dev]"
 
@@ -90,7 +90,7 @@ python -m electroacoustic_simulator.animacion.matriz.render   # steerable-beam a
 The same services are also exposed as an [MCP](https://modelcontextprotocol.io) server, for agents. It is a
 second adapter next to the app: it calls `loudspeaker`, `array` and `acoustic_beamforming.matrix`, needs the
 `[mcp]` extra and the two base repositories installed in editable mode (as above, with AcousticBeamforming at
-`v0.2.0` or later), and does not load Streamlit or Plotly. It speaks stdio and logs only to stderr.
+`v0.2.0` or later; the CI pins `v0.2.1`), and does not load Streamlit or Plotly. It speaks stdio and logs only to stderr.
 
 ```bash
 python -m pip install -e ".[mcp]"
