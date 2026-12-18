@@ -1,6 +1,6 @@
 """Animación profesional del control de zonas sonoras: escena 3D (PyVista/VTK) + paneles (matplotlib).
 
-Uso (un solo comando para todo; R = python -m electroacoustic_simulator.animacion.pro.render):
+Uso (un solo comando para todo; R = python -m electroacoustic_simulator.animacion.arreglo.render):
     R                        # video 1080p30 + fotogramas + storyboard + vista previa
     R --res 720              # video a 1280 × 720
     R --solo-fotogramas      # fotogramas clave en PNG

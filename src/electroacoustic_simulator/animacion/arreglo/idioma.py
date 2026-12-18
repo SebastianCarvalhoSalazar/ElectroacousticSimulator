@@ -1,7 +1,7 @@
 """Idioma de los textos en pantalla: español (por defecto) o inglés.
 
 Solo cambia el texto y el separador decimal (coma en español, punto en inglés); las cifras son las mismas en
-los dos idiomas (tests/test_animacion_pro.py compara los dos manifiestos). Se fija una vez, antes de preparar
+los dos idiomas (tests/test_animacion_arreglo.py compara los dos manifiestos). Se fija una vez, antes de preparar
 el contenido: ``fijar("en")``.
 """
 

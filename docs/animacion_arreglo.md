@@ -1,4 +1,4 @@
-# Animación profesional del control de zonas sonoras
+# Animación 3D del control de zonas sonoras con el arreglo lineal
 
 Video de unos 2 min 12 s que recorre las nueve etapas del diseño con el arreglo de 16 Dayton PC68-4. Partes:
 
@@ -11,7 +11,7 @@ Todo lo que se ve sale de las dos librerías, importadas como paquetes: el model
 (pistones en pantalla infinita, campo lejano, sin sala, sin reflexiones, sin difracción de borde), los resultados
 publicados en el repositorio AcousticBeamforming y la fila del PC68-4 en el catálogo de fichas técnicas de
 AcousticSourceModeling (`data/external/catalogo_2a4.csv`). El código lee esos archivos al ejecutarse desde la
-raíz de cada repositorio (instalación editable, ver el README). Código: `src/electroacoustic_simulator/animacion/pro/`.
+raíz de cada repositorio (instalación editable, ver el README). Código: `src/electroacoustic_simulator/animacion/arreglo/`.
 
 Opciones aprobadas por el autor: tema claro; geometría del altavoz con la opción B (abajo); corte vertical
 mostrado opaco; 1080p a 30 fps.
@@ -20,7 +20,7 @@ mostrado opaco; 1080p a 30 fps.
 
 ```bash
 pip install -e ".[animacion]"                              # pyvista, vtk, colorcet, matplotlib, pillow; además ffmpeg
-python -m electroacoustic_simulator.animacion.pro.render   # MP4 1080p30 + fotogramas clave + storyboard + textos.json
+python -m electroacoustic_simulator.animacion.arreglo.render   # MP4 1080p30 + fotogramas clave + storyboard + textos.json
 ```
 
 Opciones:
@@ -34,7 +34,8 @@ Opciones:
   coma); las cifras son las mismas. Las salidas llevan el sufijo `_en`: `campo_pro_en.mp4`, `fotogramas_en/`,
   `textos_en.json`. El storyboard y la vista previa GIF se generan solo en español.
 
-Salidas en `results/animacion_pro/`:
+Salidas en `results/animacion_pro/` (la carpeta y los videos conservan el nombre con que se publicaron, para no
+romper los enlaces existentes; el código se llamaba `animacion/pro/`):
 
 - `campo_pro.mp4`: H.264, yuv420p, sin audio.
 - `vista_previa.gif`: cuatro fragmentos de 14 s en total para el README principal. Tiene paleta reducida, así que
@@ -46,7 +47,7 @@ Salidas en `results/animacion_pro/`:
 
 La caché de campos (`_cache/`, unos 2 GB) no se versiona.
 
-Test: `tests/test_animacion_pro.py`.
+Test: `tests/test_animacion_arreglo.py`.
 
 - **(a) Cifras.** Compara cada cifra del manifiesto con los JSON publicados en AcousticBeamforming
   (`results/diseno_pc68*`, `results/fir_pc68/fir.json`, `results/robustez_oraculo.json`,

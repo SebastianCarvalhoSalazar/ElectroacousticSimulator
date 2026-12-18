@@ -1,4 +1,4 @@
-"""Animación 3D (electroacoustic_simulator.animacion.pro): lo que se ve en pantalla sale de los resultados publicados
+"""Animación 3D (electroacoustic_simulator.animacion.arreglo): lo que se ve en pantalla sale de los resultados publicados
 de AcousticBeamforming y de la ficha técnica del catálogo de AcousticSourceModeling.
 
 (a) Cada cifra del manifiesto ``results/animacion_pro/textos.json`` (todos los números y textos que dibuja
@@ -44,7 +44,7 @@ NUM = {"es": _es, "en": _en}
 def _manifiesto(idioma):
     p = TEXTOS[idioma]
     if not p.exists():
-        pytest.skip(f"falta {p.relative_to(ROOT)} (python -m electroacoustic_simulator.animacion.pro.render "
+        pytest.skip(f"falta {p.relative_to(ROOT)} (python -m electroacoustic_simulator.animacion.arreglo.render "
                     f"--idioma {idioma} --storyboard)")
     return json.loads(p.read_text(encoding="utf-8"))
 
@@ -195,8 +195,8 @@ def entorno():
     pytest.importorskip("matplotlib")
     import os
     os.environ.setdefault("PYVISTA_OFF_SCREEN", "true")
-    from electroacoustic_simulator.animacion.pro import datos, escena
-    from electroacoustic_simulator.animacion.pro.tema import TEMAS
+    from electroacoustic_simulator.animacion.arreglo import datos, escena
+    from electroacoustic_simulator.animacion.arreglo.tema import TEMAS
     r = datos.cargar()
     T = TEMAS["claro"]
     E = escena.Escena(r, T, size=(1280, 720))
