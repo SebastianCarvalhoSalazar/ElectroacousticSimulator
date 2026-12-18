@@ -2,7 +2,7 @@
 
 Regla editorial: una idea por frase, como máximo 15 palabras y dos frases por etapa; las ecuaciones y los
 parámetros van en un rótulo secundario (mathtext). Las cifras salen de ``datos.cargar()`` y, por debajo, de los
-JSON publicados en results/ (el test tests/test_animacion_pro.py lo comprueba).
+JSON publicados en results/ (el test tests/test_animacion_arreglo.py lo comprueba).
 """
 
 from __future__ import annotations

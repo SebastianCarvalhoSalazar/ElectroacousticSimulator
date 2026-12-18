@@ -17,8 +17,8 @@ servicios no carga Streamlit ni Plotly.
 | `app/` | Páginas Streamlit: solo entradas, caché y llamadas al núcleo; extra `[app]` | núcleo y `plots` |
 | `mcp_server/` | Servidor MCP (stdio), segundo adaptador sobre el núcleo: ocho herramientas `eas_*` con esquemas estrictos, supuestos, validez, procedencia y semilla en cada respuesta, y la trayectoria de la matriz como trabajo (iniciar/consultar); extra `[mcp]`; ver [`mcp/`](mcp/) | núcleo; ABF: `matrix`, `steering`; resultados publicados de ASM y ABF |
 | `animacion/campo.py` | Animación 2D de las nueve etapas del diseño (MP4 y `etapas.json`) | ABF: bancos, `baffled_piston`, diseños, oráculo y FIR publicados |
-| `animacion/pro/` | Animación 3D (PyVista/VTK + matplotlib), ver [`animacion_pro.md`](animacion_pro.md) | `animacion/campo.py`; ASM: ficha del PC68-4 en el catálogo |
-| `animacion/matriz/` | Animación 3D (v2) del problema de dirigir el sonido con la matriz 8 × 8, de punta a punta, en español e inglés; ver [`animacion_matriz.md`](animacion_matriz.md) | ABF: `results/matriz_capitulos/`, `results/matriz_8x8/`, sus configuraciones, banco de 64 unidades, `baffled_piston`; `animacion/pro/escena.py` (geometría del altavoz) |
+| `animacion/arreglo/` | Animación 3D del diseño con el arreglo lineal de 16 PC68-4 (PyVista/VTK + matplotlib), ver [`animacion_arreglo.md`](animacion_arreglo.md) | `animacion/campo.py`; ASM: ficha del PC68-4 en el catálogo |
+| `animacion/matriz/` | Animación 3D (v2) del problema de dirigir el sonido con la matriz 8 × 8, de punta a punta, en español e inglés; ver [`animacion_matriz.md`](animacion_matriz.md) | ABF: `results/matriz_capitulos/`, `results/matriz_8x8/`, sus configuraciones, banco de 64 unidades, `baffled_piston`; `animacion/arreglo/escena.py` (geometría del altavoz) |
 
 ## Flujo del arreglo
 
@@ -58,7 +58,7 @@ cualquier cambio de formato que rompa la integración falla aquí también.
 - `tests/test_animacion.py`: las cifras de `results/animacion/etapas.json` y las que cita el README
   coinciden con los resultados publicados de ABF; el Xmax y el radio del pistón coinciden con la ficha del
   PC68-4 en el catálogo de ASM; los videos publicados existen.
-- `tests/test_animacion_pro.py`: cada cifra y texto en pantalla de la animación 3D (`textos.json`) sale de
+- `tests/test_animacion_arreglo.py`: cada cifra y texto en pantalla de la animación 3D (`textos.json`) sale de
   los resultados publicados; en los dos idiomas, con cifras idénticas; el campo leído de los píxeles del render coincide con `baffled_piston` en
   puntos de control (requiere el extra `animacion`; sin él, esas pruebas se omiten).
 - `tests/test_animacion_matriz.py`: cada cifra de los manifiestos de la animación v2 (`textos{,_en}.json`) sale de

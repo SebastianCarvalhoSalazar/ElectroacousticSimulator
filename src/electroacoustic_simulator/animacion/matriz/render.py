@@ -621,7 +621,7 @@ TRAMOS_VISTA_PREVIA = (("gancho", 0.5, 4.5), ("superposicion", 6.5, 9.0), ("limi
 
 def vista_previa(mp4: Path, gif: Path):
     """GIF para el README, con fragmentos del MP4. Paleta reducida (colores aproximados); la referencia es el MP4."""
-    from ..pro.render import vista_previa as gif_de_fragmentos
+    from ..arreglo.render import vista_previa as gif_de_fragmentos
     gif_de_fragmentos(mp4, gif, tramos=tuple((gu.inicio(c) + a_, gu.inicio(c) + b_)
                                              for c, a_, b_ in TRAMOS_VISTA_PREVIA))
 

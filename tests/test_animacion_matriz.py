@@ -46,7 +46,7 @@ pytestmark = pytest.mark.skipif(not (RES_CAP / "casos.npz").exists() or not (RES
 
 def _requiere_render():
     """render.py y escena3d.py necesitan el extra «animacion» (matplotlib, Pillow, colorcet, PyVista); el CI instala
-    solo «dev», como en test_animacion_pro.py, así que estos tests se omiten allí y corren donde está el extra."""
+    solo «dev», como en test_animacion_arreglo.py, así que estos tests se omiten allí y corren donde está el extra."""
     for m in ("matplotlib", "PIL", "colorcet", "pyvista"):
         pytest.importorskip(m)
 

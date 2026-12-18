@@ -80,8 +80,8 @@ The animations need extra packages and `ffmpeg`:
 ```bash
 python -m pip install -e ".[animacion]"
 python -m electroacoustic_simulator.animacion.campo        # 2D animation (--still: one frame per stage)
-python -m electroacoustic_simulator.animacion.pro.render   # 3D animation, 1080p30
-python -m electroacoustic_simulator.animacion.pro.render --idioma en   # the same, English captions
+python -m electroacoustic_simulator.animacion.arreglo.render   # 3D animation, 1080p30
+python -m electroacoustic_simulator.animacion.arreglo.render --idioma en   # the same, English captions
 python -m electroacoustic_simulator.animacion.matriz.render   # steerable-beam animation, Spanish and English
 ```
 
@@ -225,8 +225,8 @@ It follows nine stages, from uncontrolled radiation to the FIR filters with equa
 - **Near field.** The region closer to a driver than 10·max(a, ka²/2) is grey, because the model does not hold there.
 - **Scales.** The colour scale and the time scale are always on screen. The colour map is CET-D9, perceptually uniform with a neutral zero.
 - **Cones.** Cone motion is proportional to the computed excursion, and the exaggeration factor is shown.
-- **Checks.** Every number on screen is checked against the published results. The rendered field is checked against the model at control points: harmonic field and pulse (`tests/test_animacion_pro.py`).
-- **Details.** Design decisions and validation are in [`docs/animacion_pro.md`](docs/animacion_pro.md) (Spanish).
+- **Checks.** Every number on screen is checked against the published results. The rendered field is checked against the model at control points: harmonic field and pulse (`tests/test_animacion_arreglo.py`).
+- **Details.** Design decisions and validation are in [`docs/animacion_arreglo.md`](docs/animacion_arreglo.md) (Spanish).
 
 **Animated pressure field, 2D** ([`results/animacion/campo.mp4`](results/animacion/campo.mp4), Spanish captions). It walks through the project with the same model and data: uncontrolled radiation, the original unregularized pressure matching with ideal drivers, the same filter with real (simulated) drivers, Tikhonov, robust pressure matching, Xmax enforced at 125 Hz, the final design (σ_Bl = 30.6 %) evaluated at σ_Bl = 2–30.6 %, and the FIR filters with and without equalization. Each stage explains, step by step, what changes and why it improves: for example, the original filter needs neighbouring drivers in near phase opposition with signals up to 73 dB above plain radiation, so a few percent of driver spread leaves most of that energy uncancelled; the robust design asks about 80 dB less of the drivers for the same level, with a regularization equivalent to β ≈ 0.029, the same order as the best β chosen a posteriori. Two final stages show the implementable filters with a broadband pulse: the published 2048-tap FIR filters (the pulse travels through each driver's filter and is steered to 115°), then the same filters with the common equalization, which leaves the contrast at every frequency unchanged and brings the bright-zone level to 0.95–1.00 Pa from 200 Hz to 4 kHz; the pulse error at the bright zone drops from 31 % to 10 %. It shows the instantaneous pressure on the horizontal control plane and on a vertical plane 3.5 m from the baffle, the level on the 3 m receiver arc, the amplitude and phase of each driver's signal, and the median contrast of each stage. The stage numbers are checked against the published results (`tests/test_animacion.py`).
 
