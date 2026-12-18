@@ -62,6 +62,10 @@ electroacoustic-sim          # opens the app at http://localhost:8501
 python -m pytest -q          # physics consistency + headless app smoke tests
 ```
 
+Both base repositories are installed from editable clones on purpose: the simulator reads their thesis
+measurements, examples and published results, which are not part of the packages (`datos_asm.py` locates the
+AcousticSourceModeling clone and reads its measurements with the package's file readers).
+
 The simulation services (`presets`, `loudspeaker`, `array`, `tube103`) depend only on NumPy, SciPy
 and the two base packages. The interface is optional and comes in extras:
 

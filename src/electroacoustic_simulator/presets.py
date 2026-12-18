@@ -17,9 +17,11 @@ import warnings
 from dataclasses import dataclass
 from functools import lru_cache
 
-from acoustic_source_modeling.data.loaders import ImpedanceMeasurement, pc68_free_air
+from acoustic_source_modeling.data.loaders import ImpedanceMeasurement
 from acoustic_source_modeling.models.transducer import IdealInductor, TSParameters, VoiceCoilModel
 from acoustic_source_modeling.validation.fitting import fit_free_air
+
+from .datos_asm import pc68_free_air
 
 REW_5G = TSParameters(re=3.8, bl=2.579, mms=2.16e-3, cms=0.873e-3, rms=0.550, sd=0.00212, le=0.304e-3,
                       name="PC68-4, valor inicial (Matriz_Total.m, REW, masa añadida 5 g)")
