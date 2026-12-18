@@ -24,7 +24,7 @@ import numpy as np
 
 import acoustic_beamforming
 import acoustic_source_modeling
-from acoustic_source_modeling.data.loaders import REPO_ROOT as ASM_ROOT
+from electroacoustic_simulator.datos_asm import ASM_ROOT
 
 ES_ROOT = Path(__file__).resolve().parents[1]
 ABF_ROOT = Path(acoustic_beamforming.__file__).resolve().parents[2]

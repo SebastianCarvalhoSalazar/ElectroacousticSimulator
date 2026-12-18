@@ -22,7 +22,7 @@ mcp = pytest.importorskip("mcp", reason="el servidor MCP es del extra [mcp]")
 jsonschema = pytest.importorskip("jsonschema")
 
 import acoustic_beamforming
-from acoustic_source_modeling.data.loaders import REPO_ROOT as ASM_ROOT
+from electroacoustic_simulator.datos_asm import ASM_ROOT
 
 from electroacoustic_simulator.mcp_server import build_server
 from electroacoustic_simulator.mcp_server import herramientas as h

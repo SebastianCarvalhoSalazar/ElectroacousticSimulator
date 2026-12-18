@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "electroacoustic-simulator"
 version = "0.2.0"
 description = "Herramienta de simulación electroacústica con visualizador: altavoz, tubo y arreglos de altavoces"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Sebastian Carvalho Salazar" }]
 # acoustic-source-modeling y acoustic-beamforming se instalan desde sus repositorios
@@ -16,7 +17,7 @@ authors = [{ name = "Sebastian Carvalho Salazar" }]
 # el extra [app] y el servidor MCP en el extra [mcp].
 dependencies = [
   "numpy>=1.26", "scipy>=1.11",
-  "acoustic-source-modeling", "acoustic-beamforming>=0.2",
+  "acoustic-source-modeling>=0.2", "acoustic-beamforming>=0.2",
 ]
 
 [project.optional-dependencies]

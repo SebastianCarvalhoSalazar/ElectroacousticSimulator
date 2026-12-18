@@ -12,7 +12,7 @@ import pytest
 
 import acoustic_beamforming
 import acoustic_source_modeling
-from acoustic_source_modeling.data.loaders import REPO_ROOT as ASM_ROOT
+from electroacoustic_simulator.datos_asm import ASM_ROOT
 from acoustic_source_modeling.models.source import LoudspeakerSystem
 from acoustic_source_modeling.physics.air import AirProperties
 from electroacoustic_simulator import array, loudspeaker, presets, tube103

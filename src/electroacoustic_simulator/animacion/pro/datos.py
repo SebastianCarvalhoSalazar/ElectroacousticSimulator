@@ -20,9 +20,9 @@ import hashlib
 
 import numpy as np
 from acoustic_beamforming.propagation import baffled_piston
-from acoustic_source_modeling.data.loaders import REPO_ROOT as ASM_ROOT
 
 from .. import campo as ac
+from ...datos_asm import ASM_ROOT
 
 ROOT = ac.ROOT  # raíz de ElectroacousticSimulator (salidas y caché)
 ABF_ROOT = ac.ABF_ROOT
