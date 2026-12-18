@@ -17,11 +17,11 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
-from acoustic_source_modeling.data.loaders import tube_103
 from acoustic_source_modeling.models.thevenin import AcousticTheveninSource
 from acoustic_source_modeling.physics.air import AirProperties
 from acoustic_source_modeling.physics.radiation import UnflangedLowKa, simple_source_pressure
 
+from .datos_asm import tube_103
 from .loudspeaker import TUBES
 
 LENGTH, RADIUS, R_FAR, T_CELSIUS, MIC_INSIDE = 1.03, 0.0125, 0.5, 21.0, 0.03

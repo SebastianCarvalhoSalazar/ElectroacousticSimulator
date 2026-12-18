@@ -9,7 +9,8 @@ servicios no carga Streamlit ni Plotly.
 
 | Módulo | Responsabilidad | Usa |
 |---|---|---|
-| `presets.py` | Altavoces predefinidos con la procedencia de cada parámetro | ASM: `fit_free_air`, `pc68_free_air` |
+| `datos_asm.py` | Ubica el clon de ASM (instalado en modo editable) y lee sus mediciones de la tesis con los lectores del paquete y rutas explícitas; esos archivos no vienen en el paquete | ASM: `load_rew_impedance`, `load_tube_measurement` |
+| `presets.py` | Altavoces predefinidos con la procedencia de cada parámetro | ASM: `fit_free_air`; `datos_asm.pc68_free_air` |
 | `loudspeaker.py` | Impedancia, presión en el eje, excursión y potencia; tubo opcional en la cara delantera y caja cerrada opcional en la trasera (con f_C, Q_TC y rizado) | ASM: `LoudspeakerSystem`, tubos, radiación, `ClosedBox` y `equivalent_alignment` (si la versión instalada los trae) |
 | `tube103.py` | Tubo de 1,03 m con fuente de Thévenin medida, frente a la medición | ASM: validación del tubo de 1,03 m |
 | `array.py` | Banco de fuentes → diseño de filtros → mapa de campo | ASM: `generate_source_bank`; ABF: `load_source_bank`, `design_array`, `baffled_piston` |
@@ -32,7 +33,7 @@ SourceBank en rejilla de FFT + geometría ──ABF design_fir──▶ FIRDesig
 El banco pasa por el archivo del contrato aunque el simulador tenga ambos paquetes en memoria: así
 cualquier cambio de formato que rompa la integración falla aquí también.
 
-## Pruebas (140)
+## Pruebas (142)
 
 - `tests/test_core.py`: el preset PC68 coincide con los parámetros nominales del banco publicado; el
   ajuste reproduce la impedancia medida (< 5 %); el tubo de 1,03 m reproduce las cifras de
@@ -42,6 +43,8 @@ cualquier cambio de formato que rompa la integración falla aquí también.
   de su rejilla, queda dentro de la tolerancia; con caja cerrada, el altavoz es `LoudspeakerSystem` con
   `ClosedBox` y reproduce la alineación, el nivel y la excursión de `caja_cerrada.json` de ASM (5, 10 y 20 cm);
   los rótulos de las figuras caen dentro de los ejes logarítmicos (regresión).
+- `tests/test_datos_asm.py`: las mediciones de la tesis se leen del clon editable de ASM con los lectores del
+  paquete; sin el clon, el error dice cómo instalarlo.
 - `tests/test_extras.py`: importar los servicios, y el servidor MCP, no carga Streamlit ni Plotly (se ejecuta
   en un subproceso; en la CI, en el trabajo del extra `[mcp]`, sin esos paquetes instalados).
 - `tests/test_mcp.py`: con un cliente MCP en memoria, cada herramienta reproduce los JSON publicados con las

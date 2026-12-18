@@ -3,9 +3,9 @@
 import numpy as np
 import streamlit as st
 
-from acoustic_source_modeling.data.loaders import pc68_tube_206
 from acoustic_source_modeling.physics.air import AirProperties
 from electroacoustic_simulator import loudspeaker, plots
+from electroacoustic_simulator.datos_asm import pc68_tube_206
 from electroacoustic_simulator.app.common import show_notes, speaker_picker
 
 st.set_page_config(page_title="Altavoz", page_icon="🔊", layout="wide")

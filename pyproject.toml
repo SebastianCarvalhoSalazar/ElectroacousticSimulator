@@ -17,7 +17,7 @@ authors = [{ name = "Sebastian Carvalho Salazar" }]
 # el extra [app] y el servidor MCP en el extra [mcp].
 dependencies = [
   "numpy>=1.26", "scipy>=1.11",
-  "acoustic-source-modeling", "acoustic-beamforming>=0.2",
+  "acoustic-source-modeling>=0.2", "acoustic-beamforming>=0.2",
 ]
 
 [project.optional-dependencies]

@@ -335,9 +335,12 @@ def _abf_root() -> Path:
 
 
 def _asm_root() -> Path:
-    from acoustic_source_modeling.data.loaders import REPO_ROOT
+    from ..datos_asm import ASM_ROOT
 
-    return Path(REPO_ROOT)
+    if not (ASM_ROOT / "docs" / "resultados").is_dir():
+        raise _err("AcousticSourceModeling no está instalado desde su repositorio (falta docs/resultados). Instálalo "
+                   "en modo editable: pip install -e <ruta>/AcousticSourceModeling.")
+    return ASM_ROOT
 
 
 def _f_banda(f_min_hz: float, f_max_hz: float) -> None:
