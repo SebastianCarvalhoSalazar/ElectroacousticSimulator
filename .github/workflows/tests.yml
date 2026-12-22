@@ -31,7 +31,7 @@ jobs:
           repository: SebastianCarvalhoSalazar/AcousticBeamforming
           ref: v0.2.2
           path: deps/AcousticBeamforming
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install -e deps/AcousticSourceModeling -e deps/AcousticBeamforming
@@ -55,7 +55,7 @@ jobs:
           repository: SebastianCarvalhoSalazar/AcousticBeamforming
           ref: v0.2.2
           path: deps/AcousticBeamforming
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install -e deps/AcousticSourceModeling -e deps/AcousticBeamforming
