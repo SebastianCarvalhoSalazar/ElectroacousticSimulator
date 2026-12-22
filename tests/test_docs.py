@@ -1,4 +1,4 @@
-"""Los tres repositorios describen el ecosistema con el mismo bloque del README."""
+"""Coherencia de la documentación entre los tres repositorios: bloque del README, imágenes y documentos compartidos."""
 
 import re
 from pathlib import Path
@@ -46,3 +46,13 @@ def test_readme_images_exist():
                 assert not src.startswith("http"), f"{readme}: {src}"
                 ruta = readme.parent / src
             assert ruta.is_file(), f"{readme}: falta {src}"
+
+
+def test_documentos_compartidos_identicos():
+    """docs/integracion.md (el contrato del banco de fuentes) y docs/referencias.md se declaran idénticos en
+    AcousticSourceModeling y AcousticBeamforming; antes se comprobaba a mano y las dos copias de integracion.md
+    llegaron a divergir."""
+    for nombre in ("integracion.md", "referencias.md"):
+        asm = (Path(ASM_ROOT) / "docs" / nombre).read_text(encoding="utf-8")
+        abf = (ABF_ROOT / "docs" / nombre).read_text(encoding="utf-8")
+        assert asm == abf, f"docs/{nombre} difiere entre AcousticSourceModeling y AcousticBeamforming"

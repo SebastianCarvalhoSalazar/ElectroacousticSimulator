@@ -6,9 +6,13 @@ on:
 
 # Un trabajo por extra: [app] (visualizador) y [mcp] (servidor MCP). Los dos paquetes base se
 # instalan desde sus repositorios (editables): las pruebas leen sus mediciones y bancos publicados,
-# que no forman parte de los paquetes. AcousticBeamforming se fija a la etiqueta v0.2.1: la API pública
-# acoustic_beamforming.matrix (desde v0.2.0) y el bloque del ecosistema del README que comprueba
+# que no forman parte de los paquetes. AcousticBeamforming se fija a la etiqueta v0.2.2: la API pública
+# acoustic_beamforming.matrix (desde v0.2.0), el bloque del ecosistema del README y los documentos compartidos que comprueba
 # tests/test_docs.py.
+# Mínimo privilegio para el GITHUB_TOKEN: las pruebas solo leen el código.
+permissions:
+  contents: read
+
 jobs:
   app:
     runs-on: ubuntu-latest
@@ -25,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: SebastianCarvalhoSalazar/AcousticBeamforming
-          ref: v0.2.1
+          ref: v0.2.2
           path: deps/AcousticBeamforming
       - uses: actions/setup-python@v5
         with:
@@ -49,7 +53,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: SebastianCarvalhoSalazar/AcousticBeamforming
-          ref: v0.2.1
+          ref: v0.2.2
           path: deps/AcousticBeamforming
       - uses: actions/setup-python@v5
         with:
