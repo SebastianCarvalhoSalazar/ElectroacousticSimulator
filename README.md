@@ -54,7 +54,7 @@ banks used for validation live there:
 ```bash
 git clone https://github.com/SebastianCarvalhoSalazar/AcousticSourceModeling deps/AcousticSourceModeling
 git clone https://github.com/SebastianCarvalhoSalazar/AcousticBeamforming deps/AcousticBeamforming
-git -C deps/AcousticBeamforming checkout v0.2.1   # public matrix API (since v0.2.0)
+git -C deps/AcousticBeamforming checkout v0.2.2   # tag tested by the CI (public matrix API since v0.2.0)
 python -m pip install -e deps/AcousticSourceModeling -e deps/AcousticBeamforming
 python -m pip install -e ".[app,dev]"
 
@@ -94,7 +94,7 @@ python -m electroacoustic_simulator.animacion.matriz.render   # steerable-beam a
 The same services are also exposed as an [MCP](https://modelcontextprotocol.io) server, for agents. It is a
 second adapter next to the app: it calls `loudspeaker`, `array` and `acoustic_beamforming.matrix`, needs the
 `[mcp]` extra and the two base repositories installed in editable mode (as above, with AcousticBeamforming at
-`v0.2.0` or later; the CI pins `v0.2.1`), and does not load Streamlit or Plotly. It speaks stdio and logs only to stderr.
+`v0.2.0` or later; the CI pins `v0.2.2`), and does not load Streamlit or Plotly. It speaks stdio and logs only to stderr.
 
 ```bash
 python -m pip install -e ".[mcp]"
