@@ -70,6 +70,7 @@ cualquier cambio de formato que rompa la integración falla aquí también.
   píxeles, en el plano y la cúpula; signo de φ coherente en la escena y en los fasores; la dirección pedida cae en
   la mitad visible de la cúpula; todo cabe en la zona segura; formato de los MP4.
 - `tests/test_docs.py`: el bloque *Ecosystem* es idéntico en los README de los tres repositorios y toda
-  imagen que citan existe en el repositorio.
+  imagen que citan existe en el repositorio (en AcousticSourceModeling y AcousticBeamforming, que se publican
+  en PyPI, como ruta relativa o como URL absoluta a master del propio repositorio).
 
 La CI instala ASM y ABF desde sus repositorios (`deps/`) y corre las pruebas en Python 3.10, 3.12 y 3.13.
